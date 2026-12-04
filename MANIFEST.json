@@ -1,6 +1,6 @@
 {
   "stage": "S151 R2",
-  "status": "INCOMPLETE",
+  "status": "COMPLETE",
   "transport": "exact_delta_v1",
   "base_commit": "025d8bd3f7cf952e67467caf4f6a2e11c0c4a807",
   "base_native_sha256": "27bc325e2bc610fa9af50b557ae803ad249fd9600abd219a4c7bbfb5f47490c4",
@@ -45,5 +45,28 @@
       "sha256": "56c7e78cd516193a72c357b2af9652f1d5b258e3dad130d7854f7d23d1e4d48f",
       "git_blob_sha": "a44e9e771018873df6162301e905ca11035c3c3d"
     }
-  ]
+  ],
+  "verification": {
+    "recovered_from_commit": "35e76e5d12b62a96f17f4b6d4363b2cc560a1257",
+    "transport_parts_retrieved": 6,
+    "exact_complete_archive": true,
+    "native_reopen": {
+      "passed": true,
+      "model_sha256": "2ee62e1a98146ad2829570467c1f4cc5cc8d800e102831713f3af013528e1211",
+      "scope_sha256": "ba9f8b064892f83b5b844739e7194efc1ba441d1ccb78057e53a59079c65198f",
+      "native_version": "5.2.3 LTS",
+      "objects": 6992,
+      "collections": 151,
+      "materials": 441,
+      "missing_or_non_packed": [],
+      "expected_new_present": [
+        "S151 R2 | stone base",
+        "S151 R2 | oak handoff surface",
+        "S151 R2 | screen low stone return",
+        "S151 R2 | away-end screen return",
+        "S151 R2 | stone cap",
+        "S151 R2 | screen west grounded jamb"
+      ]
+    }
+  }
 }
