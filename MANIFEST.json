@@ -1,0 +1,49 @@
+{
+  "stage": "S151 R2",
+  "status": "INCOMPLETE",
+  "transport": "exact_delta_v1",
+  "base_commit": "025d8bd3f7cf952e67467caf4f6a2e11c0c4a807",
+  "base_native_sha256": "27bc325e2bc610fa9af50b557ae803ad249fd9600abd219a4c7bbfb5f47490c4",
+  "delta_archive_sha256": "363ec207b72a482103540fb06660a8be7013d2a547864dc010e391f23a447504",
+  "delta_archive_bytes": 1686278,
+  "native_sha256": "2ee62e1a98146ad2829570467c1f4cc5cc8d800e102831713f3af013528e1211",
+  "standalone_sha256": "9ddd31880a9747a009593195e999e871be68448805f3e268f1d0f22505f1fbe0",
+  "parts": [
+    {
+      "path": "parts/transport-01.bin",
+      "bytes": 300000,
+      "sha256": "390b65706d3c247df85130e9fadefe8ca9eeb7e13e0f2459f833e404d3ec46ac",
+      "git_blob_sha": "fa6576c97391972caf051552942e9449f68b1f2b"
+    },
+    {
+      "path": "parts/transport-02.bin",
+      "bytes": 300000,
+      "sha256": "a9e7ed9ad5893ca851185e812f0979989623bbd1af7e51f37fb4ac183dc2dcaf",
+      "git_blob_sha": "3c41347bb80b9a37ff1340f6822ddfd00d6ec269"
+    },
+    {
+      "path": "parts/transport-03.bin",
+      "bytes": 300000,
+      "sha256": "92c39d9dabadc804964b5c61627a5d55d7c1ebd5547c2261761c41d4c68ed35d",
+      "git_blob_sha": "721f04c63e28713e36f082eb9af5494f56afa4b6"
+    },
+    {
+      "path": "parts/transport-04.bin",
+      "bytes": 300000,
+      "sha256": "5c770a1850b1d239d0524947a355e394102fc23272133fa8e04b3a156e4992d7",
+      "git_blob_sha": "8d088e8688ce859405574c54f01063f0db6d6290"
+    },
+    {
+      "path": "parts/transport-05.bin",
+      "bytes": 300000,
+      "sha256": "3beab9c470defb86e242a8e9799b7c17582c1d6e44c0ba088487fb74c45c9689",
+      "git_blob_sha": "b71e7e3ce1eca24eaafeee0f0f8eb2cd494bc824"
+    },
+    {
+      "path": "parts/transport-06.bin",
+      "bytes": 186278,
+      "sha256": "56c7e78cd516193a72c357b2af9652f1d5b258e3dad130d7854f7d23d1e4d48f",
+      "git_blob_sha": "a44e9e771018873df6162301e905ca11035c3c3d"
+    }
+  ]
+}
