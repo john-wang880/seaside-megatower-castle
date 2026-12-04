@@ -1,6 +1,6 @@
 {
   "stage": "S152",
-  "status": "INCOMPLETE",
+  "status": "COMPLETE",
   "base_commit": "a02fd484dcac209735b9c942970dd2136526d1b9",
   "base_native_sha256": "2ee62e1a98146ad2829570467c1f4cc5cc8d800e102831713f3af013528e1211",
   "transport": "canonical_zstd_delta_v1",
@@ -58,5 +58,24 @@
       "sha256": "06ec5bf978463f243be299e16151bd074113aab244171011bd10bdb5fb3e5ae8",
       "git_blob_sha": "e55860b5106869c815c23ab7dc36c5101bf7dc39"
     }
-  ]
+  ],
+  "verification": {
+    "recovered_from_commit": "843e522184f594258549d8ddbf2905c27fb6c385",
+    "parts_retrieved": 8,
+    "exact_native_sha256_matched": true,
+    "exact_standalone_sha256_matched": true,
+    "native_reopen": {
+      "passed": true,
+      "blender": "5.2.3 LTS",
+      "scene_objects": 7004,
+      "packed_asset_check": true,
+      "coffer_geometry_rays": 108,
+      "door_section_rays": 96
+    },
+    "local_design_checks": {
+      "independent_build_fingerprints_match": true,
+      "cart_poses_passed": 1667,
+      "private_metadata_scan_passed": true
+    }
+  }
 }
