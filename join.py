@@ -1,10 +1,11 @@
-import hashlib,json,pathlib,sys
-root=pathlib.Path(__file__).resolve().parent
+import hashlib,json,sys
+from pathlib import Path
+root=Path(__file__).resolve().parent
 data=json.loads((root/'MANIFEST.json').read_text())
-parts=[(row,(root/row['path']).read_bytes()) for row in data['parts']]
-for row,b in parts:
- assert len(b)==row['bytes'] and hashlib.sha256(b).hexdigest()==row['sha256'], row['path']
-payload=b''.join(b for _,b in parts)
-assert len(payload)==data['delta_archive_bytes']
-assert hashlib.sha256(payload).hexdigest()==data['delta_archive_sha256']
-with open(sys.argv[1],'xb') as f:f.write(payload)
+out=Path(sys.argv[1]);h=hashlib.sha256();n=0
+with out.open('xb') as f:
+ for p in data['parts']:
+  b=(root/p['path']).read_bytes()
+  assert len(b)==p['bytes'] and hashlib.sha256(b).hexdigest()==p['sha256'],p['path']
+  f.write(b);h.update(b);n+=len(b)
+assert n==data['delta_archive_bytes'] and h.hexdigest()==data['delta_archive_sha256']

@@ -1,72 +1,62 @@
 {
-  "stage": "S151 R2",
-  "status": "COMPLETE",
-  "transport": "exact_delta_v1",
-  "base_commit": "025d8bd3f7cf952e67467caf4f6a2e11c0c4a807",
-  "base_native_sha256": "27bc325e2bc610fa9af50b557ae803ad249fd9600abd219a4c7bbfb5f47490c4",
-  "delta_archive_sha256": "363ec207b72a482103540fb06660a8be7013d2a547864dc010e391f23a447504",
-  "delta_archive_bytes": 1686278,
-  "native_sha256": "2ee62e1a98146ad2829570467c1f4cc5cc8d800e102831713f3af013528e1211",
-  "standalone_sha256": "9ddd31880a9747a009593195e999e871be68448805f3e268f1d0f22505f1fbe0",
+  "stage": "S152",
+  "status": "INCOMPLETE",
+  "base_commit": "a02fd484dcac209735b9c942970dd2136526d1b9",
+  "base_native_sha256": "2ee62e1a98146ad2829570467c1f4cc5cc8d800e102831713f3af013528e1211",
+  "transport": "canonical_zstd_delta_v1",
+  "native_sha256": "2b7ea1548c6b72e941c45706a8984a79e5fabc560346a0e04f7417e684f25793",
+  "raw_sha256": "194bb6bae803a616bf1a2f1bd7c2f612d3931b2761bb73465777732c434a6718",
+  "standalone_sha256": "bd5cf05d93a621be08d2c4486d9aea3116c9ed3768f15b6cf0f09af810b3b005",
+  "delta_archive_bytes": 2292910,
+  "delta_archive_sha256": "b579ac913057c7bb84e97100a73f600a7d8eae5885575d8a7a76ca5e32f2acbc",
   "parts": [
     {
       "path": "parts/transport-01.bin",
       "bytes": 300000,
-      "sha256": "390b65706d3c247df85130e9fadefe8ca9eeb7e13e0f2459f833e404d3ec46ac",
-      "git_blob_sha": "fa6576c97391972caf051552942e9449f68b1f2b"
+      "sha256": "f1124bd1558c1bda1bbaf35a07f52954f2f983b853984434a018176e2fb4966c",
+      "git_blob_sha": "8beb4b446f61972d7e53d3b7edc4d2b43a9749a3"
     },
     {
       "path": "parts/transport-02.bin",
       "bytes": 300000,
-      "sha256": "a9e7ed9ad5893ca851185e812f0979989623bbd1af7e51f37fb4ac183dc2dcaf",
-      "git_blob_sha": "3c41347bb80b9a37ff1340f6822ddfd00d6ec269"
+      "sha256": "81b0ffbadb5771f75c23551c4eeb6df316d6206ed6a620784e9718185f018913",
+      "git_blob_sha": "30652efbc6727385018aeeb767e3cd1b098de1b7"
     },
     {
       "path": "parts/transport-03.bin",
       "bytes": 300000,
-      "sha256": "92c39d9dabadc804964b5c61627a5d55d7c1ebd5547c2261761c41d4c68ed35d",
-      "git_blob_sha": "721f04c63e28713e36f082eb9af5494f56afa4b6"
+      "sha256": "7f34820ff28fe66dc6bb6812eb3e69d7f0409ded21c2393f1ec7934e932916c1",
+      "git_blob_sha": "d80dc824e528485fd9a564b4c8090e450a62c66e"
     },
     {
       "path": "parts/transport-04.bin",
       "bytes": 300000,
-      "sha256": "5c770a1850b1d239d0524947a355e394102fc23272133fa8e04b3a156e4992d7",
-      "git_blob_sha": "8d088e8688ce859405574c54f01063f0db6d6290"
+      "sha256": "7079d610ec7c464309592d391e22528d14c0bdd47b98397e92694e45d296c082",
+      "git_blob_sha": "d357ffe3a00f7531da35f607d9abd0a1383b2ae9"
     },
     {
       "path": "parts/transport-05.bin",
       "bytes": 300000,
-      "sha256": "3beab9c470defb86e242a8e9799b7c17582c1d6e44c0ba088487fb74c45c9689",
-      "git_blob_sha": "b71e7e3ce1eca24eaafeee0f0f8eb2cd494bc824"
+      "sha256": "4c6e159507c0e165954abac4b804a47e7b569395b173808a79b67c66033a44bd",
+      "git_blob_sha": "bd0245f0e9351f48b790f151d3c0d55cb05bb517"
     },
     {
       "path": "parts/transport-06.bin",
-      "bytes": 186278,
-      "sha256": "56c7e78cd516193a72c357b2af9652f1d5b258e3dad130d7854f7d23d1e4d48f",
-      "git_blob_sha": "a44e9e771018873df6162301e905ca11035c3c3d"
+      "bytes": 300000,
+      "sha256": "b11f1bf2b5b6d66f1ba7848437c02df4c17f1d64debefac296576468cd8ccafc",
+      "git_blob_sha": "470beb463900e9223bad8ba49935ed95440be826"
+    },
+    {
+      "path": "parts/transport-07.bin",
+      "bytes": 300000,
+      "sha256": "3985e0251d000c314ae8a047f071d59920a608f46446414e29e04419f00c77ea",
+      "git_blob_sha": "da461fbfa4c0ff926b331c749f4e505713bdbb3c"
+    },
+    {
+      "path": "parts/transport-08.bin",
+      "bytes": 192910,
+      "sha256": "06ec5bf978463f243be299e16151bd074113aab244171011bd10bdb5fb3e5ae8",
+      "git_blob_sha": "e55860b5106869c815c23ab7dc36c5101bf7dc39"
     }
-  ],
-  "verification": {
-    "recovered_from_commit": "35e76e5d12b62a96f17f4b6d4363b2cc560a1257",
-    "transport_parts_retrieved": 6,
-    "exact_complete_archive": true,
-    "native_reopen": {
-      "passed": true,
-      "model_sha256": "2ee62e1a98146ad2829570467c1f4cc5cc8d800e102831713f3af013528e1211",
-      "scope_sha256": "ba9f8b064892f83b5b844739e7194efc1ba441d1ccb78057e53a59079c65198f",
-      "native_version": "5.2.3 LTS",
-      "objects": 6992,
-      "collections": 151,
-      "materials": 441,
-      "missing_or_non_packed": [],
-      "expected_new_present": [
-        "S151 R2 | stone base",
-        "S151 R2 | oak handoff surface",
-        "S151 R2 | screen low stone return",
-        "S151 R2 | away-end screen return",
-        "S151 R2 | stone cap",
-        "S151 R2 | screen west grounded jamb"
-      ]
-    }
-  }
+  ]
 }

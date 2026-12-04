@@ -1,5 +1,4 @@
-# Seaside Megatower Castle · S151 R2 backup
+# Seaside Megatower Castle S152: Sea-green kitchen ceiling
+This restore branch is staged; use only once MANIFEST.json shows COMPLETE.
 
-COMPLETE: all six fragments were fetched from the staged GitHub reference and restored using the pinned S150 model. The native compressed model and entire standalone ZIP match the original hashes. Blender 5.2.3 LTS reopened the recovered model without missing assets.
-
-Run `python join.py transport.zip` to recover the compact transport. Extract it, obtain the pinned S150 R2 candidate (commit and model hash in `MANIFEST.json`), then follow the enclosed README to reconstruct the full Blender scene and archive and verify checksums. The previous S150 R2 backup remains intact.
+First obtain the exact S151 R2 native candidate.blend using base commit a02fd484dcac209735b9c942970dd2136526d1b9. Then run `python join.py transport.zip`; extract it to a new directory, then run `python restore.py /path/to/S151/candidate.blend new-s152-output` from that directory. Python 3.11+, zstd CLI and libzstd 1.5.7 are required. The restore checks the base, patch output, and exact canonical .blend hashes; MANIFEST includes the resulting standalone zip digest. No edits to the main branch are needed. Open in Blender 5.2.3 LTS.
