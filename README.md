@@ -1,3 +1,5 @@
 # S161 | Family reading table folio station
 
-Status: INCOMPLETE. Awaiting independent restore from this commit. Join parts with join.py, unpack the transport archive, and run restore.py with the exact S160 Blender file.
+Status: COMPLETE. Independent restoration of all 13 parts reproduced the Blender file and standalone ZIP byte for byte. Matched views and the replay scripts are included. Turn the folio yaw control about Z to face the other reader.
+
+Run python join.py transport.zip, extract transport.zip, and run python restore.py EXACT_S160.blend output from its contents. The original table and earlier objects are unchanged.
