@@ -1,6 +1,6 @@
 {
   "stage": "S167",
-  "status": "INCOMPLETE",
+  "status": "COMPLETE",
   "base_commit": "3bb806c38013606022e4376cf109e6063ef7e1d1",
   "base_native_sha256": "76cf56146090eb54e1bb81e8e89fd371ac4d355e1bfd8aeddaf01f6754e60842",
   "transport": "canonical_zstd_delta_v1",
@@ -58,5 +58,26 @@
       "sha256": "ef9fd596bc6cf3d3e0e78d7a3c032590b29560802c77073c45d11c414d8f746a",
       "git_blob_sha": "3117093f5777f882f93f602157584871c6434a34"
     }
-  ]
+  ],
+  "verification": {
+    "recovered_from_commit": "414a968c70f50eeab88de723f4c71bee78fdbdc6",
+    "parts_retrieved": 8,
+    "exact_native_sha256_matched": true,
+    "exact_standalone_sha256_matched": true,
+    "native_reopen": {
+      "passed": true,
+      "blender": "5.2.3 LTS",
+      "scene_objects": 7070,
+      "new_objects": 5,
+      "wall_mount_sites": 15,
+      "wayfinding_visibility_rays": 45,
+      "bath_entry_clearance_rays": 50,
+      "wall_projection_m": 0.063
+    },
+    "local_design_checks": {
+      "independent_build_fingerprints_match": true,
+      "previous_object_fingerprints_preserved": 7065,
+      "private_metadata_scan_passed": true
+    }
+  }
 }
