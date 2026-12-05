@@ -1,6 +1,6 @@
 {
   "stage": "S165",
-  "status": "INCOMPLETE",
+  "status": "COMPLETE",
   "base_commit": "6b6f97f03371ac3f602916e60be815487a9636a8",
   "base_native_sha256": "1e797d5ff4ca9e31d458d17b8fe4e0a916125463fa5c9017e6de4977dc312b7f",
   "transport": "canonical_zstd_delta_v1",
@@ -52,5 +52,30 @@
       "sha256": "ada3527f7fcf8f72ca41ee9b9096450200f4a1acdd2340aaecf8cb9a46d0180d",
       "git_blob_sha": "5c0e6d59aea467c2bb17ea5d0418319e73416939"
     }
-  ]
+  ],
+  "verification": {
+    "recovered_from_commit": "445ed14ad3bd446f45c0ac5c11215327257997ab",
+    "parts_retrieved": 7,
+    "exact_native_sha256_matched": true,
+    "exact_standalone_sha256_matched": true,
+    "native_reopen": {
+      "passed": true,
+      "blender": "5.2.3 LTS",
+      "scene_objects": 7061,
+      "new_objects": 2,
+      "supported_sites_at_build": 25,
+      "route_floor_and_headroom": {
+        "stairs": 170,
+        "atlas": 590,
+        "hall": 410
+      },
+      "unobstructed_approach_sight_rays": 45,
+      "max_overlay_height_m": 0.00165
+    },
+    "local_design_checks": {
+      "independent_build_fingerprints_match": true,
+      "previous_object_fingerprints_preserved": 7059,
+      "private_metadata_scan_passed": true
+    }
+  }
 }
