@@ -1,6 +1,6 @@
 {
   "stage": "S157",
-  "status": "INCOMPLETE",
+  "status": "COMPLETE",
   "base_commit": "d76144f31f27f1ba8d514375598ddf3f2dfce0f0",
   "base_native_sha256": "3e611715fac520b1858ba89acfc4efcbdc4c5660292c2b21b63a548d48897e10",
   "transport": "canonical_zstd_delta_v1",
@@ -52,5 +52,26 @@
       "sha256": "9cf5cd9dd3af7f29c80916f4b484d036b615bc011c6412d44465ac64e7e1ad52",
       "git_blob_sha": "c4dcb79745adbcd6428c5143b2b25fd5aaac7b13"
     }
-  ]
+  ],
+  "verification": {
+    "recovered_from_commit": "2dedfbf13bbe53eb7c09c8513cd722cc62da99a5",
+    "parts_retrieved": 7,
+    "exact_native_sha256_matched": true,
+    "exact_standalone_sha256_matched": true,
+    "native_reopen": {
+      "passed": true,
+      "blender": "5.2.3 LTS",
+      "scene_objects": 7027,
+      "packed_asset_check": true,
+      "cart_poses_passed": 1256,
+      "new_active_lights": 4,
+      "new_light_unoccluded_floor_samples": 261,
+      "headroom_line_checks": 4
+    },
+    "local_design_checks": {
+      "independent_build_fingerprints_match": true,
+      "previous_object_fingerprints_preserved": 7020,
+      "private_metadata_scan_passed": true
+    }
+  }
 }
