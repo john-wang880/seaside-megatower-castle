@@ -1,3 +1,2 @@
-# S175 • Southwest intertidal basalt apron
-Two real recessed tide basins, graded mineral bands and four connecting rock ribs create a transition between an existing cliff foot and the sheltered southwest water pocket. Existing shoreline mesh, wave surface, paths and other objects are retained. Basins and rib undersides penetrate the original headland substrate. The two independent water surfaces are static; no hydrology or access is implied. The paired previews use one camera and identical local visibility/display settings.
-Build in Blender 5.2.3: open exact S174 with auto-execution disabled and run build.py, specifying work output directory after --. The pinned transport reconstructs the exact canonical deliverable: python restore.py exact-S174.blend new-directory.
+# Optional exact recovery shortcut: S151 to S175
+Fetch this pinned manifest, all listed parts, join.py, frame_tool.py and restore_native.py. Run python restore_native.py exact-S151.blend new-S175.blend. Restore verifies source and canonical target byte signatures. The regular stage backup remains the authoritative source for the complete package, including previews and QA.
