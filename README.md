@@ -1,3 +1,3 @@
-# S160 kitchen-end pantry door
+# S161 | Family reading table folio station
 
-COMPLETE. Join the 7 transport parts with join.py, unzip the result, and use its restore.py with the exact S159 base. Independent remote reconstruction matched native and standalone hashes; the reopened model passed the full sweep and cart checks.
+Status: INCOMPLETE. Awaiting independent restore from this commit. Join parts with join.py, unpack the transport archive, and run restore.py with the exact S160 Blender file.
