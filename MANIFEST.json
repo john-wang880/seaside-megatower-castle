@@ -1,77 +1,61 @@
 {
-  "stage": "S157",
-  "status": "COMPLETE",
-  "base_commit": "d76144f31f27f1ba8d514375598ddf3f2dfce0f0",
-  "base_native_sha256": "3e611715fac520b1858ba89acfc4efcbdc4c5660292c2b21b63a548d48897e10",
+  "stage": "S158",
+  "status": "INCOMPLETE",
+  "base_commit": "23ae39f1ee14d8ebcf93a25f1e1c5de102e5530c",
+  "base_native_sha256": "59fd853832257c9f8ef6894960844d8c48c5c813b543c13acb491d9038ca4067",
   "transport": "canonical_zstd_delta_v1",
-  "native_sha256": "59fd853832257c9f8ef6894960844d8c48c5c813b543c13acb491d9038ca4067",
-  "raw_sha256": "36ef16dcdc66db1bce362b72db5ca45b2a97c18278719d2f60a45973b6fe2d0f",
-  "standalone_sha256": "71ca8c3d44fc1e1314c4316f55b3599159d19aded659571371c28dd668c4f072",
-  "delta_archive_bytes": 1830201,
-  "delta_archive_sha256": "1a8ac9d226a9b729075b68341660a13e06d3435a7aa8aba75400c4a86c671867",
+  "native_sha256": "3351e852d6f89e1be7c27a6d683019f689fa0728a9ce390d318bd58134735afb",
+  "raw_sha256": "3a40e9d717aca31b2cedec7be317ceaf1564d09f5e03e299dee0ff99f6414b4e",
+  "standalone_sha256": "cc9709bd167a90117f51bba0da95d3c1aaeb2030fb1ec816fdbf774046a229b1",
+  "delta_archive_bytes": 1891447,
+  "delta_archive_sha256": "92319a1092a00d01043d02e986e60148e5a6da04b5233b42929c6d13987c1934",
   "parts": [
     {
       "path": "parts/transport-01.bin",
       "bytes": 300000,
-      "sha256": "2f58fa2e5751f85bac493cfa3f4aa36d8e8c1649f77d4d516bb26200d5a3247a",
-      "git_blob_sha": "3720f5202693211700961bb2b62bf4c83b0cc3a7"
+      "sha256": "bf1904f89d8053b007cc8ac144b8cf5efdb894cc651c5797391121fec8ed5895",
+      "git_blob_sha": "f9f6aabaf0077e06eaaf58ed6c8db12589800886"
     },
     {
       "path": "parts/transport-02.bin",
       "bytes": 300000,
-      "sha256": "47f52d69dbe609932ab90b7850f73f7572961d233e274725975bef5a23a97ac2",
-      "git_blob_sha": "bfce431aba9c732c41b33b3bee47e8c698257db4"
+      "sha256": "0b8bc05f2dc189940ee5354708529885340ec1813f46cdd75bc3fab04dd62af9",
+      "git_blob_sha": "7e33310df9e5aedfe63bdacd0f76423c7068816a"
     },
     {
       "path": "parts/transport-03.bin",
       "bytes": 300000,
-      "sha256": "8dc92c6602630821b747eff164389b277d37e0935099f4c81d6944a93414028c",
-      "git_blob_sha": "b9dc277f1f78026af14f284fb4f5f78247df5bd9"
+      "sha256": "3fbdef7b731268b40aa3bdfbbc2fe8ee0aefca4eb02f2fd8a5206573bf7f273f",
+      "git_blob_sha": "899df59a297344c937d662ec839fa09d620946ae"
     },
     {
       "path": "parts/transport-04.bin",
       "bytes": 300000,
-      "sha256": "8c08b8f9dad4e6e7afe800c1e9734db60d83103db44562be455f60dabd3ae39a",
-      "git_blob_sha": "bee958de334721136fbdb7d20a9ea8a7e282fec8"
+      "sha256": "b8b90d749d0405ca656415dc3d8cd6e2e7b3a5048cd900e3280abf54a8e36742",
+      "git_blob_sha": "d7c0cef57428f36d7a499fe8e7330f209fd3e282"
     },
     {
       "path": "parts/transport-05.bin",
       "bytes": 300000,
-      "sha256": "4906b5007b00f6248c51cc9fcabc54c9cabe2ee65afd2aacf254a82483505ff2",
-      "git_blob_sha": "f8c40a46a5fcea293c920c8df822c798e558ac22"
+      "sha256": "69c46f9d4ec1ef230d2962dad397a218e9d065f7d619c9ef7fc17975521966e5",
+      "git_blob_sha": "88708f5a206b182aca642df4de28d64fad4275e3"
     },
     {
       "path": "parts/transport-06.bin",
       "bytes": 300000,
-      "sha256": "dd9df32a893c519e19cbb20518b4a534c87b1393621b7d9049a03b68fc881e46",
-      "git_blob_sha": "246991db26dbf5e3b5e7767b05e0e65a63177726"
+      "sha256": "30067ed49a6774dfb964f132ebfecc143c079432c30616abda62b823afe7f25e",
+      "git_blob_sha": "f62716977db8387d77a76ae9fb4ea9e119296c92"
     },
     {
       "path": "parts/transport-07.bin",
-      "bytes": 30201,
-      "sha256": "9cf5cd9dd3af7f29c80916f4b484d036b615bc011c6412d44465ac64e7e1ad52",
-      "git_blob_sha": "c4dcb79745adbcd6428c5143b2b25fd5aaac7b13"
+      "bytes": 91447,
+      "sha256": "767487d832d0f116a91a9194ee1f509afeddf642dfcf683aedbefa6ccbd5efc4",
+      "git_blob_sha": "75162b67a74426467f6868b7ad68833705947070"
     }
   ],
   "verification": {
-    "recovered_from_commit": "2dedfbf13bbe53eb7c09c8513cd722cc62da99a5",
-    "parts_retrieved": 7,
-    "exact_native_sha256_matched": true,
-    "exact_standalone_sha256_matched": true,
-    "native_reopen": {
-      "passed": true,
-      "blender": "5.2.3 LTS",
-      "scene_objects": 7027,
-      "packed_asset_check": true,
-      "cart_poses_passed": 1256,
-      "new_active_lights": 4,
-      "new_light_unoccluded_floor_samples": 261,
-      "headroom_line_checks": 4
-    },
-    "local_design_checks": {
-      "independent_build_fingerprints_match": true,
-      "previous_object_fingerprints_preserved": 7020,
-      "private_metadata_scan_passed": true
-    }
+    "local_preservation": 7027,
+    "independent_replay_match": true,
+    "remote_restore_pending": true
   }
 }
