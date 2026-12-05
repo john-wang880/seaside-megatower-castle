@@ -1,6 +1,6 @@
 {
   "stage": "S155",
-  "status": "INCOMPLETE",
+  "status": "COMPLETE",
   "base_commit": "fbafb54d81af898d9ed680fb2a8042bfa1a068df",
   "base_native_sha256": "2d87299d59787612c47a52d11ef4d8a00713720b5f5e4b20e333b67a683fa3c1",
   "transport": "canonical_zstd_delta_v1",
@@ -46,5 +46,27 @@
       "sha256": "af2521a58688e6c6db2485ec5f0b55ca53f68d8cf7f3f0023afd6a8c4b73e80a",
       "git_blob_sha": "e1146eb8c0c034860914b40a7a54a26f428f925f"
     }
-  ]
+  ],
+  "verification": {
+    "recovered_from_commit": "8dac22b4c56af42cec177cf1bbc2aeb839ea8ba5",
+    "parts_retrieved": 6,
+    "exact_native_sha256_matched": true,
+    "exact_standalone_sha256_matched": true,
+    "native_reopen": {
+      "passed": true,
+      "blender": "5.2.3 LTS",
+      "scene_objects": 7016,
+      "packed_asset_check": true,
+      "cart_poses_passed": 1303,
+      "reader_poses_passed": 147,
+      "shelf_rays": 16,
+      "open_compartment_rays": 20,
+      "plinth_surface_rays": 39
+    },
+    "local_design_checks": {
+      "independent_build_fingerprints_match": true,
+      "previous_object_fingerprints_preserved": 7012,
+      "private_metadata_scan_passed": true
+    }
+  }
 }
