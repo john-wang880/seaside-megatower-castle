@@ -1,83 +1,81 @@
 {
-  "stage": "S176",
-  "status": "COMPLETE",
-  "base_commit": "117e4d56dd2e63041e36c819c18d557e67a704c9",
-  "base_native_sha256": "d2460ff8571e8e45c6331979f37b203a779cf45291b591cdc821e855c94fa365",
-  "base_raw_sha256": "d2d9e5a4be7cfbf531ef0353123a817a83684ded7d399ad4f07a59bac5c638ee",
-  "native_sha256": "844f9f4aee5ad18283552d1dbbd073d076f14daf713030b45bc4a9e21a281a6b",
-  "raw_sha256": "2cbfe9da2b626493a556cb831e994237cc910a99aa65ee21435f65b68b626a24",
-  "standalone_sha256": "857f4aad5d07ad13189a67c160843f59632f7c62f787fd2467074a9e5623ed8f",
-  "delta_archive_bytes": 2588961,
-  "delta_archive_sha256": "9c460c45dbf9cf90791b546185a0a19a86f1c9fa566d452a4dbcef0edf467350",
+  "stage": "S177",
+  "status": "INCOMPLETE",
+  "base_commit": "989944a7a06037e03b21014b66a0262e0293301f",
+  "base_native_sha256": "844f9f4aee5ad18283552d1dbbd073d076f14daf713030b45bc4a9e21a281a6b",
+  "base_raw_sha256": "2cbfe9da2b626493a556cb831e994237cc910a99aa65ee21435f65b68b626a24",
+  "native_sha256": "f8f6db5aab482dd053ea5d284f745028f1899ed30bc30fdda5bc8b0de1a65a32",
+  "raw_sha256": "3c887115f4bd6798ac10f20e7c89db3d3e433d8b9cb5da8d5caeb1b1db6a4d1f",
+  "standalone_sha256": "489894eabc528a4dd814de10555d282c62298fc4bc0846b9bf1bcde7f46e6380",
+  "delta_archive_bytes": 3020092,
+  "delta_archive_sha256": "1e7af4609bbb0518948f3aaf6770081bb5bd77ad9cb285ea342899ef7ebe85a2",
   "transport": "canonical_zstd_delta_v1_zip",
   "parts": [
     {
-      "path": "parts/s176-001.bin",
+      "path": "parts/s177-001.bin",
       "bytes": 275000,
-      "sha256": "e822bd9277a9f6cf31b9b5756d60e7eca5e9cf24ba2ba543aefa431cf66ae1fb",
-      "git_blob_sha": "b36b416bd79345ed3514697910f97747fb9c927f"
+      "sha256": "efd7dc18d13871a0c254aa2af66c1d3c3c465d751983e7fce4de7b4b5a3abdfa",
+      "git_blob_sha": "8a37ba8e4332d0404c3704206ab304d2f42ff2b8"
     },
     {
-      "path": "parts/s176-002.bin",
+      "path": "parts/s177-002.bin",
       "bytes": 275000,
-      "sha256": "3b5e54123aed3da94c3dc352274b3e1482ed78c649bf24d58821728c4156eda4",
-      "git_blob_sha": "061028678966b9f77b334a7f1de0a9e73b2851d4"
+      "sha256": "05fc5912c7ba6972e7e2561b7ed364efa9b8af14c8fd449f514c4284b9fdc98f",
+      "git_blob_sha": "9a33bd21d9da3c5d172151949d7ee021471a1fc9"
     },
     {
-      "path": "parts/s176-003.bin",
+      "path": "parts/s177-003.bin",
       "bytes": 275000,
-      "sha256": "6ce7fb22d156ea97c760f7ce67eaa534dedb2fe6169aa06897202459083fbf44",
-      "git_blob_sha": "5cea6f9d31de7eaf9427a14965a3f046b80d87c8"
+      "sha256": "698b45827ed7aa3b2fd908a46d66b88181549508242cce2cf23d5b83e0a3cd79",
+      "git_blob_sha": "445ea59cb0fd5bc26ad828e3e4bedd9b13015d87"
     },
     {
-      "path": "parts/s176-004.bin",
+      "path": "parts/s177-004.bin",
       "bytes": 275000,
-      "sha256": "37877ad88386815f628ab6f5712bd4ef210a2ba3549c08c19c4c92bfb824bbb6",
-      "git_blob_sha": "2693d8631a86e0bf1f45d51d0842b729185d067d"
+      "sha256": "d52dd639f5a29f7e2b6dcbbf885cfa69884b3affc46c2ddd3e4035adf4d8a8e4",
+      "git_blob_sha": "4df49ec04e5edde798019155938688493a889a49"
     },
     {
-      "path": "parts/s176-005.bin",
+      "path": "parts/s177-005.bin",
       "bytes": 275000,
-      "sha256": "52d19638204560f4e6ba7b69da0e0f6151ba5dfe3d2f3a0598b026d6b98035d1",
-      "git_blob_sha": "1ffb4eda1861d20a4902de7e4b98707f4e5674e3"
+      "sha256": "5c506ad3b8ea682479365e9d1c0f158ee24400a552a25319f68b53b8dc96f6af",
+      "git_blob_sha": "63caabf4607a1e0aa588e1b4a3469e954a049eec"
     },
     {
-      "path": "parts/s176-006.bin",
+      "path": "parts/s177-006.bin",
       "bytes": 275000,
-      "sha256": "f2cbce1eaaad6df471e52ee695bdad399483aedf00f4cf3f6ec6a5a25809436b",
-      "git_blob_sha": "e3ac35188fd86e3011941903683255f30631a517"
+      "sha256": "733bb8ad1c43acf17bf0768ceba28bf4cec24d026a1c3f3a33aef74bfac163e1",
+      "git_blob_sha": "e51cbadaf5daf2c6427c1644d11203bfb96aa0bd"
     },
     {
-      "path": "parts/s176-007.bin",
+      "path": "parts/s177-007.bin",
       "bytes": 275000,
-      "sha256": "e12144f901ce6fefd9a2f451cae0a6503762837a991b4be81dc595b17f4b8828",
-      "git_blob_sha": "04b4547194aaa6e3afce3bf08017582f83d3fed6"
+      "sha256": "8af27a6ba50cac01ec7d497602adc17485868a5515a448e523e9a2c47f45e292",
+      "git_blob_sha": "302fe9161eec6637c227ffc574ea7e642e1ba3b6"
     },
     {
-      "path": "parts/s176-008.bin",
+      "path": "parts/s177-008.bin",
       "bytes": 275000,
-      "sha256": "24f062113aff6abc70b1c2e0f6bca37daba2c5fd868f1c966a1d4ba4d5b37088",
-      "git_blob_sha": "c715284bf759ab3fe0c900089a9a3186cc60aefe"
+      "sha256": "4e5b7252b2f7c9b06918165495975f631cd9cad1172de7501b1bbc1f447b02f9",
+      "git_blob_sha": "6e4aa5e8029ebe47a58478b04cc6c34ade47114e"
     },
     {
-      "path": "parts/s176-009.bin",
+      "path": "parts/s177-009.bin",
       "bytes": 275000,
-      "sha256": "eb21e5a7223c531fe59b398b7c1267761459d8487814d0745dfe828953cab959",
-      "git_blob_sha": "7af1b2398bd35674e5c9e2cf9e2fd98940cff17c"
+      "sha256": "61036341f8245dcdbc8020d23e3fb21a7d51460d788088081414333b92c638f8",
+      "git_blob_sha": "d32965bf389c78ec131e45f7fb66e46fb900a787"
     },
     {
-      "path": "parts/s176-010.bin",
-      "bytes": 113961,
-      "sha256": "086bb758d7409f82c1eb6a1c3ff8b0a3f1ad7a40aae903d55c6b178288840271",
-      "git_blob_sha": "6a5d49847c6ab591fcc77f583892bce0af82adc3"
+      "path": "parts/s177-010.bin",
+      "bytes": 275000,
+      "sha256": "c6102b52153c066f9f16a78c3eb273fde4ab636013a40b2c5bcc1b66f0120824",
+      "git_blob_sha": "0345ee0719fe7c4da3c7b0577aff76eee7bcd4df"
+    },
+    {
+      "path": "parts/s177-011.bin",
+      "bytes": 270092,
+      "sha256": "2fdb0920c8cf6e550aa6c7617d0ad6b3bddd7898163668254371f89d8eec1580",
+      "git_blob_sha": "e0697ac9de838175def256166f511dd511262eee"
     }
-  ],
-  "verification": {
-    "cold_restore_staging_commit": "3d10efe6be6e096c986f02cd552148d0e780cc15",
-    "native_and_standalone_byte_identical": true,
-    "blender_reopened_and_scene_fingerprint_verified": true,
-    "replay_scene_fingerprint_match": true,
-    "before_after_previews_inspected": true,
-    "decompressed_native_scan_passed": true
-  }
+  ]
 }
