@@ -12,7 +12,7 @@ with tempfile.TemporaryDirectory(dir=out) as d:
  subprocess.run([sys.executable,str(root/'join.py'),str(p)],check=True)
  with zipfile.ZipFile(p) as z:
   assert z.testzip() is None
-  assert sorted(z.namelist())==sorted(['model.patch.zst','README.md','build.py','preview.py','walk.py','qa.json','before.png','after.png'])
+  assert sorted(z.namelist())==sorted(['model.patch.zst','README.md','build.py','preview.py','qa.json','before.png','after.png'])
   z.extractall(d)
  with a.open('wb') as f:subprocess.run(['zstd','-dcq',str(base)],stdout=f,check=True)
  assert sha(a)==m['base_raw_sha256']
@@ -22,11 +22,12 @@ with tempfile.TemporaryDirectory(dir=out) as d:
  assert sha(c)==m['native_sha256']
  c.replace(out/'candidate.blend')
  with zipfile.ZipFile(out/'standalone.zip','w') as q:
-  names=sorted(['candidate.blend','README.md','build.py','preview.py','walk.py','qa.json','before.png','after.png'])
+  names=sorted(['candidate.blend','README.md','build.py','preview.py','qa.json','before.png','after.png'])
   for name in names:
    i=zipfile.ZipInfo(name,(2026,12,5,0,0,0));i.compress_type=zipfile.ZIP_STORED;i.external_attr=0o600<<16
    with q.open(i,'w') as dest,((out if name=='candidate.blend' else d)/name).open('rb') as src:
     shutil.copyfileobj(src,dest,4*1024*1024)
  assert sha(out/'standalone.zip')==m['standalone_sha256']
 print('VERIFIED',sha(out/'candidate.blend'),sha(out/'standalone.zip'))
+
 
