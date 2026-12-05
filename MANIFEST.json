@@ -1,6 +1,6 @@
 {
   "stage": "S171",
-  "status": "INCOMPLETE",
+  "status": "COMPLETE",
   "base_commit": "3ab6373a52465a8409c5172ab62c0ef40927b68d",
   "base_native_sha256": "4f2b2071cf4a7cef7c0a2a082931de022a0b0751c6adf966889c72f4e86c2ee2",
   "transport": "canonical_zstd_delta_v1",
@@ -88,5 +88,31 @@
       "sha256": "315e0771d297bb48d0793cadfaa3cbb17df8d8961857d65890f3fda5ae467b86",
       "git_blob_sha": "dbf4d6a0f7a05620ddd419e685bccd862c59d7eb"
     }
-  ]
+  ],
+  "verification": {
+    "recovered_from_commit": "4df2a9f7a58ea2f69a876c3a62af919c2aac88c4",
+    "parts_retrieved": 13,
+    "exact_native_sha256_matched": true,
+    "exact_standalone_sha256_matched": true,
+    "native_reopen": {
+      "passed": true,
+      "blender": "5.2.3 LTS",
+      "jug_support_samples": 4,
+      "modeled_plumbing": false,
+      "new_manifold_objects": 56,
+      "old_geometry_fingerprints_preserved": 7166,
+      "recessed_bowl_samples": 7,
+      "revised_fittings": 2,
+      "scene_objects": 7224,
+      "screen_wall_floor_support_samples": 7,
+      "screened_cross_view_rays": 60,
+      "stage": "S171",
+      "unchanged_route_floor_and_headroom_samples": 642
+    },
+    "local_design_checks": {
+      "independent_build_fingerprints_match": true,
+      "paired_views_checked": true,
+      "private_metadata_scan_passed": true
+    }
+  }
 }
