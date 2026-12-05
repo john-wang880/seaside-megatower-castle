@@ -1,6 +1,6 @@
 {
   "stage": "S160",
-  "status": "INCOMPLETE",
+  "status": "COMPLETE",
   "base_commit": "d13d401e8f8512bfd823c6190d547d7ebbfb42e6",
   "base_native_sha256": "332fae756705b377a8b995706f6053630dfcfad43041df2ac2412abb6efbfcce",
   "transport": "canonical_zstd_delta_v1",
@@ -54,8 +54,25 @@
     }
   ],
   "verification": {
-    "local_preservation": 7034,
-    "independent_replay_match": true,
-    "remote_restore_pending": true
+    "recovered_from_commit": "0f4d6828a1ec3814056b103b45ac10582f21951d",
+    "parts_retrieved": 7,
+    "exact_native_sha256_matched": true,
+    "exact_standalone_sha256_matched": true,
+    "native_reopen": {
+      "passed": true,
+      "blender": "5.2.3 LTS",
+      "scene_objects": 7039,
+      "packed_asset_check": true,
+      "cart_route_poses_passed": 402,
+      "swing_angles": 181,
+      "swing_envelopes_checked": 362,
+      "sightline_pairs": 152,
+      "threshold_points": 30
+    },
+    "local_design_checks": {
+      "independent_build_fingerprints_match": true,
+      "previous_object_fingerprints_preserved": 7034,
+      "private_metadata_scan_passed": true
+    }
   }
 }
