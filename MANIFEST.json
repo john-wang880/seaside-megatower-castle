@@ -1,71 +1,63 @@
 {
-  "stage": "S172",
-  "status": "COMPLETE",
-  "base_commit": "2a2aadb77ad956c5c3caf0f5224e47c08d72a5e2",
-  "base_native_sha256": "465dc2f56f7360e3299c500ef9a7d312983bfe870439170818e79b8be8482e25",
-  "base_raw_sha256": "e354df6de60ca033486bd318f0a1fbb14484d38381eecb54dc2d41c450f306cd",
-  "native_sha256": "41500d7efd4c549f0e2129e5c71178083b6664924f0f737b354c976c3a0938b2",
-  "raw_sha256": "f1344ebac16203ac1d61b0c096393d77ecb7b4fcd48429a91c6bfdec72e4c0ba",
-  "standalone_sha256": "7062a186bb3bd737098a19d0c01a9c5c4394b821ff6def948059ce6af3072f1f",
-  "delta_archive_bytes": 1871771,
-  "delta_archive_sha256": "a7ba787499b537fbfbd6b52b4b5808d1140a131a2aebd8bab5a91b70fc52e85d",
+  "stage": "S173",
+  "status": "INCOMPLETE",
+  "base_commit": "9bbcc0b449c989382399bac412fa95b4dd7c8830",
+  "base_native_sha256": "41500d7efd4c549f0e2129e5c71178083b6664924f0f737b354c976c3a0938b2",
+  "base_raw_sha256": "f1344ebac16203ac1d61b0c096393d77ecb7b4fcd48429a91c6bfdec72e4c0ba",
+  "native_sha256": "a88aa29699161ddecd2e15984bf12f43ccc1ae6effe25271df2d873c03a8d3b6",
+  "raw_sha256": "fd35d23c5b8121372f45cbbaf10d45cedb64ea517c16a1490ae10c8a133c601e",
+  "standalone_sha256": "61638767d5d61fb4f78059761e317eed881a3c414d81863308784d59fb01e119",
+  "delta_archive_bytes": 1974133,
+  "delta_archive_sha256": "0a9bcaee40e05748ec0ceb5fae2de83eacae3a8e45bb14675cd16a7d6bc79cfa",
   "transport": "canonical_zstd_delta_v1_zip",
   "parts": [
     {
       "path": "parts/transport-01.bin",
       "bytes": 250000,
-      "sha256": "c97cba498ef3eab55c3a4b525a21f2fbd71860e81feadfa16c854b7f62773c58",
-      "git_blob_sha": "ff8ad71a39b6d7aea54ead1c8b04b586919a236d"
+      "sha256": "814ac57655c8e55ba9e6c143d48e0120437be9d2a4700fdf1cac2e2d0316446d",
+      "git_blob_sha": "3c47ddfc786a44fb8e742d436ddc1aebe61be3d5"
     },
     {
       "path": "parts/transport-02.bin",
       "bytes": 250000,
-      "sha256": "2f3a90b2b97ce708abe018a1b8c4268905d17f9bdba9be13af9286a3acbf9306",
-      "git_blob_sha": "b4748774a5e663ba5880dc21a803ccd600074436"
+      "sha256": "4f34deaf7f0b715131985fcbe7dbc1362ecacc591860207168479d483d3de56a",
+      "git_blob_sha": "9c02cedb37214c9b79da7c150c75d1709cf314b4"
     },
     {
       "path": "parts/transport-03.bin",
       "bytes": 250000,
-      "sha256": "b7d6487012187b5f62bbf86eff112e63df9c88875aec95508f8ab1158a1410a1",
-      "git_blob_sha": "e885e39f1c702505e1670feb2f5de6b2f09101d1"
+      "sha256": "4c334784caf30b385c6c1e5a91770e7cd7ebc4070a7c26aea98227e023cf0783",
+      "git_blob_sha": "0028a5486e1e94918cfe26a6a44a38e947053abb"
     },
     {
       "path": "parts/transport-04.bin",
       "bytes": 250000,
-      "sha256": "040a9d18a60d065c3a989c78dd74b3e1da13f722a3376fe53afa91a65f23555f",
-      "git_blob_sha": "3342b73a070772fbf199c500d56fe3bdef58bb1d"
+      "sha256": "3ba333ce4aeedd3a544f66e707d130e47f6deea9cbc609278e05c57a12588767",
+      "git_blob_sha": "58461cabf03e3f9d8a4a740f2ece8666a384a99c"
     },
     {
       "path": "parts/transport-05.bin",
       "bytes": 250000,
-      "sha256": "169254f811d046e54bffba96052997f0c8c4d75898cf30eff58cb5edca2a372a",
-      "git_blob_sha": "ee21b0f8faf29103d173428c62358201f71ebd60"
+      "sha256": "a7e1f1e3c0d53b7aa139442c24da8e362e20ef05e8e00fb93fdd80f53c7b1611",
+      "git_blob_sha": "c63ef80996f74ba0f5bf0df046d1ce2c56f6682e"
     },
     {
       "path": "parts/transport-06.bin",
       "bytes": 250000,
-      "sha256": "a86e86b446de409a95db4cee002ad976569884a71eda76bd9bc9568dafd1eaec",
-      "git_blob_sha": "a2de2687923a10c6828a3b1694503633106564ca"
+      "sha256": "3ea889b882b747d4648fde37c8b8d7f8ef8ae3d8583065e5519ebd9b714c81d7",
+      "git_blob_sha": "ad06923bac16529c87ce95556afbe2791a44e974"
     },
     {
       "path": "parts/transport-07.bin",
       "bytes": 250000,
-      "sha256": "59533f455d04287819ffa479303e9d028b8c156469bf644a174b5319472dcede",
-      "git_blob_sha": "2f2aa1bd3d5684f905f914c8a5eea0f81ac5c922"
+      "sha256": "33e00db48c9725799fa3a0e2204becb44f7a3726de3e45583efab2626ea4ff7b",
+      "git_blob_sha": "f2d4b18a74bc7d24108414864a8fe29e0b8a1043"
     },
     {
       "path": "parts/transport-08.bin",
-      "bytes": 121771,
-      "sha256": "af34e1070565a979b9fbc93cdce03c6979a6538e5bd016c190f6fc63a19a9092",
-      "git_blob_sha": "5777beb34613de9ee5978b94d7bbc57e8af9a198"
+      "bytes": 224133,
+      "sha256": "7e15354238c616fdc8c8347ade7b08ed124bd26ab290dc5ac99ecc5d422217f3",
+      "git_blob_sha": "1d871452409935ca7f24a0dd78e64a88995923fd"
     }
-  ],
-  "verification": {
-    "pinned_staging_commit": "1413161db044fbc1ad1cb4cd412ac3c436ae9376",
-    "cold_restore_native_exact": true,
-    "cold_restore_standalone_exact": true,
-    "blender_reopen_passed": true,
-    "independent_replay_mesh_fingerprints_exact": true,
-    "content_scan_passed": true
-  }
+  ]
 }
