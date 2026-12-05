@@ -1,0 +1,4 @@
+# S172 • North sea arcade reading recess
+A two-place reading seat with a solid arched wind screen and stone cheek returns, in the unused bay of the original north sea arcade. It is supported by the existing modeled floor. No roof, terrace guard, floor or exterior object was altered. The main route remains clear. Seated rays test distant modeled water; the bronze guard intentionally remains in place and may obscure nearer water. Static design, not a calculation of structural or weather performance.
+The paired views are matched local render crops, not modifications to the saved scene. Blender 5.2.3, disabled auto-execution: run build.py on exact S171 with arguments after --: output-directory replay. preview.py takes output-directory and image name.
+This branch provides reconstruction from verified S171 and a pinned transport, not an STL or game scene.
