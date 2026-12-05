@@ -1,3 +1,3 @@
-# S159 upper hall waiting niche
+# S160 kitchen-end pantry door
 
-COMPLETE. Join the 8 transport parts with join.py, unzip the result, and use its restore.py with the exact S158 base. Independent remote reconstruction matched native and standalone hashes and passed the 1,122 route poses and seat checks in the reopened model.
+INCOMPLETE: staged until independently recovered. Join transport parts using join.py, unzip the result, then pass the exact S159 base to restore.py.
