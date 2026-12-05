@@ -1,6 +1,6 @@
 {
   "stage": "S170",
-  "status": "INCOMPLETE",
+  "status": "COMPLETE",
   "base_commit": "6d60b4ddba5922cad68b6b1e7aa1bffc9bd326e7",
   "base_native_sha256": "3fff29e2567c049db1a14b27e5c0ce56edce55354148c6b46b1046e399a34abd",
   "transport": "canonical_zstd_delta_v1",
@@ -88,5 +88,39 @@
       "sha256": "565dec06ba9d5114369551c9afbdebe898b8e5d636b7c41ee4428f00d3059e07",
       "git_blob_sha": "f83940011378717f8ffaf6af1f3864e1860669e2"
     }
-  ]
+  ],
+  "verification": {
+    "recovered_from_commit": "06d96beba1bce80d4d27b027bcea369b708be868",
+    "parts_retrieved": 13,
+    "exact_native_sha256_matched": true,
+    "exact_standalone_sha256_matched": true,
+    "native_reopen": {
+      "passed": true,
+      "blender": "5.2.3 LTS",
+      "added_manifold_meshes": 47,
+      "bay_depth_m": 1.24,
+      "clear_seat_bay_width_m": 1.28,
+      "closed_back_samples": 21,
+      "exterior_and_neighbor_samples": 136,
+      "flush_floor_samples": 42,
+      "old_geometry_fingerprints_preserved": 7118,
+      "opening_rays": 50,
+      "preserved_route_samples": 405,
+      "revised_local_meshes": 3,
+      "scene_objects": 7168,
+      "seat_surface_samples": 7,
+      "stage": "S170",
+      "wall_cut_volumes_m3": [
+        0.491181,
+        2.277281,
+        0.004724
+      ]
+    },
+    "local_design_checks": {
+      "independent_build_fingerprints_match": true,
+      "revised_solids_manifold": true,
+      "paired_views_checked": true,
+      "private_metadata_scan_passed": true
+    }
+  }
 }
