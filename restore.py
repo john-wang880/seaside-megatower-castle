@@ -29,6 +29,3 @@ with tempfile.TemporaryDirectory(dir=out) as d:
     shutil.copyfileobj(src,dest,4*1024*1024)
  assert sha(out/'standalone.zip')==m['standalone_sha256']
 print('VERIFIED',sha(out/'candidate.blend'),sha(out/'standalone.zip'))
-
-
-
