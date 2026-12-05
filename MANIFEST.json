@@ -1,118 +1,57 @@
 {
-  "stage": "S171",
-  "status": "COMPLETE",
-  "base_commit": "3ab6373a52465a8409c5172ab62c0ef40927b68d",
-  "base_native_sha256": "4f2b2071cf4a7cef7c0a2a082931de022a0b0751c6adf966889c72f4e86c2ee2",
-  "transport": "canonical_zstd_delta_v1",
+  "kind": "optional_exact_recovery_shortcut",
+  "status": "INCOMPLETE",
+  "base_stage": "S151",
+  "target_stage": "S171",
+  "target_complete_commit": "2a2aadb77ad956c5c3caf0f5224e47c08d72a5e2",
+  "base_native_sha256": "2ee62e1a98146ad2829570467c1f4cc5cc8d800e102831713f3af013528e1211",
+  "base_raw_sha256": "39375c3d018a3287a5770a051b4d9eefd298c87b4f8814dd93ffced747167d1c",
   "native_sha256": "465dc2f56f7360e3299c500ef9a7d312983bfe870439170818e79b8be8482e25",
   "raw_sha256": "e354df6de60ca033486bd318f0a1fbb14484d38381eecb54dc2d41c450f306cd",
-  "standalone_sha256": "45d127a6c1f9839f097d6662163636170ac0b3545762112a9e626ccb0b2dbdbd",
-  "delta_archive_bytes": 3618092,
-  "delta_archive_sha256": "6c154a2911b2846c6812827cdfebf5ebd6ab56b28f0f23a13ded435d10bda61e",
+  "delta_archive_bytes": 2004939,
+  "delta_archive_sha256": "82c92914c5bad147606ac3d50fae98391e85d262b7f55781b5bbebfe93519cb3",
   "parts": [
     {
       "path": "parts/transport-01.bin",
       "bytes": 300000,
-      "sha256": "bd0f19221e6b7483de21b157fe58496e303b087eff6dc305a00910acc1c23c04",
-      "git_blob_sha": "e3f1aebfd1f5f0d1487c90270c435141657bad0b"
+      "sha256": "4150ea504c920aca7c9bc8a6a4e60d957ddbaee18790f662891c5583575b3d32",
+      "git_blob_sha": "d5ede5d1e898107f6b6c8ab1355a0510f0805431"
     },
     {
       "path": "parts/transport-02.bin",
       "bytes": 300000,
-      "sha256": "cfe8d3bf1ddc13acf3dbb74e0408b49b277f5911a7732bb5e3007eaef7b2dc2a",
-      "git_blob_sha": "8acc3513185d425beca0019f721b2b18a23369e2"
+      "sha256": "f0006dcf99b55e6d8d682dac45e5778fff22df1f6eee96307bf5a13e4f608ce3",
+      "git_blob_sha": "a49489d66bded0f92ab2df86a475a994f6d12cff"
     },
     {
       "path": "parts/transport-03.bin",
       "bytes": 300000,
-      "sha256": "79238aedcf02bdb0710eaadb30a3b38e7ebd4263a372b60e0cf98d9759d75318",
-      "git_blob_sha": "93b8aa4ec9cf3adddc39bceb833f1d2b87b69ac9"
+      "sha256": "1038a1b199f8860d9635415d79c22c9306fe39b48491d233dd76b525a51f6383",
+      "git_blob_sha": "93e77ab83420f573fa579a5c08ef85d6219427a2"
     },
     {
       "path": "parts/transport-04.bin",
       "bytes": 300000,
-      "sha256": "77c40d5f75a95acc8b148212aea7c63ae7e7ba6d80a41801f428c32c15a149ed",
-      "git_blob_sha": "49a51590bb5e7a7049224a37068ad32c0044b59a"
+      "sha256": "8d851367a663d29365b95cca1f1a74b0ccce605a0975e7c00da4ead3ea1d2a96",
+      "git_blob_sha": "c4be45f673f18351667d5fb79a97ed8027617c9e"
     },
     {
       "path": "parts/transport-05.bin",
       "bytes": 300000,
-      "sha256": "0c6a52e02b1f64d089ea602bf2f8c4db943927579660f21ef165525f999ff2f7",
-      "git_blob_sha": "847e99994c763f803b06407afbf3adc42687c74a"
+      "sha256": "c551daf2a2b2c7d222db3df5b1c3503e5e9de8b77e2d81041123ba11cf6d2a98",
+      "git_blob_sha": "96abe214b86309fd204f3a2e577154aca4f199fb"
     },
     {
       "path": "parts/transport-06.bin",
       "bytes": 300000,
-      "sha256": "8251021523281026e62a5b3932ab0a9c4d02a83c4499e94e4097080239fb8265",
-      "git_blob_sha": "3d0a97f3a7e023f4f3554ceb5d1e18e4c529ba7e"
+      "sha256": "7543c2024218b7a40df28f939ecee618846529681531b6a9c6d08ec1de698ed0",
+      "git_blob_sha": "7b7093ea69151cf22e5c1fe616ea0d5a9929454c"
     },
     {
       "path": "parts/transport-07.bin",
-      "bytes": 300000,
-      "sha256": "036f87e8b46eee7fd04eca506ec7ed751a15ebee25bf5beb509907f47942c0d5",
-      "git_blob_sha": "cc7b3dbc1a51113768d7ba3f5e4a69e2ff002921"
-    },
-    {
-      "path": "parts/transport-08.bin",
-      "bytes": 300000,
-      "sha256": "2c6a604b4493dfe1e5d1f8b6d9d700f7d09c4832fca6c28e4318267ba0c93d12",
-      "git_blob_sha": "decf4175ef78f32df883d8c83ee3dd851b656d34"
-    },
-    {
-      "path": "parts/transport-09.bin",
-      "bytes": 300000,
-      "sha256": "e8a0f84cb1f151507f1c68642e85026b68c779b475312b3f6326bfaa3ca24f95",
-      "git_blob_sha": "b3b4cae0064d95e928fb0a9df7aa17d006b62a47"
-    },
-    {
-      "path": "parts/transport-10.bin",
-      "bytes": 300000,
-      "sha256": "6e8e653a8bc0abf19f3e277ef39d726fe54ee35b7b27c3ab9970672d1f76d8c8",
-      "git_blob_sha": "75af336b50fd04cf80ba316a3aa3418844db26dc"
-    },
-    {
-      "path": "parts/transport-11.bin",
-      "bytes": 300000,
-      "sha256": "1af4971984dd549439b6eb827ec5b37a2c0172c0ad3d33e4595238cc2ef4cca6",
-      "git_blob_sha": "8a1840435fff64ffcaf31379c201a4006b5a1fd2"
-    },
-    {
-      "path": "parts/transport-12.bin",
-      "bytes": 300000,
-      "sha256": "e54c34f72daee4df363fa0ad98df33501019a0ea494081d6e5dfc3f9d356553c",
-      "git_blob_sha": "251ac6d44032fb10c5202ee04101971a767ab792"
-    },
-    {
-      "path": "parts/transport-13.bin",
-      "bytes": 18092,
-      "sha256": "315e0771d297bb48d0793cadfaa3cbb17df8d8961857d65890f3fda5ae467b86",
-      "git_blob_sha": "dbf4d6a0f7a05620ddd419e685bccd862c59d7eb"
+      "bytes": 204939,
+      "sha256": "d6ce86788179978d4ef2a698db1e663f8ba5709f4d0e657fe67c30aaf6996d95",
+      "git_blob_sha": "12b6dd0650af1e58fa48fb38a609f9d8bc570330"
     }
-  ],
-  "verification": {
-    "recovered_from_commit": "4df2a9f7a58ea2f69a876c3a62af919c2aac88c4",
-    "parts_retrieved": 13,
-    "exact_native_sha256_matched": true,
-    "exact_standalone_sha256_matched": true,
-    "native_reopen": {
-      "passed": true,
-      "blender": "5.2.3 LTS",
-      "jug_support_samples": 4,
-      "modeled_plumbing": false,
-      "new_manifold_objects": 56,
-      "old_geometry_fingerprints_preserved": 7166,
-      "recessed_bowl_samples": 7,
-      "revised_fittings": 2,
-      "scene_objects": 7224,
-      "screen_wall_floor_support_samples": 7,
-      "screened_cross_view_rays": 60,
-      "stage": "S171",
-      "unchanged_route_floor_and_headroom_samples": 642
-    },
-    "local_design_checks": {
-      "independent_build_fingerprints_match": true,
-      "paired_views_checked": true,
-      "private_metadata_scan_passed": true
-    }
-  }
+  ]
 }

@@ -1,0 +1,2 @@
+# Exact S151-to-S171 recovery shortcut
+This is a supplemental recovery path, not a new design stage. No previous stage, branch, or history is replaced. Start with the verified, canonical S151 native model. Obtain the files of this branch into one directory, preserving paths. Run `python restore_native.py <verified S151 native.blend> <new output.blend>` with zstd and Python. The input, decompressed model, and final Blender bytes are checked. Standalone review package, replay, paired renders, and design checks remain on the normal S171 backup branch.
