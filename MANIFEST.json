@@ -1,6 +1,6 @@
 {
   "stage": "S169",
-  "status": "INCOMPLETE",
+  "status": "COMPLETE",
   "base_commit": "edf8cca06897e2d8698e08859fb98a69eee984cf",
   "base_native_sha256": "985b07e86954c0dbf6aaf990f2c540a78bbbc09cfb347f11e08cec2d3b33281f",
   "transport": "canonical_zstd_delta_v1",
@@ -94,5 +94,33 @@
       "sha256": "b9e69a7c677b9d1568c9c459fc52356a61d7b3b3aceb764acc5c961f491f0642",
       "git_blob_sha": "ceafedd63a2589d426946aff5501b49eac630786"
     }
-  ]
+  ],
+  "verification": {
+    "recovered_from_commit": "b3d936ff597a7825c7fc17fead2ccac70cc01f8d",
+    "parts_retrieved": 14,
+    "exact_native_sha256_matched": true,
+    "exact_standalone_sha256_matched": true,
+    "native_reopen": {
+      "passed": true,
+      "blender": "5.2.3 LTS",
+      "aperture_center_clear_height_m": 1.135,
+      "aperture_width_m": 1.22,
+      "approach_floor_and_headspace_tests": 60,
+      "continuous_sill_tests": 25,
+      "new_manifold_objects": 36,
+      "opening_rays": 76,
+      "original_passage_rays": 144,
+      "scene_objects": 7121,
+      "solid_wall_rays": 80,
+      "stage": "S169",
+      "unchanged_existing_objects": 7084,
+      "wall_cut_volume_m3": 0.4053
+    },
+    "local_design_checks": {
+      "independent_build_fingerprints_match": true,
+      "single_wall_cut_with_preserved_manifold": true,
+      "paired_views_checked": true,
+      "private_metadata_scan_passed": true
+    }
+  }
 }
