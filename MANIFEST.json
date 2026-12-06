@@ -1,6 +1,6 @@
 {
   "kind": "optional_exact_recovery_shortcut",
-  "status": "INCOMPLETE",
+  "status": "COMPLETE",
   "base_stage": "S151",
   "target_stage": "S192",
   "base_native_sha256": "2ee62e1a98146ad2829570467c1f4cc5cc8d800e102831713f3af013528e1211",
@@ -83,5 +83,7 @@
       "sha256": "c3c2b7f0998eff71b77b4041c647d0ec88f3f133d17fb8f53f90e46e533c1b19",
       "git_blob_sha": "5abe8b70347bb95b326a3bfdc31517d1e05f2e68"
     }
-  ]
+  ],
+  "staging_commit": "917d935ebb87c26610d1431d982177352b1cd24b",
+  "verification": "Independent GitHub readback from pinned staged commit; exact restored bytes compare equal to authoritative model."
 }
