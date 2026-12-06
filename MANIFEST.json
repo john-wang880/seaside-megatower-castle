@@ -1,6 +1,6 @@
 {
   "stage": "S179",
-  "status": "INCOMPLETE",
+  "status": "COMPLETE",
   "base_commit": "a9c6dbd36f198f82be530ccfe6a688a3dd88a35a",
   "base_native_sha256": "27ed505e8cb3ef5e88ac6488f4e6894e550044f97b8dcaa83a348d170dd4b126",
   "base_raw_sha256": "8d9d76b409037414db63d7aff3b67279dafca2dc2840969b838a39ef2c22deb2",
@@ -71,5 +71,13 @@
       "sha256": "6e702fbdd23a3d021ea422234a6db29cd35f259f4172d312424de44cf9260b90",
       "git_blob_sha": "b07e87975245caa4ccc294b3b97918006c4551d5"
     }
-  ]
+  ],
+  "verification": {
+    "cold_restore_staging_commit": "364c78bea329ae5b7240171a82d7c64d597f6f38",
+    "native_and_standalone_byte_identical": true,
+    "blender_reopened": true,
+    "replay_scene_fingerprint_match": true,
+    "before_and_after_inspected": true,
+    "decompressed_native_scan_passed": true
+  }
 }
