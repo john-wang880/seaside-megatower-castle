@@ -1,6 +1,6 @@
 {
   "stage": "S193",
-  "status": "INCOMPLETE",
+  "status": "COMPLETE",
   "base_commit": "4d8bbe5df1d573806a052ba7335037df8e002e6e",
   "base_native_sha256": "2bd3f668e787f762783ed24f1f3bb35a869ae18934f7e27ed971e7e34f53463a",
   "base_raw_sha256": "a3a4c0e19514a714e5b542850c5ec75bc4e7af470356d9e4ce3c1ba6d4ae4acd",
@@ -71,5 +71,19 @@
       "sha256": "c601ddf5e379cdff701f24b83956bcecd754e3683ebb568c5795a77f9cf36f12",
       "git_blob_sha": "28c608c0e3490196cbdcecf1eb142fe5112ddf1e"
     }
-  ]
+  ],
+  "staging_commit": "7d4e6981d0db96c6d0174b6c57bebe0ad9ef08cd",
+  "verification": {
+    "cold_pinned_download": true,
+    "native_and_standalone_byte_exact": true,
+    "blender_reopen": true,
+    "independent_replay_qa": true,
+    "rooted_tree_count": 21,
+    "clearance_ray_samples": 252,
+    "added_fingerprint": "16597c2e5b9e62ad2ace34b9204cbb9f4e5f33dc5a747e0ef02a67a8ef3c1512",
+    "preserved_objects": 8637,
+    "preserved_fingerprint": "fb63f10c05222779745c19caa6bb8e0a3e22f29f88501e701e2dcdfc6a151ffd",
+    "privacy_scan": "PASS",
+    "paired_previews_reviewed": true
+  }
 }
