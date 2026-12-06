@@ -1,6 +1,6 @@
 {
   "kind": "optional_exact_recovery_shortcut",
-  "status": "INCOMPLETE",
+  "status": "COMPLETE",
   "base_stage": "S151",
   "target_stage": "S180",
   "target_complete_commit": "0280375f50c9d306c350774d0e5032211b6853b7",
@@ -65,5 +65,9 @@
       "sha256": "df6b34c886257826a711bba2ea504176ca378ae5a16d10cfa56958bc57883841",
       "git_blob_sha": "b04236b498c6a66df61adeadd5fca72135323e5c"
     }
-  ]
+  ],
+  "verification": {
+    "staging_commit": "d26937b1721499a3e7efd8e4ffba0097afa34cd7",
+    "exact_match_authoritative_recovery": true
+  }
 }
