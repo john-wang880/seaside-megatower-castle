@@ -30,3 +30,4 @@ with tempfile.TemporaryDirectory(dir=out) as d:
  assert sha(out/'standalone.zip')==m['standalone_sha256']
 print('VERIFIED',sha(out/'candidate.blend'),sha(out/'standalone.zip'))
 
+
