@@ -1,6 +1,6 @@
 {
   "stage": "S192",
-  "status": "INCOMPLETE",
+  "status": "COMPLETE",
   "base_commit": "cb4db154acd875ea54d9f8f991989e81f81afa60",
   "base_native_sha256": "7df649ab3154ea7ac9fd205ef554b0be6afa3aa36544b7024d16b1b778c7144d",
   "base_raw_sha256": "b88b872263ad9d5935adc01df6989ffab5e69626c4e7d82a6114e513cb795701",
@@ -65,5 +65,22 @@
       "sha256": "a93dffa556a64ccda3e43a93fd8d2b7d71121deb5ee50670b22575e597b4c343",
       "git_blob_sha": "0baa8c4f26ef73e1ec46fa9385db36af544e107f"
     }
-  ]
+  ],
+  "staging_commit": "dac9767d11e7c305dc2bc2ed23459f05a232b5ab",
+  "verification": {
+    "cold_pinned_download": true,
+    "native_and_standalone_byte_exact": true,
+    "blender_reopen": true,
+    "independent_replay_qa": true,
+    "protected_height_max_difference_m": 0.00793,
+    "terrain_fingerprint": "d06629a4236bc1802a1dae17736c328bc79c23394bf2892c82d0a3df86b2da85",
+    "preserved_scene_fingerprint": "c9707c5435df445a056a9bc453cb8c374b4b5f5134d00c669a4d181de812045e",
+    "preserved_scene_objects": 8636,
+    "edited_vertices": 34,
+    "material_faces": 61,
+    "deepest_cut_m": 6.5719,
+    "section_points_over_one_m": 60,
+    "privacy_scan": "PASS",
+    "paired_previews_reviewed": true
+  }
 }
