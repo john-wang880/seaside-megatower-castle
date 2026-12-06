@@ -31,3 +31,4 @@ with tempfile.TemporaryDirectory(dir=out) as d:
 print('VERIFIED',sha(out/'candidate.blend'),sha(out/'standalone.zip'))
 
 
+
