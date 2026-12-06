@@ -1,6 +1,6 @@
 {
   "stage": "S200",
-  "status": "INCOMPLETE",
+  "status": "COMPLETE",
   "base_commit": "931a4062f65eaeb2b40c8883493338a0cd591dd3",
   "base_native_sha256": "532cb87640fbff81871d1f6f256ac14d17032e9ae4f6c44b52caa23dafb66cee",
   "base_raw_sha256": "b752308f9766a4a0814e70e789c259e4e486dfbcc60f034b79acfdae72f98d97",
@@ -89,5 +89,14 @@
       "sha256": "06c85ee504b38a0c49f4650ff45e7d3407f530eb9759eab7fb289616ba2a59dc",
       "git_blob_sha": "43e34c3beb21ab3138a029c8f87363255c400bef"
     }
-  ]
+  ],
+  "staging_commit": "fa4658314f58bfcb86fc3fe3163b4e84384f56c6",
+  "verification": {
+    "native_and_standalone_byte_exact": true,
+    "blender_reopen": true,
+    "geometry_replay": true,
+    "reviewed_matching_previews": true,
+    "privacy_scan": true,
+    "external_dependencies_found": 0
+  }
 }
