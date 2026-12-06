@@ -2,7 +2,7 @@
   "native_sha256": "0a2154a049ca08e69eb6840e162281e39612842a7e5a0009d5778a1f80dd9f11",
   "raw_sha256": "ebca6c3f0af8fbb46c526dfbd3b77ee331a767f4d0ee376b1f75e7f98c1a8155",
   "kind": "optional_exact_recovery_shortcut",
-  "status": "INCOMPLETE",
+  "status": "COMPLETE",
   "base_stage": "S151",
   "target_stage": "S197",
   "base_native_sha256": "2ee62e1a98146ad2829570467c1f4cc5cc8d800e102831713f3af013528e1211",
@@ -95,5 +95,8 @@
       "sha256": "d1d6a086e118527336767e7a538822215032e2c984c3c282cd01ac2ec27d28f9",
       "git_blob_sha": "1280b571219314769241646854983bf4a32d0170"
     }
-  ]
+  ],
+  "verification": {
+    "cold_download_restored_byte_exact": true
+  }
 }
