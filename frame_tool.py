@@ -65,3 +65,4 @@ elif sys.argv[1]=='canonical':
    frame=encode(data); entries.append((len(frame),len(data)));o.write(frame)
   o.write(struct.pack('<II',0x184d2a5e,8*len(entries)+9)+b''.join(struct.pack('<II',p,l) for p,l in entries)+struct.pack('<IBI',len(entries),0,0x8f92eab1))
 else:raise SystemExit('record, restore or canonical')
+
