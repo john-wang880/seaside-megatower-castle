@@ -16,7 +16,7 @@ with tempfile.TemporaryDirectory(dir=out) as d:
   z.extractall(d)
  with a.open('wb') as f:subprocess.run(['zstd','-dcq',str(base)],stdout=f,check=True)
  assert sha(a)==m['base_raw_sha256']
- subprocess.run(['zstd','-dq','--long=29','--patch-from='+str(a),str(d/'model.patch.zst'),'-o',str(b)],check=True)
+ subprocess.run(['zstd','-dq','--long=30','--patch-from='+str(a),str(d/'model.patch.zst'),'-o',str(b)],check=True)
  assert sha(b)==m['raw_sha256']
  subprocess.run([sys.executable,str(root/'frame_tool.py'),'canonical',str(root),str(b),str(c)],check=True)
  assert sha(c)==m['native_sha256']
