@@ -1,5 +1,5 @@
-# S223 — Household plate rack
+# S224 — North cape basalt stacks
 
-A ventilated oak plate rack fits the genuine middle recess of the S107 dining-room serving recess. Six glazed ceramic plates sit in separate compartments, leaving two slots open. Fixed runners and brass wear strips remain in the cabinet; the rack and plates travel together by up to 0.29 m. The saved Blender file defaults to stowed. The after preview shows it partly open to expose the tray and guide mechanism; there is no game interaction or structural load rating.
+Five staggered sea stacks and fifteen broken skerries form a new offshore line under the western headland's north cape. Irregular cliff profiles, exposed strata, dark splash-zone stone and lichen crowns are editable native mesh/material groups. Three gaps retain the original open water. No crossing route or hydrodynamics is implied.
 
-Base: exact S222. Rebuild with Blender 5.2.3 and `build.py -- build OUTPUT_DIRECTORY`; use `build.py -- verify OUTPUT_DIRECTORY` on the resulting file with its QA sidecar. Preview camera, crop and lighting are matched. Visibility edits made by the preview script are render-only and not saved to the native.
+Base: exact S223. Blender 5.2.3 background `build.py -- build OUTPUT_DIRECTORY` rebuilds the change. `build.py -- verify OUTPUT_DIRECTORY` checks the archived geometry. The paired preview camera and palette match; preview visibility and palette edits aren't saved.
