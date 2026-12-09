@@ -1,5 +1,5 @@
-# S269 · Receiving arch jamb protection
+# S270 · Northern upland peat swales
 
-The curved east arch at the service turn used to sit over two plain jambs. This intervention seats it on paired, finely chamfered limestone dressings. Three sacrificial bronze strike pads on each approach side protect the lower jamb faces; sea-green spring blocks continue the existing band. The fittings stay outside the wall opening and the existing stone cart route. No structural certification or new door function is asserted.
+Two shallow hollows step down the upland behind the north cliff, with a low firm ridge between them. A continuous darkening mask follows the deepest parts of the native terrain; it does not create a separate floating surface, pool or simulated drainage. The cliff toe, shelf and nearby structures were not edited.
 
-The 1.41 m nominal jamb-to-jamb opening is retained, with 187 aperture and 128 floor rays unchanged and six strike face checks. Matched cutaways omit the surrounding shell for clarity. Rebuild on the verified S268 native with Blender and `build.py -- <output directory>`. Recreate each view with `preview.py -- <output PNG>`. Restore with `python3 restore.py <verified S268 blend> <new output directory>` alongside the manifest and numbered parts.
+Rebuild from verified S269 with Blender and `build.py -- <output directory>`. `preview.py -- <output png>` produces a repeatable isolated terrain view. Restore from S269 with `restore.py` and the ordinary manifest and parts. The additional S200 direct recovery uses `quick_restore.py`, `QUICK_RESTORE.json`, `frame_tool.py` and numbered `quick_parts`. Both paths must produce the pinned native bytes.
