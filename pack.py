@@ -37,3 +37,4 @@ with delta.open('rb') as f:
 m=dict(stage=stage,status='INCOMPLETE',base_commit=base_commit,base_native_sha256=sha(base),base_raw_sha256=sha(a),native_sha256=sha(native),raw_sha256=sha(b),standalone_sha256=sha(D/'standalone.zip'),transport='canonical_zstd_delta_v1_zip',delta_archive_bytes=delta.stat().st_size,delta_archive_sha256=sha(delta),parts=parts)
 (D/'MANIFEST.json').write_text(json.dumps(m,indent=2,sort_keys=True)+'\n')
 print(json.dumps(m))
+
