@@ -1,7 +1,7 @@
-# S265 · North reading-gallery map ledge
+# S266 · Oblique strata on the east headland
 
-The blank wall below the middle north window now has a permanent oak ledge for spreading charts and writing standing up. Dressed limestone pier feet carry the shelf; a turquoise fascia, bronze wear edge and shallow paper stop distinguish it from the original window sill and rail. The standing work surface is about 2.03 m wide, 0.32 m deep and 1.11 m high. The existing glazed partition, route markings, rail, window, floor and exterior remain untouched; nominal setback from the partition is 1.57 m. No new doorway, character interaction or structural rating is implied.
+Two parallel exposed rock beds and their recessed seams now interrupt the lower east slope. The beds taper into undisturbed terrain instead of forming a rectangular inset. Work is restricted to the native terrain face, from x 86 to 100.5 and y -26 to 11 metres, keeping the top plateau, coastline at water level and other objects unchanged. The shallowest water margin is not modified. Nothing here is asserted to be a safe route or a hydrological simulation.
 
-The paired views use identical material shading and framing with nearby clutter and partition removed from the visualization only. QA compares the native ray checks before/after and samples the continuous work surface.
+Rebuild from the verified S265 native by running Blender with `build.py -- <output directory>`. Make the before/after views with `preview.py -- <output png>` on the respective native files; they are repeatable isolated terrain studies, not appearance changes saved into the file.
 
-To rebuild, run Blender with the verified S264 native as input, then execute `build.py -- <absolute output blend>`; `preview.py -- <absolute output png>` creates each cutaway from the appropriate source. Restore the verified transport using `python3 restore.py <verified S264 .blend> <new restore folder>`. The manifest pins checksums. Continue with a landscape improvement in a different coastal sector.
+The recovery archive pins source, reconstructed native, standalone, and transport checksums; use `restore.py <verified S265 blend> <new output directory>` alongside the manifest and numbered parts.
