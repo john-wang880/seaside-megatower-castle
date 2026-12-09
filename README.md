@@ -1,7 +1,5 @@
-# S261 — Kitchen stone transfer work bay
+# S262: Twin storm-cut gullies on the northern sea bluff
 
-A real 1.58 m working bay now fills the empty interval between the kitchen dry-goods alcove and the dish and tray rack. The floor-founded limestone piers carry a continuous soapstone ledge with an open oak staging rack below. The glazed tile backing and raised wallguard delineate the work surface. The existing cabinets, room, lintels and aisle remain as before. The staging rack is fixed, not a drawer, plumbing or animated gameplay object.
+Two descending erosion channels converge toward the lower western face, breaking up a previously uninterrupted part of the northern sea bluff. Vertical deformation is confined to the native terrain mesh between x -273 and -236 m and y 77 and 134 m. A continuous rock exposure attribute shades the newly exposed channel floors. This is sculpted rock geometry, not simulated water, traversable infrastructure, or gameplay.
 
-The work surface is 1.20 m deep and 1.03 m above the nominal floor. QA found 63 of 63 hits on the continuous top, 24 clear probes through the open lower bay and 70 original aisle probes unchanged, with 51 closed meshes. All 12,603 original objects retain their transforms and data bindings. The previews are an isolated cutaway of the real kitchen geometry with matching camera and lighting.
-
-Reproduce against verified S260 by opening Blender with --disable-autoexec, using -P build.py -- ABS_OUTPUT_DIRECTORY. To render either preview, run -P preview.py -- ABS_PNG on the corresponding native file.
+The castle was not edited. QA compares the expected interior samples against the parent S261 and checks the 184 surrounding guard points and all 12,653 non-target objects for unchanged placement and data assignment. Matched Workbench previews isolate the terrain and water; they do not alter the saved native scene. The output preserves the original terrain topology. Use build.py with the pinned S261 input, then preview.py for matched views. The restore bundle reconstructs the canonical native file and standalone package against the exact S261 base.
