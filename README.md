@@ -1,7 +1,5 @@
-# S266 · Oblique strata on the east headland
+# S267 · Open transom for the guest changing gallery
 
-Two parallel exposed rock beds and their recessed seams now interrupt the lower east slope. The beds taper into undisturbed terrain instead of forming a rectangular inset. Work is restricted to the native terrain face, from x 86 to 100.5 and y -26 to 11 metres, keeping the top plateau, coastline at water level and other objects unchanged. The shallowest water margin is not modified. Nothing here is asserted to be a safe route or a hydrological simulation.
+Four yew arches with jade-glazed spring blocks now occupy the high, previously blank 3.65 m opening over the enclosed dressing side. A continuous sill and crown connect the arches to the existing jambs. Each bay remains open below its rib, borrowing light and leaving the closed lower screen and both walk-through ends as they were. No airflow, light level or acoustic rating is claimed; no change to the layout or access.
 
-Rebuild from the verified S265 native by running Blender with `build.py -- <output directory>`. Make the before/after views with `preview.py -- <output png>` on the respective native files; they are repeatable isolated terrain studies, not appearance changes saved into the file.
-
-The recovery archive pins source, reconstructed native, standalone, and transport checksums; use `restore.py <verified S265 blend> <new output directory>` alongside the manifest and numbered parts.
+The before and after cutaways share one camera and palette. Doorway probe outcomes were identical across 108 checks; 20 transom aperture rays clear and four rib rays intercept joinery. Reproduce from verified S266 with Blender and `build.py -- <output folder>`. Render the cutaway with `preview.py -- <output png>`. Restore with `python3 restore.py <verified S266 blend> <new output directory>` beside the manifest and parts.

@@ -1,89 +1,63 @@
-"""S266. Oblique bedrock ledges on the east headland's lower face."""
-import bpy,sys,math,json,hashlib,struct
-from mathutils import Vector
+import bpy,bmesh,math,json,sys
 from pathlib import Path
-out=Path(sys.argv[sys.argv.index('--')+1]); out.mkdir(exist_ok=True,parents=True)
-sc=bpy.context.scene
-o=bpy.data.objects['V010 | headland with local stair-edge clearance']
-assert o.visible_get() and not o.hide_render
-m=o.data
-assert m.users==1
-raw=[v.co.copy() for v in m.vertices]
-mi=[p.material_index for p in m.polygons]
-others={p.name:(tuple(p.matrix_world[i][j] for i in range(4) for j in range(4)),p.data.name if p.data else None) for p in sc.objects if p!=o}
-def fprint():
- return hashlib.sha256(repr(sorted((p.name,tuple(p.matrix_world[i][j] for i in range(4) for j in range(4)),p.data.name if p.data else None) for p in sc.objects if p!=o)).encode()).hexdigest()
-before_other=fprint()
-def smooth(t):
- t=max(0,min(1,t))
- return t*t*(3-2*t)
-
-def profile(x,y,z):
- if not 86.0<x<100.5 or not -26<y<11 or z<1.4 or z>22:return 0,0
- u=(y+26)/37
- side=smooth(u/.16)*smooth((1-u)/.16)
- edge=smooth((x-86)/2.7)*smooth((100.5-x)/2.7)*smooth((z-1.4)/3)*smooth((22-z)/3.8)
- xline=90.45+0.155*(y+12)+0.48*math.sin(5.0*u)
- t=x-xline
- # Removing the shallower rock beds accentuates two oblique, weathered
- # beds separated by a narrow recess. Their tips blend into the old cliff.
- retreat=-3.3*math.exp(-((t-.95)/1.04)**2)-2.25*math.exp(-((t-4.32)/.95)**2)
- bedding=2.35*math.exp(-((t+.46)/1.15)**2)+1.76*math.exp(-((t-2.77)/1.13)**2)
- d=side*edge*(retreat+bedding)
- return d,abs(d)
-def ray(points):
- out=[]
- for x,y in points:
-  hit,p,*_=o.ray_cast(Vector((x,y,105)),Vector((0,0,-1)))
-  out.append(None if not hit else p.z)
- return out
-guard=[(x,y) for x in (82,84,102,104) for y in range(-27,12)]+[(x,y) for x in range(85,102) for y in (-31,-29,13,16)]
-inside=[(86+i*.4,-26+j*.4) for i in range(37) for j in range(94)]
-gb=ray(guard); pb=ray(inside)
-changed=[]
-for v in m.vertices:
- d,_=profile(*v.co)
- if abs(d)>.002:
-  v.co.z+=d
-  changed.append(v.index)
-m.update(); bpy.context.view_layer.update()
-changes=set(changed)
-attr=m.attributes.new('S266_east_fan_exposure','FLOAT','POINT')
-for i in changes:attr.data[i].value=smooth(profile(*raw[i])[1]/1.9)
-copies={}
-for face in m.polygons:
- if not any(i in changes and attr.data[i].value>.001 for i in face.vertices):continue
- src=mi[face.index]
- if src not in copies:
-  mat=m.materials[src].copy();mat.name='S266 | East fan over '+mat.name
-  mat.use_nodes=True
-  n=mat.node_tree.nodes;ln=mat.node_tree.links
-  outnode=next(i for i in n if i.type=='OUTPUT_MATERIAL' and i.is_active_output)
-  original=outnode.inputs['Surface'].links[0].from_socket
-  shader=n.new('ShaderNodeBsdfPrincipled')
-  shader.inputs['Base Color'].default_value=(.41,.31,.25,1)
-  shader.inputs['Roughness'].default_value=.84
-  mask=n.new('ShaderNodeAttribute');mask.attribute_name=attr.name
-  mix=n.new('ShaderNodeMixShader')
-  ln.new(mask.outputs['Fac'],mix.inputs[0]);ln.new(original,mix.inputs[1])
-  ln.new(shader.outputs[0],mix.inputs[2]);ln.new(mix.outputs[0],outnode.inputs['Surface'])
-  copies[src]=len(m.materials);m.materials.append(mat)
- face.material_index=copies[src]
-m.update();bpy.context.view_layer.update()
-
-ga=ray(guard); pa=ray(inside)
-drops=[i-j for i,j in zip(pb,pa) if i is not None and j is not None]
-assert fprint()==before_other and len(changed)>=60 and max(drops)>1.70 and min(drops)<-1.20
-assert all((i is None and j is None) or (i is not None and j is not None and abs(i-j)<2e-4) for i,j in zip(ga,gb))
-assert all(v.co==raw[v.index] for v in m.vertices if v.index not in changes)
-assert all(v.co.x==raw[v.index].x and v.co.y==raw[v.index].y for v in m.vertices)
-assert all(p.material_index==mi[p.index] for p in m.polygons if not any(i in changes for i in p.vertices))
-stats=dict(stage='S266',changed_vertices=len(changed),surface_vertices=len(m.vertices),outside_probes_unchanged=len(guard),inside_probes=len(inside),deepest_cut_m=round(max(drops),3),highest_rib_m=round(-min(drops),3),unchanged_nonterrain_objects=len(others),bounds_xy=[86,100.5,-26,11],indices=changed)
-m['S266_changed_vertices']=len(changed)
-(out/'qa.json').write_text(json.dumps(stats,indent=2)+'\n')
-bpy.context.preferences.filepaths.save_version=0
-bpy.ops.wm.save_as_mainfile(filepath=str(out/'candidate.blend'),compress=True)
-print('S266 QA',{k:v for k,v in stats.items() if k!='indices'})
-
-
-
+from mathutils import Vector
+out=Path(sys.argv[sys.argv.index('--')+1]);sc=bpy.context.scene
+assert len(sc.objects)==12723
+prefix='S267 | '
+before={o.name:(o.data.name if o.data else None,tuple(round(v,8) for r in o.matrix_world for v in r)) for o in sc.objects}
+def shot(y,z):
+ hit,p,n,i,o,m=sc.ray_cast(bpy.context.evaluated_depsgraph_get(),Vector((21.8,y,z)),Vector((1,0,0)),distance=.55)
+ return o.name if hit else None
+y0,y1=60.573,64.227; step=(y1-y0)/4
+core=[(y0+(k+.5)*step+offset,30.914) for k in range(4) for offset in (-.18,-.09,0,.09,.18)]
+solid=[(y0+(k+.5)*step,31.149) for k in range(4)]
+through=[(y,z) for y in (59.14,59.33,59.54,59.72,59.92,60.1,64.67,64.91,65.16,65.39,65.59,65.74) for z in (29.2,29.48,29.78,30.0,30.35,30.62,30.9,31.15,31.28)]
+trans=[shot(*p) for p in through]
+assert all(shot(*p) is None for p in core+solid)
+c=bpy.data.collections.new('S267 | Guest changing-gallery open transom');sc.collection.children.link(c)
+def mat(n,rgb,metal=0):
+ m=bpy.data.materials.new(prefix+n);m.diffuse_color=(*rgb,1);m.use_nodes=True;b=m.node_tree.nodes.get('Principled BSDF')
+ b.inputs['Base Color'].default_value=(*rgb,1);b.inputs['Metallic'].default_value=metal;b.inputs['Roughness'].default_value=.52;return m
+oak=mat('Dark fumed oak',(.247,.107,.047)); mould=mat('Oiled pale yew',(.435,.235,.116)); blue=mat('Deep jade glaze',(.045,.205,.215)); metal=mat('Warm chased brass',(.59,.33,.116),.67)
+def prism(n,pts,x0,x1,m,w=.005):
+ N=len(pts); verts=[(x,y,z) for x in (x0,x1) for y,z in pts];faces=[tuple(reversed(range(N))),tuple(range(N,N*2))]+[(i,(i+1)%N,(i+1)%N+N,i+N) for i in range(N)]
+ me=bpy.data.meshes.new(prefix+n);me.from_pydata(verts,[],faces);me.update()
+ bm=bmesh.new();bm.from_mesh(me);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));assert bm.calc_volume()>0 and all(e.is_manifold for e in bm.edges);bm.to_mesh(me);bm.free()
+ ob=bpy.data.objects.new(prefix+n,me);c.objects.link(ob);ob.data.materials.append(m)
+ if w:
+  b=ob.modifiers.new('Fine dressed edge','BEVEL');b.width=w;b.segments=3
+  ob.modifiers.new('Keep flat faces','WEIGHTED_NORMAL')
+ return ob
+def box(n,yl,yh,zl,zh,xl,xh,m,w=.005):return prism(n,[(yl,zl),(yh,zl),(yh,zh),(yl,zh)],xl,xh,m,w)
+box('Full-span bedded sill frame',y0,y1,30.780,30.845,21.98,22.15,oak)
+box('Full-span mortised upper frame',y0,y1,31.232,31.302,21.98,22.15,oak)
+for k in range(5):
+ y=y0+k*step
+ box(f'Keyed transom upright {k}',max(y0,y-.026),min(y1,y+.026),30.82,31.25,21.985,22.148,oak)
+ for side in (0,1):
+  x=21.980 if not side else 22.146
+  box(f'Keyed upright gilded line {k}-{side}',max(y0,y-.011),min(y1,y+.011),30.88,31.17,x,x+.006,metal,.002)
+for k in range(4):
+ y=y0+(k+.5)*step
+ f=lambda t: .149*(1-abs(t)**1.54)
+ v=[(y+.42*k/12,31.0+f(k/12)) for k in range(-12,13)]
+ u=[(y+.42*k/12,31.054+f(k/12)) for k in range(-12,13)]
+ prism(f'One-piece ogee rib {k}',v+u[::-1],22.004,22.128,mould,.004)
+ for side in (0,1):
+  x=21.991 if not side else 22.128
+  box(f'Glazed spring block L{k}-{side}',y-.434,y-.371,30.963,31.061,x,x+.017,blue,.004)
+  box(f'Glazed spring block R{k}-{side}',y+.371,y+.434,30.963,31.061,x,x+.017,blue,.004)
+ box(f'Continuous crown key {k}',y-.026,y+.026,31.189,31.237,22.002,22.131,oak,.003)
+ for side in (0,1):
+  x=21.993 if not side else 22.127
+  prism(f'Glazed crown diamond {k}-{side}',[(y-.047,31.19),(y,31.233),(y+.047,31.19),(y,31.154)],x,x+.014,blue,.003)
+bpy.context.view_layer.update()
+assert [shot(*p) for p in through]==trans
+assert all(shot(*p) is None for p in core)
+sol=[shot(y,31.171) for y,z in solid]
+assert all(n and n.startswith(prefix) for n in sol),sol
+assert all((sc.objects[n].data.name if sc.objects[n].data else None,tuple(round(v,8) for r in sc.objects[n].matrix_world for v in r))==q for n,q in before.items())
+c['function']='Four open timber bays fit an existing high transom above the guest changing-side wainscot; no new door or blocked floor route.'
+qa={'stage':'S267','original_objects_preserved':len(before),'new_closed_meshes':len(c.objects),'door_probes_unchanged':len(through),'open_transom_probes':len(core),'opaque_rib_probes':len(sol),'span_m':y1-y0,'opening_height_m':.52}
+(out/'qa.json').write_text(json.dumps(qa,indent=2)+'\n');print(qa)
+bpy.context.preferences.filepaths.save_version=0;bpy.ops.wm.save_as_mainfile(filepath=str(out/'candidate.blend'),compress=True)
