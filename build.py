@@ -1,111 +1,80 @@
-import bpy, math,random,sys,json,bmesh
-from mathutils import Vector
-from mathutils.bvhtree import BVHTree
+import bpy, bmesh, json, sys, math
 from pathlib import Path
-out,qr=map(Path,sys.argv[sys.argv.index('--')+1:])
-s=bpy.context.scene; dep=bpy.context.evaluated_depsgraph_get()
-terra=bpy.data.objects['V002 | western headland with solid rock shore']
-mesh=terra.data
-bvh=BVHTree.FromPolygons([terra.matrix_world@v.co for v in mesh.vertices],[tuple(f.vertices) for f in mesh.polygons])
-def ground(x,y):
- p,*_=bvh.ray_cast(Vector((x,y,95)),Vector((0,0,-1)),110)
- assert p is not None
- return p.z
-def scene_z(dep,x,y):
- h,p,_,_,o,_=s.ray_cast(dep,Vector((x,y,95)),Vector((0,0,-1)),distance=110)
- return (round(p.z,5),o.name) if h else None
+from mathutils import Vector
+out,qp=map(Path,sys.argv[sys.argv.index('--')+1:])
+s=bpy.context.scene
+wall=bpy.data.objects['S89 | living kitchen divider pier']
+seat=[o for o in bpy.data.objects if o.name.startswith(('S89 | reading seat foot','S89 | reading seat seat'))]
+assert len(seat)==3
+exclude={wall.name,*[o.name for o in seat]}
 def sig():
- return {o.name:(o.data.name if o.data else None,tuple(round(v,8) for row in o.matrix_world for v in row),o.hide_render) for o in bpy.data.objects if not o.name.startswith('S272 |')}
-old=sig(); rs=random.Random(27233)
-guards=[(-148+i*2.6,y) for y in (-163.,-130.) for i in range(24)]+[(x,-162+i*1.43) for x in (-148.,-89.) for i in range(24)]
-# Keep the saddle between the two visibly separate groves unplanted.
-guards += [(x,-157+i*1.45) for x in (-122.,-120.,-118.) for i in range(16)]
-guard_prev=[scene_z(dep,x,y) for x,y in guards]
-col=bpy.data.collections.new('S272 | Southern windshorn pine belt'); s.collection.children.link(col)
+ return {o.name:(o.data.name if o.data else None,tuple(round(v,7) for row in o.matrix_world for v in row),o.hide_render) for o in bpy.data.objects if o.name not in exclude and not o.name.startswith('S273 |')}
+orig=sig()
+col=bpy.data.collections.new('S273 | Family kitchen serving hatch');s.collection.children.link(col)
 def mat(n,c):
- m=bpy.data.materials.new('S272 | '+n);m.diffuse_color=(*c,1);return m
-bark=mat('Sun-dried bark',(.22,.146,.089))
-pine=[mat(n,c) for n,c in [('Needle shadow',(.105,.179,.108)),('Sea pine',(.15,.252,.139)),('Sunlit tips',(.244,.326,.163)),('Old needles',(.195,.245,.124))]]
-def obj(name,arr,mats):
- vs,fs,ids=arr
- me=bpy.data.meshes.new(name);me.from_pydata(vs,[],fs);me.update()
- for m in mats:me.materials.append(m)
- for f,i in zip(me.polygons,ids):f.material_index=i
+ m=bpy.data.materials.new('S273 | '+n);m.diffuse_color=(*c,1);return m
+stone=mat('Warm cream limestone',(.62,.53,.40))
+wood=mat('Blue-green oak',(.19,.32,.30))
+brass=mat('Aged bronze bead',(.63,.44,.20))
+def mesh(name,vs,fs,m=None):
+ n='S273 | '+name
+ me=bpy.data.meshes.new(n);me.from_pydata(vs,[],fs);me.update()
  bm=bmesh.new();bm.from_mesh(me);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));assert all(e.is_manifold for e in bm.edges);bm.to_mesh(me);bm.free()
- o=bpy.data.objects.new('S272 | '+name,me);col.objects.link(o);return o
-def rings(arr,cs,radii,n,kind=0):
- vs,fs,ids=arr;offs=len(vs)
- for k,(c,r) in enumerate(zip(cs,radii)):
-  axis=(Vector(cs[min(k+1,len(cs)-1)])-Vector(cs[max(k-1,0)])).normalized()
-  a=axis.cross(Vector((0,1,0))).normalized(); b=axis.cross(a)
-  phase=.14*(k%2)
-  for j in range(n):
-   t=2*math.pi*j/n+phase;rr=r*(1+rs.uniform(-.19,.19)) if kind else r
-   v=Vector(c)+rr*(math.cos(t)*a+math.sin(t)*b);vs.append(tuple(v))
- fs.append(tuple(offs+j for j in reversed(range(n))));ids.append(0)
- for k in range(len(cs)-1):
-  for j in range(n):
-   j1=(j+1)%n;fs.append((offs+k*n+j,offs+k*n+j1,offs+(k+1)*n+j1,offs+(k+1)*n+j))
-   ids.append(rs.choices([0,1,2,3],[2,6,2,1])[0] if kind else 0)
- fs.append(tuple(offs+(len(cs)-1)*n+j for j in range(n)));ids.append(2 if kind else 0)
-def object_bvh(objects):
- vs=[];fs=[]
- for o in objects:
-  n=len(vs);vs.extend(o.matrix_world@v.co for v in o.data.vertices);fs.extend(tuple(n+i for i in f.vertices) for f in o.data.polygons)
- return BVHTree.FromPolygons(vs,fs)
-route=object_bvh([o for o in bpy.data.objects if o.name.startswith(('S199 | Windbreak to sea steps, continuous stone fines','S176 | Stair course'))])
-down=Vector((0,0,-1));route_points=[]
-for i in range(145):
- for j in range(154):
-  x,y=-154+i*.18,-165+j*.25
-  p,_,_,_=route.ray_cast(Vector((x,y,30)),down,29)
-  if p is not None:route_points.append(tuple(p))
-assert len(route_points)>2100
-roots=[]; detail=[]
-for group,(cx,cy,rx,ry,count) in enumerate(((-136,-149,8.7,8.6,10),(-105,-145.8,10.4,9.2,12))):
- pts=[]
- for _ in range(1500):
-  u,v=rs.uniform(-1,1),rs.uniform(-1,1)
-  if u*u+v*v>1:continue
-  x,y=cx+u*rx,cy+v*ry
-  if any((x-a)**2+(y-b)**2<2.65**2 for a,b,_ in route_points):continue
-  if any(math.hypot(x-a,y-b)<2.22 for a,b,*_ in roots):continue
-  z=ground(x,y)
-  checks=[(x,y),(x+1.05,y),(x-1.05,y),(x,y+1.05),(x,y-1.05)]
-  if z<2.8 or max(abs(ground(a,b)-z) for a,b in checks)>1.12:continue
-  if any((w:=scene_z(dep,a,b)) is None or abs(w[0]-ground(a,b))>.115 for a,b in checks):continue
-  h=rs.uniform(2.0,4.45); lean=rs.uniform(.34,.67)
-  roots.append((x,y,z,h));pts.append((x,y))
-  i=len(roots); wood=([],[],[]); leaves=([],[],[])
-  radi=rs.uniform(.094,.15)
-  rings(wood,[(x,y,z-.28),(x+.07,y+.02,z+h*.28),(x+lean*.56,y+.13,z+h*.65),(x+lean,y+.25,z+h*1.03)], [radi,radi*.83,radi*.52,.024],9)
-  for j in range(12):
-   t=2.399963*j+rs.uniform(-.18,.18); rel=.25+.055*j
-   offset=h*(.35-.19*rel)*(1+.14*math.cos(t));bx=x+lean*rel;by=y+.2*rel;bz=z+rel*h
-   ex=bx+offset*math.cos(t)+.18;ey=by+offset*math.sin(t);ez=bz+.105*h+rs.uniform(-.08,.07)
-   rings(wood,[(bx,by,bz),((bx+ex)/2,(by+ey)/2,(bz+ez)/2-.06),(ex,ey,ez)],[radi*.45,radi*.31,.017],6)
-   for k in range(2):
-    fx=ex+rs.uniform(-.21,.31);fy=ey+rs.uniform(-.24,.24);fz=ez+.025+rs.uniform(-.10,.18)
-    w=h*rs.uniform(.10,.145)*(1.07-.24*rel); hz=h*rs.uniform(.145,.205)
-    rings(leaves,[(fx-.07,fy,fz-hz*.28),(fx,fy,fz),(fx+.13,fy+.03,fz+hz*.38),(fx+.23,fy+.06,fz+hz)], [w*.36,w,w*.61,.018],9,1)
-  rings(leaves,[(x+lean*.7,y+.18,z+h*.79),(x+lean,y+.25,z+h*.93),(x+lean+.10,y+.28,z+h*1.12)],[h*.135,h*.096,.017],10,1)
-  obj(f'Maritime pine {i:02d} wood',wood,[bark]);obj(f'Maritime pine {i:02d} needle fans',leaves,pine)
-  if len(pts)==count:break
- assert len(pts)==count,(group,len(pts))
+ o=bpy.data.objects.new(n,me);col.objects.link(o)
+ if m:o.data.materials.append(m)
+ return o
+def prism(name,x0,x1,ring,m=None):
+ n=len(ring);vs=[(x,y,z) for x in (x0,x1) for y,z in ring];fs=[tuple(reversed(range(n))),tuple(range(n,2*n))]+[(i,(i+1)%n,(i+1)%n+n,i+n) for i in range(n)]
+ return mesh(name,vs,fs,m)
+def box(name,x0,x1,y0,y1,z0,z1,m):
+ return prism(name,x0,x1,[(y0,z0),(y1,z0),(y1,z1),(y0,z1)],m)
+def cast(q,dep):
+ x,y,z,d,dist=q
+ hit,p,_,_,o,_=s.ray_cast(dep,Vector((x,y,z)),Vector(d),distance=dist)
+ return (o.name,tuple(round(c,5) for c in p)) if hit else None
+def batch(qs):
+ dep=bpy.context.evaluated_depsgraph_get();return [cast(q,dep) for q in qs]
+# Outside the revised bay: door pocket, opening, surrounding divider, kitchen aisle and pantry threshold.
+g=[(19.20,y,z,(1,0,0),1.15) for y in (42.2,42.7,43.2,44.3,44.65,46.40,46.6,47.45,48.2,49.1,49.55,50.,50.5,51.0) for z in (29.22,29.48,29.78,30.10,30.35,30.76,31.15,31.36)]
+g += [(x,y,30.30,(0,0,-1),1.6) for x in (21.22,21.45,21.70,21.95,22.20,22.40) for y in (38.7,39.1,39.6,40.15,40.7,41.15,41.6,42.2,42.9)]
+g += [(19.25,y,z,(1,0,0),1.5) for y in (45.1,45.3,45.5,45.7,45.9,46.1) for z in (29.30,29.56,29.78,31.30,31.55)]
+before=batch(g)
+# Narrow flat-spanned arch with a low spring and intact stone above the crown.
+cy=45.56;rad=.595;spring=30.72;rise=.295
+profile=[(cy-rad,30.075),(cy+rad,30.075)]+[(cy+rad*math.cos(math.pi*j/24),spring+rise*math.sin(math.pi*j/24)) for j in range(25)]
+cutter=prism('Temporary exact cut',19.61,20.10,profile)
 bpy.context.view_layer.update()
-assert sig()==old
-dep=bpy.context.evaluated_depsgraph_get()
-assert [scene_z(dep,x,y) for x,y in guards]==guard_prev
-for i,(x,y,z,h) in enumerate(roots,1):
- hit=scene_z(dep,x+.1,y+.1)
- assert hit is not None and hit[0]>z+.3 and hit[1].startswith('S272 |'),(x,y,z,hit)
- wood=bpy.data.objects[f'S272 | Maritime pine {i:02d} wood']
- assert min(v.co.z for v in wood.data.vertices)<z-.24
- detail.append([round(v,5) for v in (x,y,z,h)])
-new=object_bvh(col.objects)
-for x,y,z in route_points:
- p,_,_,_=new.ray_cast(Vector((x,y,30)),down,29)
- assert p is None,(x,y,z,p)
-q={'clear_existing_path_and_steps_probes':len(route_points),'roots':detail,'trees':len(roots),'closed_meshes':len(col.objects),'new_vertices':sum(len(o.data.vertices) for o in col.objects),'unchanged_prior_objects':len(old),'unaltered_perimeter_and_saddle_probes':len(guards),'terrain_name':terra.name}
-qr.write_text(json.dumps(q,indent=2,sort_keys=True)+'\n')
+m=wall.modifiers.new('S273 actual serving aperture','BOOLEAN');m.operation='DIFFERENCE';m.solver='EXACT';m.object=cutter
+bpy.context.view_layer.objects.active=wall
+bpy.ops.object.modifier_apply(modifier=m.name)
+bpy.data.objects.remove(cutter,do_unlink=True)
+for o in seat:o.location.x-=.46
+# Recessed counter stays within the existing divider footprint plus a shallow tray shelf.
+box('Single fitted serving sill',19.59,20.29,44.91,46.21,29.992,30.085,wood)
+box('Bronze kitchen edge',20.262,20.29,44.927,46.193,30.084,30.098,brass)
+box('Bronze family edge',19.59,19.615,44.927,46.193,30.084,30.098,brass)
+for j,y in enumerate((cy-rad-.036,cy+rad+.036)):
+ box(f'Dressed jamb {j+1}',19.65,20.050,y-.036,y+.036,30.075,spring,stone)
+ # A dark oak band in each upright does not narrow the aperture.
+ box(f'Recess bead {j+1}',19.643,20.057,y-.009,y+.009,30.12,spring-.045,wood)
+for j in range(11):
+ a=math.pi*j/11+.008;b=math.pi*(j+1)/11-.008
+ inner=[(cy+(rad+.003)*math.cos(t),spring+(rise+.003)*math.sin(t)) for t in [a+(b-a)*k/4 for k in range(5)]]
+ outer=[(cy+(rad+.088)*math.cos(t),spring+(rise+.078)*math.sin(t)) for t in [b-(b-a)*k/4 for k in range(5)]]
+ prism(f'Stone arch voussoir {j+1:02}',19.636,20.064,inner+outer,stone)
+bpy.context.view_layer.update()
+assert sig()==orig
+assert batch(g)==before,[(x,y,z) for x,y,z in zip(g,before,batch(g)) if y!=z][:8]
+openq=[(x,y,z,(d,0,0),1.56) for x,d in ((19.05,1),(20.85,-1)) for y in [45.03+i*.105 for i in range(11)] for z in [30.13+j*.085 for j in range(7)]]
+assert all(v is None for v in batch(openq)),[(a,b) for a,b in zip(openq,batch(openq)) if b][:8]
+floor=[(x,y,29.35,(0,0,-1),.45) for x in (18.62,18.76,18.90,19.04,19.18,19.32,19.46,19.54) for y in [45.39+i*.075 for i in range(11)]]
+floorhit=batch(floor);assert all(v is not None and 29.00<=v[1][2]<=29.015 for v in floorhit),[(a,b) for a,b in zip(floor,floorhit) if b is None or not 29.00<=b[1][2]<=29.015][:6]
+# Walking and standing slot left by the relocated bench, tested through the hatch bay.
+gap=[(18.59,y,z,(1,0,0),.98) for y in [45.39+i*.075 for i in range(11)] for z in (29.10,29.35,29.55,29.80,30.10,30.40,30.75)]
+gaphit=batch(gap);assert all(v is None for v in gaphit),[(a,b) for a,b in zip(gap,gaphit) if b][:8]
+worktop=[(x,y,30.19,(0,0,-1),.25) for x in (19.62,19.72,19.87,20.02,20.15,20.25) for y in (45.0,45.2,45.4,45.6,45.8,46.0,46.15)]
+sl=batch(worktop);assert all(v is not None and v[0]=='S273 | Single fitted serving sill' and abs(v[1][2]-30.085)<.001 for v in sl),[(a,b) for a,b in zip(worktop,sl) if b is None or b[0]!='S273 | Single fitted serving sill']
+bm=bmesh.new();bm.from_mesh(wall.data);assert all(e.is_manifold for e in bm.edges);bm.free()
+q={'untouched_prior_objects':len(orig),'altered_existing_objects':sorted(exclude),'guard_probes_unchanged':len(g),'two_way_tray_aperture_probes':len(openq),'west_floor_probes':len(floor),'west_standing_slot_clear_probes':len(gap),'sill_probes':len(worktop),'clear_width_m':2*rad,'height_at_center_m':spring+rise-30.085,'seat_shift_west_m':.46,'new_closed_meshes':len(col.objects)}
+qp.write_text(json.dumps(q,indent=2,sort_keys=True)+'\n')
 bpy.ops.wm.save_as_mainfile(filepath=str(out),compress=True)

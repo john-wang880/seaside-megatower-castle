@@ -1,6 +1,5 @@
-# S272 — Southern windshorn pine belt
+# S273 — Family kitchen serving hatch
 
-Two staggered pockets of maritime pines make a low, open belt on the southern slope landward of the waterline. Different trunk leans, branch whorls and layered needle fans give an exposed coastal silhouette rather than another broadleaf glade. The gap between the groves stays open. Roots are tucked below the old rock/soil surface. This stage adds vegetation only: neither the shoreline nor terrain geometry was altered, and the saddle is not an engineered path.
+A real arched tray opening in the S89 living/kitchen divider, separate from both the existing walk-through pocket door and the main kitchen and pantry route. It has a continuous blue-green oak sill with bronze edges and staggered limestone voussoirs. The original low reading bench is shifted slightly west to leave a standing strip on the living side. This is a static serving connection, not a new walking route, mechanical shutter, or structural rating. The existing divider outside the bounded cut, doors, fixtures, room uses, and outdoor scene are preserved.
 
-Reproduce with build.py in Blender from the exact verified S271 native; give the output blend and QA JSON after the argument separator. Run preview.py on each model with its PNG destination for matching views. See qa.json for rooted placements, preserved probes, and object counts.
-The existing S199 path and S176 sea stairs are preserved, verified against a dense projection of their own surfaces.
+The exact cut and components can be rebuilt with build.py in Blender using verified S272, passing output Blender and QA JSON paths after the separator. Use preview.py to make matched local views. Existing passage, wall outside the opening, two-way aperture, sill, and west-side standing strip checks are documented in qa.json.
