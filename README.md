@@ -1,4 +1,4 @@
-# S263 | The room-facing family archive
-The old case on the south wall presented its back to the family room. A full-width, north-facing set of deep open shelves now makes this wall an accessible archive for books and rolled plans. Its two banks and limestone plinth follow the existing case, with oiled tide-oak, restrained bronze lips and a small glazed crown. The old case and external masonry are retained.
-Eight reachable bays, each about 0.39 m deep. The adjacent path keeps its original floor, opening and furniture. This is modeled architectural storage, not a gameplay inventory or a structural certification.
-Build: run the included build.py against S262 with Blender in background mode and the output directory after the double dash. Preview uses matching room-detail framing for before and after.
+# S264 | Scalloped western bight
+A broad shallow amphitheatre now sits between two rock ribs in the previously unarticulated mid-west coastal slope. The cut and the shoulders are both part of the original continuous shore mesh; graded weathered bedding ties them back into the headland. This is a separate landform, not an extension of the earlier northern converging gullies.
+No change to the castle, the other shore sectors or surrounding assets. Static terrain only; no new footway, wave simulation or claim that the area is safely traversable.
+Run build.py with Blender in background mode on S263, providing the output directory after the double dash. The preview script uses matched terrain-and-water views.
