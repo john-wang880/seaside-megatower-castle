@@ -1,5 +1,6 @@
-# S271 — Limestone vault lining in the upper bath suite
+# S272 — Southern windshorn pine belt
 
-This small architectural vault replaces the appearance of the flat ceiling inside the upper S92 private bath. A 4.62 × 7.46 m shallow curved limestone soffit is built in staggered stone tones, with three transverse dressed ribs and a continuous dark backing visible only in the joints. Existing ceiling, lights, bath, floor, doorway, exterior, and high east window structure remain in the model. This is a finish and geometry change, not a load-bearing, plumbing, waterproofing, or slip-resistance claim.
+Two staggered pockets of maritime pines make a low, open belt on the southern slope landward of the waterline. Different trunk leans, branch whorls and layered needle fans give an exposed coastal silhouette rather than another broadleaf glade. The gap between the groves stays open. Roots are tucked below the old rock/soil surface. This stage adds vegetation only: neither the shoreline nor terrain geometry was altered, and the saddle is not an engineered path.
 
-Run build.py in Blender on the exact verified S270 native, passing an output blend path and a QA JSON path after the argument separator. The matched previews are a local room-isolated pair, not the default castle view. The model itself retains the original scene and visibility; only preview.py temporarily hides unrelated objects in a separate process. See qa.json for the preserved floor/window rays and new ceiling coverage.
+Reproduce with build.py in Blender from the exact verified S271 native; give the output blend and QA JSON after the argument separator. Run preview.py on each model with its PNG destination for matching views. See qa.json for rooted placements, preserved probes, and object counts.
+The existing S199 path and S176 sea stairs are preserved, verified against a dense projection of their own surfaces.
