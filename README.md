@@ -1,7 +1,7 @@
-# S255 — North Sea Gallery bronze sill rails
+# S256 — West Headland runnels
 
-Three low bronze rails form a consistent edge inside the S200 sea-view openings. Sill-rooted turned bronze supports assume the existing stone finish; the shaped top is 1.278 m above the finished floor. The rail projects only into the existing bay, not into the through route. The existing outer window glass, opening, vault, staircase approach and exterior profile are unchanged. This is a static architectural detail, not an engineering or building-code certification.
+Reworks a bare reach of the western coastal bluff into two distinct, gently curved erosion channels with low shoulders and exposed schist. Cut directly into the existing continuous solid terrain instead of laying separate rocks on top. Both fade out above the sea and into the upper slope. This is scenery, not a planned trail or a water-flow simulation.
 
-QA: 336 floor probes and 12 corridor probes unchanged; 27 sightline probes through the original panes unchanged. 69 baluster/rail intersection probes and 30 closed solids validated. The before/after renders use an identical camera in an isolated cutaway of the three bays, not a fabricated new opening.
+Matched isolated coastal views show the same camera, palette and terrain before and after, with surrounding objects omitted from previews only. The complete Blender scene retains all non-terrain object transforms and assignments. No castle or offshore structures were modified.
 
-Next: resume with a distinct terrain/coast improvement. The S255 restoration base is the verified S254 native scene.
+From the verified S255 model, use Blender 5.2.3 in background mode with `-P build.py -- /absolute/output/directory`. The build asserts that measured gully depths exceed 1.15 m, that 148 control rays outside the work envelope are unchanged, and that every other terrain vertex and unaffected material assignment is untouched. See qa.json for the verified dimensions, altered vertices and sample counts. The two channel depths measured on a 1 m grid are 2.324 m and 2.137 m. Restore the canonical release using the repository manifest and restore.py.
