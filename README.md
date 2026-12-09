@@ -1,7 +1,7 @@
-# S260 — Three marine terraces on the west bluff
+# S261 — Kitchen stone transfer work bay
 
-A 57 m north–south coastal section now has three low, broken stone ledges cut into the original land surface. Their tracks undulate and taper toward the surrounding slope. Rock exposure is blended through a per-vertex mask into copies of existing materials. This is geometry on the continuous native terrain, not decals or separate ledges. The prior storm bench and western drainage gullies are outside this section.
+A real 1.58 m working bay now fills the empty interval between the kitchen dry-goods alcove and the dish and tray rack. The floor-founded limestone piers carry a continuous soapstone ledge with an open oak staging rack below. The glazed tile backing and raised wallguard delineate the work surface. The existing cabinets, room, lintels and aisle remain as before. The staging rack is fixed, not a drawer, plumbing or animated gameplay object.
 
-The existing mesh connectivity and XY vertex positions are unchanged. The modification is above the foreshore and does not add access routes, simulate waves, or alter the castle. QA compares 176 outside ray controls, 1,566 interior probes, and transforms and data bindings of the 12,602 other scene objects. See qa.json. The PNGs use the same isolated Workbench view and exposure palette; it is not a whole-island render.
+The work surface is 1.20 m deep and 1.03 m above the nominal floor. QA found 63 of 63 hits on the continuous top, 24 clear probes through the open lower bay and 70 original aisle probes unchanged, with 51 closed meshes. All 12,603 original objects retain their transforms and data bindings. The previews are an isolated cutaway of the real kitchen geometry with matching camera and lighting.
 
-Reproduce by opening the verified S259 Blender file with --disable-autoexec and using -P build.py -- ABS_OUTPUT_DIRECTORY. For the two views use -P preview.py -- ABS_PNG on S259 and the new output.
+Reproduce against verified S260 by opening Blender with --disable-autoexec, using -P build.py -- ABS_OUTPUT_DIRECTORY. To render either preview, run -P preview.py -- ABS_PNG on the corresponding native file.
