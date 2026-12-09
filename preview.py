@@ -1,28 +1,27 @@
-"""Matched lengthwise view of actual corridor linings, floor, and lanterns."""
-import bpy,sys,math
+"""Fixed camera showing the sheltered shoulder and retained neighboring vegetation."""
+import bpy,sys
 from mathutils import Vector
 sc=bpy.context.scene
-output=sys.argv[sys.argv.index('--')+1]
-names=('V012 | west north corridor stone lining','V012 | east north corridor stone lining','V012 | north corridor ceiling lining','V013 | turn ','V013 | corridor ','S257 | ')
-dg=bpy.context.evaluated_depsgraph_get()
-hit,loc,n,i,floor,x=sc.ray_cast(dg,Vector((4.45,42.1,30)),Vector((0,0,-1)),distance=2)
-assert hit
+dest=sys.argv[sys.argv.index('--')+1]
+terra=bpy.data.objects['V002 | western headland with solid rock shore']
+keep=('S193 | ','S199 | ','S222 | ','S226 | ','S258 | ','S59 | ','S60 | ')
 for o in sc.objects:
- if o.type in ('MESH','CURVE','FONT','VOLUME','LIGHT') and not(o==floor or o.name.startswith(names)):
-  o.hide_render=True
-cam=bpy.data.cameras.new('Corridor match');o=bpy.data.objects.new(cam.name,cam);sc.collection.objects.link(o)
-o.location=(4.45,39.76,30.57);o.rotation_euler=(Vector((4.45,44.6,30.93))-o.location).to_track_quat('-Z','Y').to_euler()
-cam.lens=16.0;cam.clip_start=.035;cam.clip_end=5.62;sc.camera=o
-def area(name,loc,target,energy,color,size):
- d=bpy.data.lights.new(name,'AREA');d.energy=energy;d.color=color;d.shape='DISK';d.size=size
- o=bpy.data.objects.new(name,d);sc.collection.objects.link(o);o.location=loc;o.rotation_euler=(Vector(target)-o.location).to_track_quat('-Z','Y').to_euler()
-area('South fill',(4.45,39.79,30.21),(4.45,41.15,31.35),82,(.77,.88,1),1.0)
-area('Central grazing light',(4.33,42.2,30.06),(4.55,42.9,31.40),105,(1,.81,.59),.64)
-area('North reflected light',(4.45,45.12,30.40),(4.45,43.5,31.2),96,(.67,.81,1),.69)
-if sc.world is not None:
- sc.world=bpy.data.worlds.new('Preview world')
-sc.world.use_nodes=True;sc.world.node_tree.nodes.get('Background').inputs['Strength'].default_value=.15
-sc.render.engine='CYCLES';sc.cycles.samples=12;sc.cycles.use_denoising=True
-sc.render.resolution_x=920;sc.render.resolution_y=690;sc.render.resolution_percentage=100
-sc.render.image_settings.file_format='PNG';sc.render.image_settings.color_mode='RGB';sc.render.filepath=output
+ if o.type not in ('MESH','CURVE','FONT','VOLUME'):continue
+ if o!=terra and not o.name.startswith(keep):o.hide_render=True
+ if o==terra:continue
+ if o.name.startswith(keep[:4]):
+  if o.name.startswith(('S193 | ','S226 | ')):
+   for m in o.data.materials:
+    if m and ('bark' in m.name.lower() or 'wood' in m.name.lower()):m.diffuse_color=(.24,.17,.10,1)
+for i,m in enumerate(terra.data.materials):
+ if i==0:m.diffuse_color=(.30,.39,.23,1)
+ elif i in (1,2):m.diffuse_color=(.35,.40,.36,1)
+cam=bpy.data.cameras.new('Matched south shoulder');ob=bpy.data.objects.new(cam.name,cam);sc.collection.objects.link(ob)
+t=Vector((-118,-106,13.6));ob.location=(-173,-156,43)
+ob.rotation_euler=(t-ob.location).to_track_quat('-Z','Y').to_euler()
+cam.type='ORTHO';cam.ortho_scale=60;cam.clip_end=350;sc.camera=ob
+sc.render.engine='BLENDER_WORKBENCH';d=sc.display.shading;d.light='STUDIO'
+d.color_type='MATERIAL';d.show_shadows=True;d.show_cavity=True;d.cavity_type='BOTH';d.cavity_ridge_factor=.9;d.cavity_valley_factor=1.15;d.curvature_ridge_factor=.9;d.curvature_valley_factor=1.15;d.show_object_outline=False
+sc.use_nodes=False;sc.render.resolution_x=1024;sc.render.resolution_y=690;sc.render.resolution_percentage=100
+sc.render.image_settings.file_format='PNG';sc.render.image_settings.color_mode='RGB';sc.render.filepath=dest
 bpy.ops.render.render(write_still=True)
