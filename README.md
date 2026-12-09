@@ -1,5 +1,5 @@
-# S267 · Open transom for the guest changing gallery
+# S268 · Two lee woodland groups around an open glade
 
-Four yew arches with jade-glazed spring blocks now occupy the high, previously blank 3.65 m opening over the enclosed dressing side. A continuous sill and crown connect the arches to the existing jambs. Each bay remains open below its rib, borrowing light and leaving the closed lower screen and both walk-through ends as they were. No airflow, light level or acoustic rating is claimed; no change to the layout or access.
+On the blank belt southeast of the existing S129 broadleaf stand and west of the S258 shrubs, 24 rooted broadleaf forms now make two uneven groups of wind-leaning trees and young growth. Their forked trunks and layered light/shade vary by height and position. The central strip remains open; its native contour and the prior paths, canopy and coast were not edited.
 
-The before and after cutaways share one camera and palette. Doorway probe outcomes were identical across 108 checks; 20 transom aperture rays clear and four rib rays intercept joinery. Reproduce from verified S266 with Blender and `build.py -- <output folder>`. Render the cutaway with `preview.py -- <output png>`. Restore with `python3 restore.py <verified S266 blend> <new output directory>` beside the manifest and parts.
+Reproduce in Blender from verified S267 with `build.py -- <output directory>`. The same `preview.py -- <output png>` frames the existing and added plantings without modifying the saved scene. QA records actual terrain-grounded root points and 70 unchanged glade rays; this is not a new engineered footway. Restore with `python3 restore.py <verified S267 blend> <new output directory>` alongside the manifest and numbered parts.

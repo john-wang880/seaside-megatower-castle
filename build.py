@@ -1,63 +1,93 @@
-import bpy,bmesh,math,json,sys
+import bpy,math,random,bmesh,json,sys,hashlib
 from pathlib import Path
 from mathutils import Vector
 out=Path(sys.argv[sys.argv.index('--')+1]);sc=bpy.context.scene
-assert len(sc.objects)==12723
-prefix='S267 | '
-before={o.name:(o.data.name if o.data else None,tuple(round(v,8) for r in o.matrix_world for v in r)) for o in sc.objects}
-def shot(y,z):
- hit,p,n,i,o,m=sc.ray_cast(bpy.context.evaluated_depsgraph_get(),Vector((21.8,y,z)),Vector((1,0,0)),distance=.55)
- return o.name if hit else None
-y0,y1=60.573,64.227; step=(y1-y0)/4
-core=[(y0+(k+.5)*step+offset,30.914) for k in range(4) for offset in (-.18,-.09,0,.09,.18)]
-solid=[(y0+(k+.5)*step,31.149) for k in range(4)]
-through=[(y,z) for y in (59.14,59.33,59.54,59.72,59.92,60.1,64.67,64.91,65.16,65.39,65.59,65.74) for z in (29.2,29.48,29.78,30.0,30.35,30.62,30.9,31.15,31.28)]
-trans=[shot(*p) for p in through]
-assert all(shot(*p) is None for p in core+solid)
-c=bpy.data.collections.new('S267 | Guest changing-gallery open transom');sc.collection.children.link(c)
-def mat(n,rgb,metal=0):
- m=bpy.data.materials.new(prefix+n);m.diffuse_color=(*rgb,1);m.use_nodes=True;b=m.node_tree.nodes.get('Principled BSDF')
- b.inputs['Base Color'].default_value=(*rgb,1);b.inputs['Metallic'].default_value=metal;b.inputs['Roughness'].default_value=.52;return m
-oak=mat('Dark fumed oak',(.247,.107,.047)); mould=mat('Oiled pale yew',(.435,.235,.116)); blue=mat('Deep jade glaze',(.045,.205,.215)); metal=mat('Warm chased brass',(.59,.33,.116),.67)
-def prism(n,pts,x0,x1,m,w=.005):
- N=len(pts); verts=[(x,y,z) for x in (x0,x1) for y,z in pts];faces=[tuple(reversed(range(N))),tuple(range(N,N*2))]+[(i,(i+1)%N,(i+1)%N+N,i+N) for i in range(N)]
- me=bpy.data.meshes.new(prefix+n);me.from_pydata(verts,[],faces);me.update()
- bm=bmesh.new();bm.from_mesh(me);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));assert bm.calc_volume()>0 and all(e.is_manifold for e in bm.edges);bm.to_mesh(me);bm.free()
- ob=bpy.data.objects.new(prefix+n,me);c.objects.link(ob);ob.data.materials.append(m)
- if w:
-  b=ob.modifiers.new('Fine dressed edge','BEVEL');b.width=w;b.segments=3
-  ob.modifiers.new('Keep flat faces','WEIGHTED_NORMAL')
- return ob
-def box(n,yl,yh,zl,zh,xl,xh,m,w=.005):return prism(n,[(yl,zl),(yh,zl),(yh,zh),(yl,zh)],xl,xh,m,w)
-box('Full-span bedded sill frame',y0,y1,30.780,30.845,21.98,22.15,oak)
-box('Full-span mortised upper frame',y0,y1,31.232,31.302,21.98,22.15,oak)
-for k in range(5):
- y=y0+k*step
- box(f'Keyed transom upright {k}',max(y0,y-.026),min(y1,y+.026),30.82,31.25,21.985,22.148,oak)
- for side in (0,1):
-  x=21.980 if not side else 22.146
-  box(f'Keyed upright gilded line {k}-{side}',max(y0,y-.011),min(y1,y+.011),30.88,31.17,x,x+.006,metal,.002)
-for k in range(4):
- y=y0+(k+.5)*step
- f=lambda t: .149*(1-abs(t)**1.54)
- v=[(y+.42*k/12,31.0+f(k/12)) for k in range(-12,13)]
- u=[(y+.42*k/12,31.054+f(k/12)) for k in range(-12,13)]
- prism(f'One-piece ogee rib {k}',v+u[::-1],22.004,22.128,mould,.004)
- for side in (0,1):
-  x=21.991 if not side else 22.128
-  box(f'Glazed spring block L{k}-{side}',y-.434,y-.371,30.963,31.061,x,x+.017,blue,.004)
-  box(f'Glazed spring block R{k}-{side}',y+.371,y+.434,30.963,31.061,x,x+.017,blue,.004)
- box(f'Continuous crown key {k}',y-.026,y+.026,31.189,31.237,22.002,22.131,oak,.003)
- for side in (0,1):
-  x=21.993 if not side else 22.127
-  prism(f'Glazed crown diamond {k}-{side}',[(y-.047,31.19),(y,31.233),(y+.047,31.19),(y,31.154)],x,x+.014,blue,.003)
+assert len(sc.objects)==12772
+prefix='S268 | '
+before=hashlib.sha256(repr(sorted((o.name,o.data.name if o.data else None,tuple(tuple(r) for r in o.matrix_world)) for o in sc.objects)).encode()).hexdigest()
+terrain=bpy.data.objects['V002 | western headland with solid rock shore']
+def land(x,y):
+ h,p,n,i=terrain.ray_cast(Vector((x,y,70)),Vector((0,0,-1)));assert h,(x,y);return p.z
+def clear(samples):
+ d=bpy.context.evaluated_depsgraph_get();ans=[]
+ for x,y,z in samples:
+  hit,p,n,i,o,m=sc.ray_cast(d,Vector((x,y,z+10)),Vector((0,0,-1)),distance=12)
+  ans.append((o.name,round(p.z,5)) if hit else None)
+ return ans
+samples=[(x,y,land(x,y)) for x in range(-169,-162) for y in range(-97,-78,2)]
+baseline=clear(samples)
+assert not any(a and a[1]>v[2]+1.3 for a,v in zip(baseline,samples)),(baseline[:4],samples[:4])
+col=bpy.data.collections.new('S268 | Western lee woodland horseshoe');sc.collection.children.link(col)
+def mat(n,rgb):
+ m=bpy.data.materials.new(prefix+n);m.diffuse_color=(*rgb,1);m.use_nodes=True
+ s=m.node_tree.nodes.get('Principled BSDF');s.inputs['Base Color'].default_value=(*rgb,1);s.inputs['Roughness'].default_value=.87
+ return m
+bark=mat('Salt-polished gray bark',(.187,.120,.075))
+greens=[mat('Canopy '+n,c) for n,c in [('deep inner',(.102,.198,.124)),('green shadow',(.158,.285,.143)),('olive leaf',(.228,.357,.156)),('sunlit edge',(.321,.438,.186)),('young teal',(.151,.302,.226))]]
+def new():
+ return [[],[],[]]
+def pipe(buf,points,radii,sides,idx,angle=0):
+ v,f,mi=buf; k=len(v)
+ for i,(p,r) in enumerate(zip(points,radii)):
+  axis=(points[min(i+1,len(points)-1)]-points[max(0,i-1)]).normalized()
+  u=axis.cross(Vector((0,1,0))).normalized()
+  if u.length<.1:u=axis.cross(Vector((1,0,0))).normalized()
+  w=axis.cross(u)
+  for j in range(sides):
+   a=j*math.tau/sides+angle;v.append(tuple(p+r*(math.cos(a)*u+math.sin(a)*w)))
+ for i in range(len(points)-1):
+  for j in range(sides):
+   a=k+i*sides+j;b=k+i*sides+(j+1)%sides
+   f.append((a,b,b+sides,a+sides));mi.append(idx)
+ f.extend([tuple(k+j for j in reversed(range(sides))),tuple(k+(len(points)-1)*sides+j for j in range(sides))]);mi.extend([idx,idx])
+def cloud(buf,center,sx,sy,sz,angle,R):
+ v,f,mi=buf; n=12;k=len(v); rings=7
+ ca,sa=math.cos(angle),math.sin(angle)
+ for j in range(rings):
+  z=-.91+j*1.82/(rings-1); w=math.sqrt(1-z*z)*(1+.12*math.cos(5*j))
+  for i in range(n):
+   a=math.tau*i/n+j*.14; r=w*(1+.14*math.cos(a*4+j*.65)+R.uniform(-.085,.085))
+   u,vv=sx*r*math.cos(a),sy*r*math.sin(a)
+   v.append(tuple(center+Vector((ca*u-sa*vv,sa*u+ca*vv,z*sz*(1+R.uniform(-.1,.1))))))
+ for j in range(rings-1):
+  for i in range(n):
+   a=k+j*n+i;b=k+j*n+(i+1)%n
+   f.append((a,b,b+n,a+n));mi.append(max(0,min(4,j//2+R.choice([-1,0,0,0,1]))))
+ f.extend([tuple(k+i for i in reversed(range(n))),tuple(k+(rings-1)*n+i for i in range(n))]);mi.extend([0,3])
+def obj(n,b,mats):
+ v,f,mi=b;me=bpy.data.meshes.new(prefix+n);me.from_pydata(v,[],f);me.update()
+ for m in mats:me.materials.append(m)
+ for p,i in zip(me.polygons,mi):p.material_index=i;p.use_smooth=True
+ bm=bmesh.new();bm.from_mesh(me);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
+ assert all(e.is_manifold for e in bm.edges) and bm.calc_volume()>0
+ bm.to_mesh(me);bm.free()
+ o=bpy.data.objects.new(prefix+n,me);col.objects.link(o);return o
+p=[(-186,-88,4.8),(-182.4,-94.4,4.3),(-180.8,-83.4,6.5),(-178.8,-89.2,5.7),(-176.1,-97.2,3.3),(-176.,-80.8,5.7),(-173.3,-85.3,4.3),(-179.1,-98.2,2.4),(-185.8,-95.7,2.3),(-175.9,-92.0,2.2),(-173.4,-90.1,2.1),(-187.0,-83.6,2.6),(-158.6,-95.2,3.7),(-155.5,-90.6,5.7),(-152.0,-96.3,3.4),(-150.2,-85.4,6.3),(-156.2,-83.4,4.8),(-146.6,-91.5,5.5),(-144.0,-98.1,2.7),(-153.7,-80.8,3.6),(-146.2,-85.8,2.6),(-159.5,-87.0,2.3),(-148.9,-95.5,2.25),(-145.0,-83.1,2.3)]
+metrics=[]
+for k,(x,y,h) in enumerate(p):
+ R=random.Random(2680+k); z=land(x,y)
+ assert z>11 and z<18,(x,y,z)
+ root=Vector((x,y,z-.29));drift=Vector((R.uniform(.62,1.15),R.uniform(-.42,.32),0))
+ t=[root+Vector((0,0,h*i))+drift*(i*i) for i in (0,.29,.58,.82,1)]
+ wood=new();leaves=new();r=.044*h
+ pipe(wood,t,[r*1.25,r*.88,r*.66,r*.41,.023],9,0,R.random())
+ for j in range(8):
+  a=j*2.399+R.uniform(-.22,.22); u=Vector((math.cos(a),math.sin(a),0)); b=.43+j*.059 +R.uniform(-.035,.035)
+  base=root+Vector((0,0,h*b))+drift*(b*b);end=base+u*h*R.uniform(.14,.34)*(1-j*.033)+drift*.56+Vector((0,0,h*R.uniform(.12,.24)))
+  mid=base+(end-base)*.61+Vector((0,0,.055*h))
+  pipe(wood,[base,mid,end],[r*R.uniform(.32,.48),r*.16,.011],7,0,a)
+  for side in [-1,1]:
+   fork=(mid+end)*.5+Vector((-u.y,u.x,.36))*h*.105*side +Vector((.06*h,0,.095*h))
+   pipe(wood,[mid,(mid+fork)*.5,fork],[r*.14,r*.07,.008],6,0,a)
+   cloud(leaves,fork,h*R.uniform(.15,.216),h*R.uniform(.102,.16),h*R.uniform(.085,.136),a,R)
+  cloud(leaves,end,h*.21,h*.146,h*.135,a,R)
+ cloud(leaves,t[-1]+Vector((.1,0,.15)),h*.19,h*.152,h*.162,0,R)
+ b1=obj(f'{k+1:02} grown branch frame',wood,[bark]);b2=obj(f'{k+1:02} compound foliage',leaves,greens)
+ b1['root_xyz']=(x,y,z);metrics.append([x,y,z,h,len(b1.data.vertices)+len(b2.data.vertices)])
 bpy.context.view_layer.update()
-assert [shot(*p) for p in through]==trans
-assert all(shot(*p) is None for p in core)
-sol=[shot(y,31.171) for y,z in solid]
-assert all(n and n.startswith(prefix) for n in sol),sol
-assert all((sc.objects[n].data.name if sc.objects[n].data else None,tuple(round(v,8) for r in sc.objects[n].matrix_world for v in r))==q for n,q in before.items())
-c['function']='Four open timber bays fit an existing high transom above the guest changing-side wainscot; no new door or blocked floor route.'
-qa={'stage':'S267','original_objects_preserved':len(before),'new_closed_meshes':len(c.objects),'door_probes_unchanged':len(through),'open_transom_probes':len(core),'opaque_rib_probes':len(sol),'span_m':y1-y0,'opening_height_m':.52}
-(out/'qa.json').write_text(json.dumps(qa,indent=2)+'\n');print(qa)
+assert clear(samples)==baseline
+aft=hashlib.sha256(repr(sorted((o.name,o.data.name if o.data else None,tuple(tuple(r) for r in o.matrix_world)) for o in sc.objects if not o.name.startswith(prefix))).encode()).hexdigest()
+assert aft==before and len(col.objects)==48
+qa={'stage':'S268','rooted_trees_and_young':len(metrics),'closed_mesh_objects':len(col.objects),'vertices':sum(k[-1] for k in metrics),'original_objects_unchanged':12772,'untouched_gap_samples':len(samples),'roots':metrics}
+(out/'qa.json').write_text(json.dumps(qa,indent=2)+'\n');print({k:v for k,v in qa.items() if k!='roots'})
 bpy.context.preferences.filepaths.save_version=0;bpy.ops.wm.save_as_mainfile(filepath=str(out/'candidate.blend'),compress=True)
