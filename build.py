@@ -1,87 +1,59 @@
-"""S264. Scalloped west bight with flanking native rock ribs."""
-import bpy,sys,math,json,hashlib,struct
-from mathutils import Vector
+import bpy, bmesh, json, sys, math
 from pathlib import Path
-out=Path(sys.argv[sys.argv.index('--')+1]); out.mkdir(exist_ok=True,parents=True)
+from mathutils import Vector
+out=Path(sys.argv[sys.argv.index('--')+1]); wd=out.parent
 sc=bpy.context.scene
-o=bpy.data.objects['V002 | western headland with solid rock shore']
-assert o.visible_get() and not o.hide_render
-m=o.data
-assert m.users==1
-raw=[v.co.copy() for v in m.vertices]
-mi=[p.material_index for p in m.polygons]
-others={p.name:(tuple(p.matrix_world[i][j] for i in range(4) for j in range(4)),p.data.name if p.data else None) for p in sc.objects if p!=o}
-def fprint():
- return hashlib.sha256(repr(sorted((p.name,tuple(p.matrix_world[i][j] for i in range(4) for j in range(4)),p.data.name if p.data else None) for p in sc.objects if p!=o)).encode()).hexdigest()
-before_other=fprint()
-def smooth(t):
- t=max(0,min(1,t))
- return t*t*(3-2*t)
-
-X0,X1=-279,-241
-def profile(x,y,z):
- if not X0<x<X1 or not -72<y<-4 or z<1.7:return 0,0
- u=(x-X0)/(X1-X0)
- aperture=smooth((y+72)/9)*smooth((-4-y)/9)
- edge=smooth(u/.18)*smooth((1-u)/.24)*smooth((z-1.7)/3)
- yc=-39+5*(u-.38)+1.8*math.sin(4*u)
- bowl=math.exp(-((y-yc)/(13-4*u))**2)*math.exp(-((u-.43)/.43)**2)
- shoulder0=math.exp(-((y-yc+16)/5.4)**2)*math.exp(-((u-.39)/.32)**2)
- shoulder1=math.exp(-((y-yc-15)/6.7)**2)*math.exp(-((u-.47)/.30)**2)
- delta=aperture*edge*(-5.0*bowl+2.35*shoulder0+2.65*shoulder1)
- return delta,abs(delta)
-def ray(points):
- out=[]
- for x,y in points:
-  hit,p,*_=o.ray_cast(Vector((x,y,105)),Vector((0,0,-1)))
-  out.append(None if not hit else p.z)
- return out
-guard=[(x,y) for x in (-287,-284,-235,-231) for y in range(-73,-3,2)]+[(x,y) for x in range(-278,-240,2) for y in (-80,-76,1,5)]
-inside=[(x,y) for x in range(-278,-241) for y in range(-71,-4)]
-gb=ray(guard); pb=ray(inside)
-changed=[]
-for v in m.vertices:
- d,_=profile(*v.co)
- if abs(d)>.002:
-  v.co.z+=d
-  changed.append(v.index)
-m.update(); bpy.context.view_layer.update()
-changes=set(changed)
-attr=m.attributes.new('S264_west_bight_bedding','FLOAT','POINT')
-for i in changes:attr.data[i].value=smooth(profile(*raw[i])[1]/2.15)
-copies={}
-for face in m.polygons:
- if not any(i in changes and attr.data[i].value>.001 for i in face.vertices):continue
- src=mi[face.index]
- if src not in copies:
-  mat=m.materials[src].copy();mat.name='S264 | West bight over '+mat.name
-  mat.use_nodes=True
-  n=mat.node_tree.nodes;ln=mat.node_tree.links
-  outnode=next(i for i in n if i.type=='OUTPUT_MATERIAL' and i.is_active_output)
-  original=outnode.inputs['Surface'].links[0].from_socket
-  shader=n.new('ShaderNodeBsdfPrincipled')
-  shader.inputs['Base Color'].default_value=(.42,.35,.29,1)
-  shader.inputs['Roughness'].default_value=.84
-  mask=n.new('ShaderNodeAttribute');mask.attribute_name=attr.name
-  mix=n.new('ShaderNodeMixShader')
-  ln.new(mask.outputs['Fac'],mix.inputs[0]);ln.new(original,mix.inputs[1])
-  ln.new(shader.outputs[0],mix.inputs[2]);ln.new(mix.outputs[0],outnode.inputs['Surface'])
-  copies[src]=len(m.materials);m.materials.append(mat)
- face.material_index=copies[src]
-m.update();bpy.context.view_layer.update()
-
-ga=ray(guard); pa=ray(inside)
-drops=[i-j for i,j in zip(pb,pa) if i is not None and j is not None]
-assert fprint()==before_other and len(changed)>=90 and max(drops)>3.0 and min(drops)<-1.25
-assert all((i is None and j is None) or (i is not None and j is not None and abs(i-j)<2e-4) for i,j in zip(ga,gb))
-assert all(v.co==raw[v.index] for v in m.vertices if v.index not in changes)
-assert all(v.co.x==raw[v.index].x and v.co.y==raw[v.index].y for v in m.vertices)
-assert all(p.material_index==mi[p.index] for p in m.polygons if not any(i in changes for i in p.vertices))
-stats=dict(stage='S264',changed_vertices=len(changed),surface_vertices=len(m.vertices),outside_probes_unchanged=len(guard),inside_probes=len(inside),deepest_cut_m=round(max(drops),3),highest_rib_m=round(-min(drops),3),unchanged_nonterrain_objects=len(others),bounds_xy=[-279,-241,-72,-4],indices=changed)
-m['S264_changed_vertices']=len(changed)
-(out/'qa.json').write_text(json.dumps(stats,indent=2)+'\n')
-bpy.context.preferences.filepaths.save_version=0
-bpy.ops.wm.save_as_mainfile(filepath=str(out/'candidate.blend'),compress=True)
-print('S264 QA',{k:v for k,v in stats.items() if k!='indices'})
-
-
+assert len(sc.objects)==12701 and not any(c.name.startswith('S265 ') for c in bpy.data.collections)
+prefix='S265 | '
+before={o.name:(o.type,tuple(round(k,8) for r in o.matrix_world for k in r),o.data.name if o.data else '') for o in sc.objects}
+def ray(p,d,n):
+ hit,co,_no,_idx,o,_m=sc.ray_cast(bpy.context.evaluated_depsgraph_get(),Vector(p),Vector(d),distance=n)
+ return (o.name,tuple(round(v,5) for v in co)) if hit else None
+paths=[((32.03+i*.096,58.54+j*.15,z),(0,0,1),.13) for i in range(21) for j in range(10) for z in (40.12,40.75,41.5,42.03)]
+paths+= [((32.02+i*.097,58.54+j*.15,40.22),(0,0,-1),.30) for i in range(21) for j in range(10)]
+old=[ray(*q) for q in paths]
+support=[ray((x,y,40.20),(0,0,-1),.3) for x in (32.16,33.84) for y in (60.12,60.29)]
+assert all(v and abs(v[1][2]-40)<.02 for v in support),support
+roots=[o for o in sc.objects if o.name.startswith('S90 | window 1 deep sill')];assert len(roots)==1
+assert all(v is None for v in old[:840]),[(p,v) for p,v in zip(paths[:840],old[:840]) if v][:4]
+col=bpy.data.collections.new('S265 | North reading gallery map ledge');sc.collection.children.link(col)
+def mat(n,rgb,met=0):
+ m=bpy.data.materials.new(prefix+n);m.diffuse_color=(*rgb,1);m.use_nodes=True
+ p=m.node_tree.nodes.get('Principled BSDF');p.inputs['Base Color'].default_value=(*rgb,1);p.inputs['Metallic'].default_value=met;p.inputs['Roughness'].default_value=.56
+ return m
+stone=mat('Warm veined limestone',(.48,.36,.245)); dark=mat('Oiled brown oak',(.23,.10,.042)); teal=mat('Deep glazed turquoise',(.036,.24,.25)); bronze=mat('Satin brass',(.60,.33,.102),.66); slab=mat('Golden oak broad leaves',(.40,.218,.105))
+def prism(n,vertices,faces,m,b=.009):
+ me=bpy.data.meshes.new(prefix+n);me.from_pydata(vertices,[],faces);me.update()
+ bm=bmesh.new();bm.from_mesh(me);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));assert all(e.is_manifold for e in bm.edges) and bm.calc_volume()>0.;bm.to_mesh(me);bm.free()
+ o=bpy.data.objects.new(prefix+n,me);col.objects.link(o);me.materials.append(m)
+ if b:
+  f=o.modifiers.new('Dress edges','BEVEL');f.width=b;f.segments=3
+  f=o.modifiers.new('Stone and joinery normals','WEIGHTED_NORMAL')
+ return o
+def horizontal(n,poly,z0,z1,m,b=.009):
+ k=len(poly);return prism(n,[(x,y,z) for z in (z0,z1) for x,y in poly],[tuple(reversed(range(k))),tuple(range(k,2*k))]+[(i,(i+1)%k,(i+1)%k+k,i+k) for i in range(k)],m,b)
+def box(n,x0,x1,y0,y1,z0,z1,m,b=.009):
+ return horizontal(n,[(x0,y0),(x1,y0),(x1,y1),(x0,y1)],z0,z1,m,b)
+for k,x in enumerate((32.18,33.82)):
+ box(f'Limestone foot {k}',x-.115,x+.115,60.077,60.267,39.996,40.084,stone,.014)
+ yz=[(60.176,40.066),(60.232,40.066),(60.232,41.066),(60.051,41.066),(60.051,40.972),(60.108,40.880),(60.164,40.684)]
+ prism(f'Curved-profile bearing pier {k}',[(xx,y,z) for xx in (x-.086,x+.086) for y,z in yz],[tuple(reversed(range(len(yz)))),tuple(range(len(yz),2*len(yz)))]+[(i,(i+1)%len(yz),(i+1)%len(yz)+len(yz),i+len(yz)) for i in range(len(yz))],stone,.014)
+ box(f'Glazed capital face {k}',x-.09,x+.09,60.039,60.065,40.960,41.025,teal)
+box('Oak chassis rail',32.09,33.91,60.057,60.232,41.012,41.062,dark,.008)
+horizontal('Continuous chamfered map surface',[(32.025,60.009),(33.975,60.009),(34.015,60.057),(34.015,60.330),(31.985,60.330),(31.985,60.057)],41.058,41.114,slab,.008)
+box('Brass front wearing edge',32.04,33.96,60.007,60.026,41.074,41.100,bronze,.003)
+box('Shallow rear paper stop',32.04,33.96,60.312,60.326,41.113,41.139,dark,.004)
+for i in range(7):
+ x=32.10+i*.30
+ box(f'Faience fascia field {i}',x,x+.22 if i<6 else x+.11,60.042,60.059,41.023,41.058,teal,.003)
+for i in range(5):
+ x=32.32+i*.34
+ horizontal(f'Inlaid orientation lozenge {i}',[(x-.035,60.305),(x,60.283),(x+.035,60.305),(x,60.327)],41.1135,41.117,bronze,.001)
+bpy.context.view_layer.update()
+assert old==[ray(*q) for q in paths]
+surface=[ray((32.09+i*.090,60.05+j*.044,41.128),(0,0,-1),.04) for i in range(21) for j in range(6)]
+assert all(v and v[0]==prefix+'Continuous chamfered map surface' and abs(v[1][2]-41.114)<.004 for v in surface),[v for v in surface if not v or v[0]!=prefix+'Continuous chamfered map surface']
+assert all(n in sc.objects and before[n]==(sc.objects[n].type,tuple(round(k,8) for r in sc.objects[n].matrix_world for k in r),sc.objects[n].data.name if sc.objects[n].data else '') for n in before)
+col['function']='Fixed standing map and note ledge below the existing north reading gallery window; route remains entirely unaltered.'
+qa={'stage':'S265','original_objects':len(before),'new_closed_meshes':len(col.objects),'unchanged_clearance_probes':len(paths),'surface_probes':len(surface),'bearing_base_probes':len(support),'width_m':2.03,'depth_m':.323,'work_height_m':1.114,'distance_partition_to_ledge_m':1.572,'notes':'Standing use; no navigation simulation or structural code compliance claim.'}
+(wd/'qa.json').write_text(json.dumps(qa,indent=2)+'\n');print(qa);bpy.ops.wm.save_as_mainfile(filepath=str(out),compress=True)
