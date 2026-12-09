@@ -1,5 +1,4 @@
-# S262: Twin storm-cut gullies on the northern sea bluff
-
-Two descending erosion channels converge toward the lower western face, breaking up a previously uninterrupted part of the northern sea bluff. Vertical deformation is confined to the native terrain mesh between x -273 and -236 m and y 77 and 134 m. A continuous rock exposure attribute shades the newly exposed channel floors. This is sculpted rock geometry, not simulated water, traversable infrastructure, or gameplay.
-
-The castle was not edited. QA compares the expected interior samples against the parent S261 and checks the 184 surrounding guard points and all 12,653 non-target objects for unchanged placement and data assignment. Matched Workbench previews isolate the terrain and water; they do not alter the saved native scene. The output preserves the original terrain topology. Use build.py with the pinned S261 input, then preview.py for matched views. The restore bundle reconstructs the canonical native file and standalone package against the exact S261 base.
+# S263 | The room-facing family archive
+The old case on the south wall presented its back to the family room. A full-width, north-facing set of deep open shelves now makes this wall an accessible archive for books and rolled plans. Its two banks and limestone plinth follow the existing case, with oiled tide-oak, restrained bronze lips and a small glazed crown. The old case and external masonry are retained.
+Eight reachable bays, each about 0.39 m deep. The adjacent path keeps its original floor, opening and furniture. This is modeled architectural storage, not a gameplay inventory or a structural certification.
+Build: run the included build.py against S262 with Blender in background mode and the output directory after the double dash. Preview uses matching room-detail framing for before and after.
