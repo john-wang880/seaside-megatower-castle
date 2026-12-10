@@ -1,7 +1,5 @@
-# S283 · Folding sorting ledge in the pantry passing pocket
+# S284 · Bracken skirts under the southern pines
 
-The existing S117/S211 load pocket gains a full-width shallow folding ledge for unpacking trays, choosing ingredients, or staging small loads between the stores and kitchen. Bronze hinge barrels seat against the existing rubbing rail, with swinging brackets borne by small ashlar pads against the rear wall. The ledge occupies the back of the bay, not the through aisle. Its open position is the saved presentation pose.
+Two open bracken skirts join the tall, wind-bent pine crowns to the coastal ground. Closed-mesh fronds move from olive-green in the shade to copper at the outer edge; the two groups stop short of the central saddle and the older stone path and steps. This changes the cadence of the grove rather than covering the whole hillside with evenly spaced plants. The dunes, geology, water and buildings are untouched.
 
-The main shelf and each side support have separate local Blender pivots. Swing the support leaves inward, then lower the deck to the folded pose. Their open and stowed geometries were checked independently; there is no automatic linkage, animation, or rated load claim. No changes to the corridor floor, door, or room access.
-
-Rebuild with Blender 5.2.3 from verified S282: run build.py with an output directory after the -- argument. Use preview.py with an output PNG path after -- for the paired room-side views.
+Build from verified S283 in Blender 5.2.3. Run build.py with the output directory after the -- separator; preview.py takes an output PNG path. The previews use a matched Workbench camera with temporary diffuse approximations for older coastal shaders. Tests cover root positions, old terrain fingerprint, saddle and route clearance. Geometry is static, not a vegetation, wind, or erosion simulation.
