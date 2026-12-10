@@ -1,4 +1,4 @@
-# S281 · Folio recess in the owner chamber
-A blind, segmental-arched storage recess is cut into the bedroom side of an existing partition. Its sea-green back, pale fitted stone frame, and two shallow oak shelves store folios and small items without adding a full-size case to the bedroom. It is not a through-opening; the corridor face, walking floor, and doorway approach are retained. It is architectural geometry, not structural or fire certification.
-
-Rebuild from the exact S280 native in Blender 5.2.3 using `build.py -- OUTPUT_DIR`; see qa.json for matched route and wall probes.
+# S282 | Leeward dune blowout
+The south-facing apron below the earlier pine belt has a shallow crescent-shaped cut, a distinct sand face and a low seaward deposition ridge. A bounded edit to the existing continuous headland mesh changes elevation only and does not replace the coast with detached plates. Protected the earlier pine footings and kept rock shelves, shoreline, water, buildings and paths intact. Not a simulation of wind, water or erosion.
+ 
+Build from the exact S281 native file using Blender 5.2.3: run build.py in background with two arguments after --, the output blend and QA JSON. Run preview.py once per native file with the desired output PNG after --; the localized paired camera and temporary Workbench diffuse approximations do not alter the stored model. QA contains the scope, vertex edits, local relief, perimeter and root probes. Restoration uses the included restore.py and the exact parent native.

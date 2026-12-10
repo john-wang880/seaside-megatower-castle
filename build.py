@@ -1,89 +1,78 @@
-"""S281: real blind arched folio recess on the owner chamber side of its partition."""
-import sys,math,json
+"""S282: carve a crescent-shaped coastal blowout with a seaward deposition berm."""
+import bpy,math,sys,json,hashlib,struct
 from pathlib import Path
-import bpy,bmesh
+from mathutils.bvhtree import BVHTree
 from mathutils import Vector
-out=Path(sys.argv[sys.argv.index('--')+1]);out.mkdir(parents=True,exist_ok=True)
+out,qa=map(Path,sys.argv[sys.argv.index('--')+1:])
 s=bpy.context.scene
-name='S89 | north rooms crosshall wall pier.001'
-wall=s.objects[name]
-tag='S281 | Owner chamber folio recess'
-def ray(x,y,z,d):
- h,p,n,i,o,m=s.ray_cast(bpy.context.evaluated_depsgraph_get(),Vector((x,y,z)),Vector(d),distance=5)
- return (o.name,tuple(round(v,5) for v in p)) if h else None
-def stamp(o):
- return (o.data.as_pointer() if o.data else 0,tuple(tuple(r) for r in o.matrix_world),o.hide_render)
-old={o.name:stamp(o) for o in s.objects}
-front=[(15.2+i*.1,57.65,z,(0,-1,0)) for i in range(19) for z in (29.94,30.08,30.29,30.43,30.66,30.79)]
-back=[(14.55+i*.115,55.95,29.25+j*.142,(0,1,0)) for i in range(25) for j in range(14)]
-flo=[(12.3+i*.17,57.38+j*.135,30.65,(0,0,-1)) for i in range(32) for j in range(9)]
-outside=[(x,57.4,z,(0,-1,0)) for x in (14.28,14.48,14.65,17.42,17.68,17.92) for z in (29.52,29.8,30.14,30.49,30.82,31.16,31.49)]
-oldfront=[ray(*r) for r in front]
-norms=[[ray(*r) for r in qs] for qs in (back,flo,outside)]
-assert all(q and q[0]==name and abs(q[1][1]-56.6)<.005 for q in oldfront)
-c=bpy.data.collections.new(tag);s.collection.children.link(c)
-def mat(n,rgb):
- m=bpy.data.materials.new(tag+' | '+n);m.diffuse_color=(*rgb,1);return m
-stone=mat('carved pale limestone',(.62,.52,.37));edge=mat('inner burnished cream stone',(.76,.64,.44));oak=mat('fumed sea oak',(.29,.158,.075));teal=mat('unglazed sea-green back',(.060,.24,.215));brass=mat('warm brass stops',(.51,.32,.115))
-def poly(name1,v,f,m=None):
- mesh=bpy.data.meshes.new(name1);mesh.from_pydata(v,[],f)
- bm=bmesh.new();bm.from_mesh(mesh);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
- assert all(e.is_manifold for e in bm.edges) and bm.calc_volume(signed=True)>1e-8,name1
- bm.to_mesh(mesh);bm.free()
- o=bpy.data.objects.new(tag+' | '+name1,mesh);c.objects.link(o)
- if m:mesh.materials.append(m)
- return o
-def prism(n,profile,y0,y1,m=None):
- k=len(profile)
- v=[(x,y,z) for y in (y0,y1) for x,z in profile]
- f=[tuple(reversed(range(k))),tuple(range(k,2*k))]+[(i,(i+1)%k,(i+1)%k+k,i+k) for i in range(k)]
- return poly(n,v,f,m)
-def cube(n,x0,x1,y0,y1,z0,z1,m):
- return prism(n,[(x0,z0),(x1,z0),(x1,z1),(x0,z1)],y0,y1,m)
-cx=16.1;r=1.095;spring=30.91;rise=.32;zbase=29.77
-def arch(r0,rise0,base,steps=32):
- return [(cx-r0,base),(cx+r0,base)]+[(cx+r0*math.cos(math.pi*i/steps),spring+rise0*math.sin(math.pi*i/steps)) for i in range(steps+1)]
-cut=prism('temporary blind arched cutter',arch(r,rise,zbase),56.385,56.780)
-pre_faces=len(wall.data.polygons)
-mod=wall.modifiers.new('Blind folio arch; corridor face retained','BOOLEAN');mod.operation='DIFFERENCE';mod.solver='EXACT';mod.object=cut
-bpy.context.view_layer.objects.active=wall
-with bpy.context.temp_override(object=wall,active_object=wall):
- bpy.ops.object.modifier_apply(modifier=mod.name)
-cutmesh=cut.data;bpy.data.objects.remove(cut,do_unlink=True);bpy.data.meshes.remove(cutmesh)
-bm=bmesh.new();bm.from_mesh(wall.data)
-assert len(bm.faces)>pre_faces and all(e.is_manifold for e in bm.edges) and abs(bm.calc_volume())>0;bm.free()
-prism('sea-green blind back',arch(r-.012,rise-.009,zbase+.01),56.3855,56.401,teal)
-# limestone framing, true five-sided reveal and segmental crown
-for side in (-1,1):
- x=cx+side*r
- a,b=(x-.12,x+.012) if side<0 else (x-.012,x+.12)
- cube('jamb foot',a-.012,b+.012,56.587,56.70,zbase-.075,zbase+.035,edge)
- cube('tall limestone jamb',a,b,56.589,56.674,zbase+.034,spring+.008,stone)
- xx=x+side*.022
- cube('thin carved inside bead',xx-.017,xx+.017,56.66,56.695,zbase+.04,spring+.014,edge)
-for j in range(11):
- start=math.pi*j/11+.014; stop=math.pi*(j+1)/11-.014
- def arc(r0,h,a,b):return [(cx+r0*math.cos(a+(b-a)*k/6),spring+h*math.sin(a+(b-a)*k/6)) for k in range(7)]
- prism('dressed archivolt voussoir %02d'%j,arc(r+.013,rise+.012,start,stop)+arc(r+.145,rise+.145,stop,start),56.589,56.679 if j!=5 else 56.698,stone if j%3 else edge)
-cube('deep oak lower folio sill',cx-r-.02,cx+r+.02,56.401,56.711,29.758,29.827,oak)
-for j,z in enumerate((30.20,30.57)):
- cube('fitted folio shelf '+str(j+1),cx-r+.021,cx+r-.021,56.402,56.634,z,z+.041,oak)
- for side in (-1,1):
-  x=cx+side*(r-.14)
-  cube('small brass shelf end stop',x-.08,x+.08,56.601,56.641,z+.04,z+.07,brass)
-bpy.context.view_layer.update()
-assert all(stamp(s.objects[n])==p for n,p in old.items() if n!=name)
-retained=[[ray(*r) for r in qs] for qs in (back,flo,outside)]
-assert retained==norms
-newfront=[ray(*r) for r in front]
-assert all(q and q[0].startswith(tag+' | sea-green blind back') and abs(q[1][1]-56.401)<.003 for q in newfront)
-supports=[]
-for z in (29.827,30.241,30.611):
- for x in (15.15,15.6,16.1,16.6,17.05):
-  a=ray(x,56.53,z+.08,(0,0,-1))
-  assert a and a[0].startswith(tag) and abs(a[1][2]-z)<.002
-  supports.append(a)
-qa=dict(stage='S281',area='Owner chamber behind the north crosshall',existing_other_objects_unchanged=len(old)-1,corridor_wall_face_probes_unchanged=len(back),bedroom_floor_and_approach_probes_unchanged=len(flo),outside_wall_probes_unchanged=len(outside),true_recess_depth_m=.199,clear_width_m=2.19,recess_hits=len(newfront),support_hits=len(supports),closed_new_meshes=len(c.objects))
-(out/'qa.json').write_text(json.dumps(qa,sort_keys=True,indent=2)+'\n')
-bpy.ops.wm.save_as_mainfile(filepath=str(out/'candidate.blend'),compress=True)
-print(json.dumps(qa))
+o=s.objects['V002 | western headland with solid rock shore']
+assert not o.hide_render and o.type=='MESH'
+m=o.data;assert m.users==1
+M=o.matrix_world;inv=M.inverted()
+def old_state(ob):
+ h=hashlib.sha256()
+ h.update(repr((ob.type,ob.data.name if ob.data else '',tuple(tuple(row) for row in ob.matrix_world),ob.hide_render,ob.hide_viewport,ob.hide_get())).encode())
+ if ob.type=='MESH':
+  for v in ob.data.vertices:h.update(struct.pack('<3f',*v.co))
+  for p in ob.data.polygons:h.update(struct.pack('<I',p.material_index))
+ return h.hexdigest()
+original={q.name:old_state(q) for q in s.objects if q!=o}
+faces=[tuple(p.vertices) for p in m.polygons]
+base=[M@v.co for v in m.vertices]
+def bvh(v):return BVHTree.FromPolygons(v,faces,all_triangles=False)
+before=bvh(base)
+def sample(tree,x,y):
+ p,n,i,d=tree.ray_cast(Vector((x,y,90)),Vector((0,0,-1)))
+ return p.z if p is not None else None
+def wave(x,y):
+ u=(x+97.0)/21.0
+ v=(y+164.7-2.1*u*u+1.0*u)/8.1
+ if abs(u)>=1 or abs(v)>=1 or y>=-158.3 or (y<-165.7 and (x<-106.5 or x>-89.5)):return (0.,0.)
+ f=(1-u*u)**2 * (1-v*v)**2
+ d=f*(-2.7*math.exp(-((v-.33)/.26)**2)+2.55*math.exp(-((v+.42)/.30)**2))
+ return d,f*math.exp(-((v-.28)/.52)**2)
+changes=[];matfaces=0
+for i,p in enumerate(base):
+ dz,w=wave(p.x,p.y)
+ if abs(dz)>.004 and p.z>1.70:
+  assert abs(dz)<=2.71
+  m.vertices[i].co=inv@Vector((p.x,p.y,p.z+dz));changes.append((i,dz))
+assert len(changes)>30 and min(d for _,d in changes)<-1.65 and max(d for _,d in changes)>1.55
+def mat(name,color):
+ n=bpy.data.materials.new(name);n.diffuse_color=(*color,1.);n.roughness=.91;n.use_nodes=True;bs=n.node_tree.nodes.get('Principled BSDF');bs.inputs['Base Color'].default_value=(*color,1.);bs.inputs['Roughness'].default_value=.91
+ m.materials.append(n);return len(m.materials)-1
+sand=mat('S282 | rain-darkened ochre dune sand',(.38,.32,.23))
+lip=mat('S282 | exposed wind-polished sand lip',(.43,.36,.255))
+for q in m.polygons:
+ p=M@q.center
+ d,w=wave(p.x,p.y)
+ if p.z>1.85 and w>.22:
+  q.material_index=lip if w>.55 else sand;q.use_smooth=True;matfaces+=1
+m.update()
+after=bvh([M@v.co for v in m.vertices])
+assert all(old_state(q)==original[q.name] for q in s.objects if q!=o)
+assert faces==[tuple(p.vertices) for p in m.polygons]
+extent=(-122,-72,-176,-154)
+inter=[];ring=0
+for x in range(-130,-63):
+ for y in range(-181,-140):
+  a,b=sample(before,x,y),sample(after,x,y)
+  if a is None or b is None: assert a==b;continue
+  if x<extent[0] or x>extent[1] or y<extent[2] or y>extent[3]+3:
+   assert abs(a-b)<1e-5,(x,y,a,b);ring+=1
+  else:inter.append(b-a)
+guard=0
+for q in s.objects:
+ if not q.name.startswith('S272 | Maritime pine') or not q.name.endswith('wood'):continue
+ points=sorted([q.matrix_world@v.co for v in q.data.vertices],key=lambda v:v.z)[:10]
+ for p in points:
+  a=sample(before,p.x,p.y);b=sample(after,p.x,p.y)
+  assert a is not None and abs(a-b)<1e-5,(q.name,p,a,b)
+  guard+=1
+assert guard>=220
+assert min(inter)<-1.6 and max(inter)>1.5 and ring>300 and matfaces>10
+q={'stage':'S282','target':o.name,'previous_objects_unchanged':len(original),'terrain_vertices':len(base),'changed_vertices':len(changes),'material_faces':matfaces,'vertical_change_m':[min(d for _,d in changes),max(d for _,d in changes)],'interior_probes':len(inter),'unchanged_pine_root_probes':guard,'perimeter_unchanged':ring,'slope_probes_range_m':[min(inter),max(inter)],'scope':'south-facing dune apron below S135; no shoreline, path, water simulation or structure changes'}
+qa.write_text(json.dumps(q,indent=2,sort_keys=True)+'\n')
+bpy.context.preferences.filepaths.save_version=0
+bpy.ops.wm.save_as_mainfile(filepath=str(out),compress=True,relative_remap=False)
+print(q)
