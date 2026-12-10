@@ -1,5 +1,7 @@
-# S275 — North Sea Gallery lantern piers
+# S276 — North shelf rowan succession
 
-Four existing stone piers now have tapered blue limestone pilasters, dressed stone capitals and bronze collars. The two central piers incorporate shield-shaped amber alabaster and localized warm point lights. This gives the family passage a regular stone rhythm and simulated lighting without placing furniture in it or covering the arched view openings. No changes to the existing masonry, safety rails, doors or vault.
+A stand of mixed olive and copper rowans occupies a previously exposed upland shelf above the honey-birch glades. Instead of repeating the conical pines, it uses thin forked stems and irregular, open, blunt crowns, alternating green and autumn-colored volumes. Terrain is unmodified. Footways and existing terrain features keep their prior geometry; candidate tree roots were excluded on steep ground and near prior intersecting objects.
 
-Build with Blender 5.2.3 from S274 using `blender --disable-autoexec -b S274.blend -t 4 --python-exit-code 1 -P build.py -- OUTPUT_DIRECTORY`. Use preview.py with the output PNG after `--` for the matched isolated architectural Workbench pair; it shows geometry and color, not cast illumination. QA compares mount, window and route rays against the unmodified source.
+Build with Blender 5.2.3 from S275:
+`blender --disable-autoexec -b S275.blend -t 4 --python-exit-code 1 -P build.py -- OUTPUT_DIR -195 -157 90 122`
+Use preview.py with the PNG destination after `--` for the matched landscape crop. QA records root sites, minimum separation, geometry clearance, and object counts. These are static landscape models, not an ecological simulation.
