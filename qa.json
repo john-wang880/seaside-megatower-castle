@@ -1,34 +1,42 @@
 {
-  "stage": "S288",
-  "unchanged_objects": 13279,
-  "closed_rock_meshes": 1,
-  "water_surfaces": 2,
-  "terrain_overlap_top_vertices": 191,
-  "emergent_offshore_vertices": 1794,
-  "water_area_m2": [
-    13.42,
-    9.035
-  ],
-  "basins": [
-    {
-      "center": [
-        -280.8,
-        -155.3
-      ],
-      "bed": -0.58002,
-      "level": 0.3,
-      "rim_min": 0.74983,
-      "rim_samples": 72
-    },
-    {
-      "center": [
-        -279.5,
-        -146.8
-      ],
-      "bed": -0.57217,
-      "level": 0.46,
-      "rim_min": 0.83642,
-      "rim_samples": 72
-    }
-  ]
+  "stage": "S289",
+  "older_objects_unchanged": 13282,
+  "new_objects": 32,
+  "moving_parts": 14,
+  "worktop_width_m": 1.55,
+  "working_depth_m": 0.641,
+  "stowed_wall_projection_m": 0.13400000000000034,
+  "poses": {
+    "0": [
+      20.768,
+      29.956
+    ],
+    "-15": [
+      20.74667,
+      30.11835
+    ],
+    "-30": [
+      20.68327,
+      30.26617
+    ],
+    "-45": [
+      20.58013,
+      30.38937
+    ],
+    "-60": [
+      20.44545,
+      30.48877
+    ],
+    "-75": [
+      20.29642,
+      30.55257
+    ],
+    "-90": [
+      20.134,
+      30.573
+    ]
+  },
+  "unchanged_route_probes": 3601,
+  "sampled_clear_mount_probes": 208,
+  "corbels": 2
 }
