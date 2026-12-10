@@ -1,2 +1,2 @@
-# S294 | Northeast wind-shaped heath
-Four irregular vegetation drifts follow the eastern lee-side grass descent, away from the crest circulation. Wind-leaning heather stems have layered foliage and plum flower heads, interspersed with pale coastal grass. Every plant is seated on sampled V010 ground and terrain, castle and water are unchanged. The matched shore cutaways use identical lighting, display swatches, framing and visibility.
+# S295 | Linen measuring and cutting board
+The existing S109 dry-side folding counter receives a fitted, removable end-grain insert on felt feet. Twin rulers with inlaid graduations and the movable brass-edged square let the household repeat a cut without scoring the original limestone. The guided stop and two index pins are independent of the old counter and are grouped as an editable slide. Sample linen is shown occupying one end, with the centre clear. No water, limestone, structure or circulation was edited.
