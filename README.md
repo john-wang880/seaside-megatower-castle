@@ -1,3 +1,0 @@
-# S290 — Woodland-edge forked rain gully
-A shallow erosion channel on the existing southern rise forks into two feeder notches. The cut is part of the original headland surface, not a decal or additional shell. Grey slate and lichen distinguish the bed and shoulders. The scene shows the runoff course dry, not simulated flood or drainage flows. The established forest and trail remain unmodified.
-Build from exact S289 using build.py in Blender background mode, with output directory after --. For a matched cutaway, run preview.py with the destination PNG after --. QA checks exact topology, changes only to local ground elevations/materials, outside/distant trail probes, existing vegetation root and fixture footprints, and elevations along the two forks.
