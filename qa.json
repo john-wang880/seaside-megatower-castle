@@ -1,18 +1,28 @@
 {
-  "altered_existing_objects": [
-    "S89 | living kitchen divider pier",
-    "S89 | reading seat foot",
-    "S89 | reading seat foot.001",
-    "S89 | reading seat seat"
+  "parent": "S273",
+  "objects_before": 12983,
+  "benches": [
+    {
+      "name": "S274 | outer wave-cut shelf",
+      "exposed_upper_grid_points": 12,
+      "buried_upper_grid_points": 22,
+      "volume_m3": 2308.275,
+      "vertices": 70
+    },
+    {
+      "name": "S274 | middle basalt bench",
+      "exposed_upper_grid_points": 9,
+      "buried_upper_grid_points": 26,
+      "volume_m3": 3127.487,
+      "vertices": 70
+    },
+    {
+      "name": "S274 | upper fractured spur",
+      "exposed_upper_grid_points": 8,
+      "buried_upper_grid_points": 25,
+      "volume_m3": 4021.44,
+      "vertices": 70
+    }
   ],
-  "clear_width_m": 1.19,
-  "guard_probes_unchanged": 196,
-  "height_at_center_m": 0.9299999999999997,
-  "new_closed_meshes": 18,
-  "seat_shift_west_m": 0.46,
-  "sill_probes": 42,
-  "two_way_tray_aperture_probes": 154,
-  "untouched_prior_objects": 12961,
-  "west_floor_probes": 88,
-  "west_standing_slot_clear_probes": 77
+  "objects_after": 12986
 }
