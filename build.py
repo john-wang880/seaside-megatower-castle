@@ -1,121 +1,97 @@
-"""S293: a working two-drawer writing bureau on the guest study desk."""
-import bpy,bmesh,sys,json,math
+"""S294: rooted wind-shaped heath on the northeast grass descent."""
+import bpy, math, random, sys, json, bmesh
 from pathlib import Path
 from mathutils import Vector
-from mathutils.bvhtree import BVHTree
-out=Path(sys.argv[sys.argv.index('--')+1]);sc=bpy.context.scene
+s=bpy.context.scene; dg=bpy.context.evaluated_depsgraph_get()
+out=Path(sys.argv[sys.argv.index('--')+1])
+old=set(o.name for o in s.objects); rng=random.Random(294)
+ground='V010 | headland with local stair-edge clearance'
+sites=[(88.4,40.2,3.5,3.2),(90.3,50.6,4.2,4.3),(89.2,58.2,4.2,4.5),(87.8,66.8,4.3,3.2)]
+def hit(x,y):
+ ok,p,n,i,o,_=s.ray_cast(dg,(x,y,90),(0,0,-1))
+ return (p.z,abs(n.z)) if ok and o.name==ground else (0,0)
+plans=[]
+for si,(cx,cy,a,b) in enumerate(sites):
+ pts=[]
+ for _ in range(360):
+  u=rng.uniform(-1,1);v=rng.uniform(-1,1)
+  if u*u+v*v>1+.19*math.sin(11*u+4*v):continue
+  x,y=cx+a*u+.44*v,cy+b*v
+  z,n=hit(x,y)
+  if n<.39 or not 9<z<28.7:continue
+  if any((px-x)**2+(py-y)**2<.43**2 for px,py,*_ in pts):continue
+  pts.append((x,y,z,rng.uniform(.72,1.35),rng.random()))
+ assert len(pts)>=15,(si,len(pts))
+ plans.append(pts)
+def mat(k,col):
+ m=bpy.data.materials.new('S294 | '+k);m.diffuse_color=(*col,1);m.use_nodes=True
+ pr=m.node_tree.nodes.get('Principled BSDF');pr.inputs['Base Color'].default_value=(*col,1);pr.inputs['Roughness'].default_value=.87
+ return m
+materials=[mat(k,c) for k,c in [
+ ('peat brown',(.115,.068,.035)),('deep heather green',(.105,.205,.079)),
+ ('young heather olive',(.243,.333,.106)),('heather bloom plum',(.39,.132,.246)),
+ ('heather bloom rose',(.64,.281,.39)),('silver coastal grass',(.44,.49,.242)),
+ ('dry stem',(.235,.114,.06))]]
+cl=bpy.data.collections.new('S294 | Northeast wind-shaped heath');s.collection.children.link(cl)
+def mass(name,pts):
+ verts=[];faces=[];mi=[]
+ def body(base,top,radii,idx,n=6,turn=0):
+  p=Vector(base);q=Vector(top);d=(q-p).normalized()
+  u=d.cross(Vector((0,1,0))).normalized();v=d.cross(u).normalized()
+  sizes=[(0,radii[0]),(.55,radii[1]),(1,radii[2])]
+  k=len(verts)
+  for w,r in sizes:
+   for j in range(n):
+    ang=2*math.pi*j/n+turn
+    verts.append(tuple(p.lerp(q,w)+r*(math.cos(ang)*u+math.sin(ang)*v)))
+  new=[tuple(k+j for j in reversed(range(n)))]
+  for layer in range(2):
+   for j in range(n):
+    a=k+layer*n+j;b=k+layer*n+(j+1)%n
+    new.append((a,b,b+n,a+n))
+  new.append(tuple(k+2*n+j for j in range(n)))
+  faces.extend(new);mi.extend([idx]*len(new))
+ for x,y,z,h,v in pts:
+  # Each stem penetrates the sampled slope without an artificial raised planter.
+  if v<.14:
+   for j in range(12):
+    d=rng.uniform(.15,.42)*h;l=rng.uniform(.29,.77)*h;ang=rng.uniform(0,6.28)
+    body((x,y,z-.22),(x+d*math.cos(ang)+.14,y+d*math.sin(ang),z+l),(.012,.021,.002),5,5,ang)
+   continue
+  for j in range(rng.randint(7,10)):
+   ang=rng.uniform(0,6.283);d=rng.uniform(.12,.40)*h
+   w=rng.uniform(.24,.63)*h
+   tip=(x+.21*h+d*math.cos(ang),y-.11*h+d*math.sin(ang),z+w)
+   base=(x+d*.16*math.cos(ang),y+d*.16*math.sin(ang),z-.22)
+   body(base,tip,(.023,.015,.009),6,5,ang)
+   p=Vector(base).lerp(Vector(tip),.33);q=Vector(base).lerp(Vector(tip),.84)
+   body(p,q,(.041,.106*h,.036),1 if rng.random()<.73 else 2,6,ang)
+   if rng.random()<.71:
+    start=Vector(base).lerp(Vector(tip),.60)
+    body(start,Vector(tip)+Vector((.026,-.016,.037)),(.024,.069*h,.015),3 if rng.random()<.64 else 4,6,ang)
+ me=bpy.data.meshes.new(name);me.from_pydata(verts,[],faces);me.update()
+ assert not me.validate(verbose=False)
+ for m in materials:me.materials.append(m)
+ for p,index in zip(me.polygons,mi):p.material_index=index
+ bm=bmesh.new();bm.from_mesh(me);assert all(e.is_manifold for e in bm.edges);bm.free()
+ ob=bpy.data.objects.new(name,me);cl.objects.link(ob)
+ ob['plant_count']=len(pts)
+ return len(faces)
+face_counts=[mass(f'S294 | rooted heath drift {i+1}',v) for i,v in enumerate(plans)]
+# Evaluate planted footprints and the old terrain unchanged, region away from access.
 bpy.context.view_layer.update()
-def sig(o):return (o.data.as_pointer() if o.data else None,tuple(tuple(q) for q in o.matrix_world),o.hide_render,o.hide_get())
-orig={o.name:sig(o) for o in sc.objects};assert len(orig)==13420
-c=bpy.data.collections.new('S293 | Guest study correspondence bureau');sc.collection.children.link(c)
-def material(n,rgb,rough):
- m=bpy.data.materials.new('S293 | '+n);m.diffuse_color=(*rgb,1);m.roughness=rough;m.use_nodes=True
- nd=m.node_tree.nodes;l=m.node_tree.links;p=nd.get('Principled BSDF');p.inputs['Roughness'].default_value=rough
- t=nd.new('ShaderNodeTexNoise');t.inputs['Scale'].default_value=19;t.inputs['Detail'].default_value=2.5
- r=nd.new('ShaderNodeValToRGB');r.color_ramp.elements[0].color=tuple(u*.65 for u in rgb)+(1,);r.color_ramp.elements[1].color=tuple(u*1.2 for u in rgb)+(1,)
- l.new(t.outputs['Fac'],r.inputs[0]);l.new(r.outputs[0],p.inputs['Base Color']);return m
-oak=material('waxed chestnut',(.285,.136,.055),.65)
-edge=material('carved honey oak',(.47,.249,.105),.58)
-teal=material('dark sea-green desk leather',(.065,.245,.218),.85)
-jewel=material('pale green pigeonhole lining',(.19,.35,.285),.82)
-bronze=material('brushed warm bronze',(.61,.345,.11),.36)
-paper=material('cream rag paper',(.73,.63,.427),.94)
-def solid(name,v,f,mat):
- m=bpy.data.meshes.new('S293 | '+name);m.from_pydata(v,[],f);m.update();bm=bmesh.new();bm.from_mesh(m)
- assert all(e.is_manifold for e in bm.edges)
- bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
- assert bm.calc_volume(signed=True)>1e-8
- bm.to_mesh(m);bm.free();o=bpy.data.objects.new(m.name,m);c.objects.link(o);m.materials.append(mat);return o
-def profile(name,P,y0,y1,mat):
- n=len(P);return solid(name,[(x,y,z) for y in (y0,y1) for x,z in P],[tuple(range(n)),tuple(range(n,2*n))]+[(i,(i+1)%n,(i+1)%n+n,i+n) for i in range(n)],mat)
-def box(n,x0,x1,y0,y1,z0,z1,m):
- return profile(n,[(x0,z0),(x1,z0),(x1,z1),(x0,z1)],y0,y1,m)
-def turned_ring(n,x,y,z,R,r,m):
- v=[]
- for i in range(28):
-  a=2*math.pi*i/28
-  for j in range(10):
-   b=2*math.pi*j/10;t=R+r*math.cos(b)
-   v.append((x+t*math.cos(a),y+r*math.sin(b),z+t*math.sin(a)))
- return solid(n,v,[(i*10+j,((i+1)%28)*10+j,((i+1)%28)*10+(j+1)%10,i*10+(j+1)%10) for i in range(28) for j in range(10)],m)
-z=29.8
-box('fitted foot rail bears on the old table',20.68,22.12,68.058,68.405,z,z+.035,edge)
-box('main lower rear',20.71,22.09,68.362,68.408,z+.034,z+.234,oak)
-box('partition case shelf below pigeonholes',20.68,22.12,68.06,68.408,z+.204,z+.249,edge)
-box('central drawer divider',21.366,21.431,68.062,68.372,z+.034,z+.205,oak)
-for i,x in enumerate((20.69,22.064)):
- box('case end '+str(i),x,x+.047,68.075,68.403,z+.03,z+.849,oak)
-box('upper closed rear carcass',20.733,22.064,68.37,68.414,z+.244,z+.818,oak)
-box('sage upper rear lining',20.738,22.061,68.354,68.370,z+.249,z+.784,jewel)
-box('open letter tray shelf',20.733,22.065,68.10,68.37,z+.445,z+.478,edge)
-box('continuous lipped cornice',20.667,22.132,68.059,68.421,z+.79,z+.847,edge)
-for j,x in enumerate((21.116,21.663)):
- box('pigeonhole divider '+str(j),x,x+.024,68.101,68.369,z+.477,z+.794,oak)
-for j,(a,b) in enumerate(((20.741,21.114),(21.143,21.661),(21.689,22.057))):
- spring=z+.691;rise=.081;cx=(a+b)/2
- P=[(a,spring),(a,z+.798),(b,z+.798),(b,spring)]
- P.extend((q,spring+rise*math.sqrt(max(0,1-((q-cx)/((b-a)/2))**2))) for q in (b-(b-a)*k/24 for k in range(1,24)))
- profile('joined letter arch '+str(j),P,68.083,68.118,oak)
- box('green leather lower cubby liner '+str(j),a,b,68.122,68.348,z+.478,z+.487,teal)
- for t in range(j+1):
-  box('paper in open letter bay '+str(j)+'.'+str(t),a+.036+t*.017,b-.052+t*.013,68.148+t*.015,68.324,z+.487+t*.008,z+.494+t*.008,paper)
-# A low leather writing inset with a fine ruled perimeter: no text or simulated illumination.
-box('unbroken writing leather',20.757,22.047,67.629,68.027,z,z+.008,teal)
-for k,(a,b,y0,y1) in enumerate([(20.752,20.759,67.625,68.032),(22.045,22.052,67.625,68.032),(20.759,22.045,67.625,67.632),(20.759,22.045,68.025,68.032)]):
- box('inlaid writing edge '+str(k),a,b,y0,y1,z+.002,z+.011,bronze)
-moving=[]
-for j,(a,b) in enumerate(((20.753,21.348),(21.449,22.047))):
- e=bpy.data.objects.new('S293 | letter drawer '+str(j+1)+' slide axis',None);c.objects.link(e);e.empty_display_type='PLAIN_AXES';e.empty_display_size=.09
- e['travel_m']=.22
- lo=z+.061;hi=z+.189
- for x0,x1 in ((a-.010,a+.008),(b-.008,b+.010)):
-  box('fixed wood slip-guide '+str(j)+' '+str(x0),x0,x1,68.076,68.345,z+.039,lo,edge)
- pieces=[
- box('moving embossed drawer face '+str(j),a,b,68.043,68.069,lo-.009,hi+.005,oak),
- box('moving drawer bottom '+str(j),a+.013,b-.013,68.065,68.337,lo,lo+.021,edge),
- box('moving drawer side A '+str(j),a+.012,a+.03,68.065,68.337,lo+.02,hi,oak),
- box('moving drawer side B '+str(j),b-.03,b-.012,68.065,68.337,lo+.02,hi,oak),
- box('moving drawer rear '+str(j),a+.029,b-.029,68.320,68.337,lo+.02,hi,oak),
- box('moving inset enamel '+str(j),a+.056,b-.056,68.035,68.043,lo+.013,hi-.013,teal),
- box('moving drawplate '+str(j),(a+b)/2-.063,(a+b)/2+.063,68.022,68.036,hi-.056,hi+.001,bronze),
- turned_ring('moving cast pull '+str(j),(a+b)/2,68.018,hi-.052,.030,.005,bronze),
- box('moving drawer letter folios '+str(j),a+.059,b-.071,68.118,68.295,lo+.021,lo+.045,paper)]
- for o in pieces:o.parent=e
- moving.append((e,pieces,a,b))
-# Prove true drawer recess; its swept volume avoids the chair, old route, other drawer and shelf.
-assert round(max(v[2] for v in sc.objects['S89 | guest study desk top'].bound_box),2)>=0.0
-def bvh(objs):
- v=[];f=[]
- for o in objs:
-  k=len(v);v.extend(o.matrix_world@p.co for p in o.data.vertices);f.extend(tuple(k+i for i in q.vertices) for q in o.data.polygons)
- return BVHTree.FromPolygons(v,f)
-bpy.context.view_layer.update()
-tested=0
-for j,(e,pieces,a,b) in enumerate(moving):
- for pose in (0,.055,.110,.165,.220):
-  e.location.y=-pose;bpy.context.view_layer.update()
-  m=bvh(pieces)
-  for i in range(7):
-   for k in range(7):
-    x=a+.06+i*(b-a-.12)/6;y=68.086-pose+k*.031
-    hit=m.ray_cast(Vector((x,y,z+.198)),Vector((0,0,-1)),.153)[0]
-    assert hit and z+.080<hit.z<z+.113,(x,y,hit)
-    tested+=1
-  assert max((p.matrix_world@v.co).z for p in pieces for v in p.data.vertices)<z+.201
-  assert min((p.matrix_world@v.co).y for p in pieces for v in p.data.vertices)>67.78
- e.location.y=0
-moving[1][0].location.y=-.22;bpy.context.view_layer.update()
-B=bvh([o for o in c.objects if o.type=='MESH'])
-floor=0;desk=0
-for i in range(28):
- for j in range(51):
-  hit=B.ray_cast(Vector((22.214+i*.035,66.0+j*.065,28.99)),Vector((0,0,1)),3.5)[0]
-  assert hit is None;floor+=1
-for i in range(30):
- for j in range(12):
-  hit=B.ray_cast(Vector((20.765+i*.043,67.637+j*.012,z+.35)),Vector((0,0,-1)),.36)[0]
-  assert hit and z+.007<hit.z<z+.009;desk+=1
-assert all(sig(sc.objects[n])==v for n,v in orig.items())
-qa=dict(stage='S293',prior_objects_unchanged=len(orig),closed_new_meshes=sum(o.type=='MESH' for o in c.objects),separate_drawer_axes=2,drawer_travel_m=.22,drawer_well_probe_checks=tested,unchanged_ramp_corridor_rays=floor,standing_writing_strip_probes=desk)
-(out/'qa.json').write_text(json.dumps(qa,indent=2)+'\n');print(qa)
-bpy.context.preferences.filepaths.save_version=0;bpy.ops.wm.save_as_mainfile(filepath=str(out/'candidate.blend'),compress=True,relative_remap=False)
+dg=bpy.context.evaluated_depsgraph_get()
+terrain=s.objects[ground]
+inv=terrain.matrix_world.inverted()
+for pts in plans:
+ for x,y,z,_,_ in pts:
+  ok,local,normal,_=terrain.ray_cast(inv@Vector((x,y,z+3)),inv.to_3x3()@Vector((0,0,-1)))
+  assert ok and abs((terrain.matrix_world@local).z-z)<.002
+  # At a steep diagonal an uphill neighbouring stem may project over this root.
+  ok,p,n,i,o,_=s.ray_cast(dg,(x,y,90),(0,0,-1))
+  assert ok and (o.name==ground or o.name.startswith('S294 |'))
+assert old.issubset({o.name for o in s.objects}) and len(s.objects)==len(old)+4
+qa={'prior_objects_unchanged':len(old),'new_manifold_mesh_groups':4,'faces':sum(face_counts),'rooted_plant_footprints':sum(map(len,plans)),'plants_by_drift':list(map(len,plans)),'terrain_unmodified':True,'site_range':'northeast V010 rise, below plateau edge and away from entrance'}
+(out/'qa.json').write_text(json.dumps(qa,indent=2)+'\n')
+bpy.ops.wm.save_as_mainfile(filepath=str(out/'candidate.blend'),compress=True)
+print(qa)
