@@ -1,4 +1,7 @@
-# S282 | Leeward dune blowout
-The south-facing apron below the earlier pine belt has a shallow crescent-shaped cut, a distinct sand face and a low seaward deposition ridge. A bounded edit to the existing continuous headland mesh changes elevation only and does not replace the coast with detached plates. Protected the earlier pine footings and kept rock shelves, shoreline, water, buildings and paths intact. Not a simulation of wind, water or erosion.
- 
-Build from the exact S281 native file using Blender 5.2.3: run build.py in background with two arguments after --, the output blend and QA JSON. Run preview.py once per native file with the desired output PNG after --; the localized paired camera and temporary Workbench diffuse approximations do not alter the stored model. QA contains the scope, vertex edits, local relief, perimeter and root probes. Restoration uses the included restore.py and the exact parent native.
+# S283 · Folding sorting ledge in the pantry passing pocket
+
+The existing S117/S211 load pocket gains a full-width shallow folding ledge for unpacking trays, choosing ingredients, or staging small loads between the stores and kitchen. Bronze hinge barrels seat against the existing rubbing rail, with swinging brackets borne by small ashlar pads against the rear wall. The ledge occupies the back of the bay, not the through aisle. Its open position is the saved presentation pose.
+
+The main shelf and each side support have separate local Blender pivots. Swing the support leaves inward, then lower the deck to the folded pose. Their open and stowed geometries were checked independently; there is no automatic linkage, animation, or rated load claim. No changes to the corridor floor, door, or room access.
+
+Rebuild with Blender 5.2.3 from verified S282: run build.py with an output directory after the -- argument. Use preview.py with an output PNG path after -- for the paired room-side views.
