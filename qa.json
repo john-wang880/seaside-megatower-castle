@@ -1,28 +1,11 @@
 {
-  "parent": "S273",
-  "objects_before": 12983,
-  "benches": [
-    {
-      "name": "S274 | outer wave-cut shelf",
-      "exposed_upper_grid_points": 12,
-      "buried_upper_grid_points": 22,
-      "volume_m3": 2308.275,
-      "vertices": 70
-    },
-    {
-      "name": "S274 | middle basalt bench",
-      "exposed_upper_grid_points": 9,
-      "buried_upper_grid_points": 26,
-      "volume_m3": 3127.487,
-      "vertices": 70
-    },
-    {
-      "name": "S274 | upper fractured spur",
-      "exposed_upper_grid_points": 8,
-      "buried_upper_grid_points": 25,
-      "volume_m3": 4021.44,
-      "vertices": 70
-    }
-  ],
-  "objects_after": 12986
+  "parent": "S274",
+  "old_objects": 12986,
+  "new_geometry": 34,
+  "new_point_lights": 2,
+  "stone_mount": 48,
+  "view_rays_unchanged": 105,
+  "open_view_rays": 105,
+  "circulation_probes_unchanged": 66,
+  "min_mesh_y": 60.21900177001953
 }

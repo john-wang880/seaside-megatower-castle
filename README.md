@@ -1,8 +1,5 @@
-# S274 — West tidal rock benches
+# S275 — North Sea Gallery lantern piers
 
-Three stepped slabs now extend the western cliff into the tide. The broad, slanted tops and broken side faces give this reach a wave-cut profile, distinguishable from the smooth beach and existing landscaped paths. Each solid shelf terminates inside the existing ledge and reaches below the water surface. This is static terrain; no water simulation or new traversal route is claimed.
+Four existing stone piers now have tapered blue limestone pilasters, dressed stone capitals and bronze collars. The two central piers incorporate shield-shaped amber alabaster and localized warm point lights. This gives the family passage a regular stone rhythm and simulated lighting without placing furniture in it or covering the arched view openings. No changes to the existing masonry, safety rails, doors or vault.
 
-Build from the verified S273 .blend with Blender 5.2.3:
-`blender --disable-autoexec -b S273.blend -t 4 --python-exit-code 1 -P build.py -- EXISTING_OUTPUT_DIRECTORY`
-
-Use preview.py twice with unchanged camera settings, passing the output PNG after `--`. The QA records buried and exposed top samples and closed mesh volume. Existing objects are not edited.
+Build with Blender 5.2.3 from S274 using `blender --disable-autoexec -b S274.blend -t 4 --python-exit-code 1 -P build.py -- OUTPUT_DIRECTORY`. Use preview.py with the output PNG after `--` for the matched isolated architectural Workbench pair; it shows geometry and color, not cast illumination. QA compares mount, window and route rays against the unmodified source.
