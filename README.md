@@ -1,5 +1,5 @@
-# S277 — Vented bypass screens for the household dry pantry
+# S278 — Salt garden on the southwest headland
 
-The existing arched pantry gets a recessed, two-track elm screen with slanted sage louvers and brass pulls. The front screen slides along its own line to reveal a wide bay while the rear screen stays parked. Neither wing projects into the passage or touches the existing shelves. The model is saved parked open; the front wing is a distinct parented object with stroke and closed/parked coordinates. The louvers are a visual and dust baffle, not an airtight seal or a ventilation simulation.
+Three irregular pockets of rose-pink sea thrift and olive-green samphire occupy bare sections of the existing southwest coastal shelf. Thrift heads bend in a common direction and sit above narrow basal leaves; the shorter branching samphire separates the patches. Nothing was cut into the existing shore.
 
-Build from S276 in Blender 5.2.3 with `blender --disable-autoexec -b S276.blend -t 4 --python-exit-code 1 -P build.py -- OUTPUT_DIR`. Preview with `preview.py -- OUTPUT_PNG`. Use an optional second argument `closed` to view the closed pose without saving it. The QA checks open access and closed protection at sampled rays and that the passage and floor probes are unchanged between poses.
+The stage adds three mesh objects with 43 rooted plant clusters. Each root was tested against the existing exposed coastal mesh, with a stem base 75 mm below that surface. All 13,048 preexisting objects were retained, and 84 surrounding surface probes matched the prior scene. The matched orthographic views isolate this shelf for inspection and are not replacements for the full scene.

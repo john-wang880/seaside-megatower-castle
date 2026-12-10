@@ -1,75 +1,82 @@
-import bpy,bmesh,math,sys,os,json
+import bpy,json,sys,random,math
 from mathutils import Vector
-out=sys.argv[sys.argv.index('--')+1]
-s=bpy.context.scene;old=len(bpy.data.objects)
-c=bpy.data.collections.new('S277 | Sliding pantry screens');s.collection.children.link(c)
-def mat(n,col,metal=0):
- m=bpy.data.materials.new('S277 | '+n);m.diffuse_color=(*col,1);m.use_nodes=True;p=m.node_tree.nodes['Principled BSDF'];p.inputs['Base Color'].default_value=(*col,1);p.inputs['Metallic'].default_value=metal;p.inputs['Roughness'].default_value=.57;return m
-oak=mat('waxed dark elm',(.22,.115,.062));sea=mat('glazed sage louvers',(.118,.286,.26));br=mat('worn brass',(.58,.335,.121),.6)
-def boxparts(n,items,materials,parent=None):
- bm=bmesh.new()
- for x0,x1,y0,y1,z0,z1,j,ang in items:
-  xc,zc=(x0+x1)/2,(z0+z1)/2
-  def pos(x,y,z):
-   return (xc+math.cos(ang)*(x-xc)+math.sin(ang)*(z-zc),y,zc-math.sin(ang)*(x-xc)+math.cos(ang)*(z-zc))
-  v=[bm.verts.new(pos(x,y,z)) for z in (z0,z1) for y in (y0,y1) for x in (x0,x1)]
-  for k in [(0,2,3,1),(4,5,7,6),(0,1,5,4),(1,3,7,5),(3,2,6,7),(2,0,4,6)]:
-   bm.faces.new([v[i] for i in k]).material_index=j
- bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));assert all(e.is_manifold for e in bm.edges) and bm.calc_volume(signed=True)>0
- mesh=bpy.data.meshes.new(n);bm.to_mesh(mesh);bm.free()
- o=bpy.data.objects.new('S277 | '+n,mesh);c.objects.link(o)
- for m in materials:mesh.materials.append(m)
- if parent:o.parent=parent
- return o
-def q(x0,x1,y0,y1,z0,z1,j=0,ang=0):return (x0,x1,y0,y1,z0,z1,j,ang)
-# Parent model's pantry is x >= 30.30. The front of both tracks remains behind the native jamb face.
-y0=45.106; width=.885; lane=.12; travel=.897; sill=29.132
-items=[q(30.34,30.57,45.093,46.908,29.106,29.133,0),q(30.34,30.57,45.093,46.908,30.837,30.89,0)]
-for x in (30.397,30.517):
- for dx in (-.039,.039):
-  items.extend([q(x+dx-.008,x+dx+.008,45.101,46.9,29.129,29.153,1),q(x+dx-.008,x+dx+.008,45.101,46.9,30.82,30.852,1)])
- for yy in (45.102,46.889):
-  items.append(q(x-.033,x+.033,yy,yy+.011,29.129,29.184,1))
-boxparts('Jamb seated twin bypass tracks',items,[oak,br])
-deps=[]
-for i in range(2):
- root=bpy.data.objects.new('S277 | '+('Front wing travel' if i==0 else 'Rear wing travel'),None); c.objects.link(root)
- root.empty_display_size=.11;root.location=(30.397+i*lane,y0+travel,sill);root['closed_y']=y0 if i==0 else y0+travel;root['fully_parked_y']=y0+travel;root['travel_m']=travel if i==0 else 0
- deps.append(root)
- L=width;H=1.704
- items=[q(-.029,.029,0,.065,.016,H-.023,0),q(-.029,.029,L-.065,L,.016,H-.023,0),q(-.03,.029,.064,L-.064,.016,.105,0),q(-.03,.029,.064,L-.064,H-.11,H-.023,0),q(-.031,.029,.065,L-.065,.547,.617,0),q(-.03,.029,.065,L-.065,1.12,1.18,0)]
- for zm,zM in ((.111,.542),(.624,1.115),(1.187,1.59)):
-  count=math.floor((zM-zm)/.053)
-  for j in range(count): 
-   z=zm+.023+j*.053
-   items.append(q(-.023,.022,.059,L-.059,z-.014,z+.014,1,-.53))
- # Recessed large bottom handle lip sits very close to the face to avoid both moving planes colliding.
- items.extend([q(-.045,-.027,.093,.186,.696,.728,2),q(-.045,-.027,.093,.186,.875,.907,2),q(-.051,-.039,.105,.173,.722,.881,2)])
- boxparts('Glazed vented screen '+str(i+1),items,[oak,sea,br],root)
-def cast(seqs):
- d=bpy.context.evaluated_depsgraph_get()
- hits=[]
- for a,v,L in seqs:
-  hp,p,n,j,o,m=s.ray_cast(d,Vector(a),Vector(v),distance=L)
-  hits.append((o.name,round(p.x,4),round(p.y,4),round(p.z,4)) if hp else None)
- return hits
-bpy.context.view_layer.update()
-route=[((x,44.63,z),(0,1,0),2.72) for x in (28.95,29.15,29.35,29.55,29.73,29.92,30.11,30.21) for z in (29.2,29.55,30.15,30.65,30.9)]
-floor=[((x,y,29.75),(0,0,-1),1.0) for x in (29.32,29.62,30,30.21) for y in (45.14,45.44,45.74,46.04,46.34,46.64,46.86)]
-front=[((30.23,y,z),(1,0,0),.37) for y in (45.21,45.37,45.52,45.69,45.83,45.92) for z in (29.718,30.225,30.656,30.27)]
-open0=cast(front);assert all(x is None for x in open0),open0
-m0=cast(route+floor)
-c.hide_viewport=True;bpy.context.view_layer.update();assert cast(route+floor)==m0
-c.hide_viewport=False;bpy.context.view_layer.update()
-xs=[[p.x for p in (child.matrix_world@Vector(v) for child in root.children for v in child.bound_box)] for root in deps]
-gap=min(xs[1])-max(xs[0]);assert gap>.025 and max(xs[1])<30.65 and min(xs[0])>30.30
-deps[0].location.y=y0;bpy.context.view_layer.update()
-close=cast(front)
-n=sum(bool(x and x[0].startswith('S277')) for x in close)
-assert n>=12,(n,close)
-assert cast(route+floor)==m0
-deps[0].location.y=y0+travel;bpy.context.view_layer.update();assert cast(front)==open0
-assert len(bpy.data.objects)==old+5
-qa={'parent':'S276','old_objects':old,'native_route_probes_unchanged_between_panel_states':len(m0),'open_access_rays':len(open0),'closed_panel_ray_hits':n,'x_interior_min':round(min(xs[0]),3),'min_lane_gap_m':round(gap,3),'shelf_front_gap_m':round(30.65-max(xs[1]),3),'single_moving_wing_travel_m':travel,'parked_aperture_m':travel,'geometry_notice':'Static default parked. Front wing can translate along world Y in its native track; no runtime animation, sealing or hardware physics.'}
-with open(os.path.join(out,'qa.json'),'w') as f: json.dump(qa,f,indent=2)
-bpy.context.preferences.filepaths.save_version=0;bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out,'candidate.blend'))
+from pathlib import Path
+args=sys.argv[sys.argv.index('--')+1:]; dest=Path(args[0]); cx,cy=map(float,args[1:3]);S=bpy.context.scene
+terrain=next(o for o in S.objects if o.type=='MESH' and 'western headland with solid rock shore' in o.name.lower()); inv=terrain.matrix_world.inverted()
+dg=bpy.context.evaluated_depsgraph_get();Z=Vector((0,0,-1))
+def bed(x,y):
+ yes,p,n,_=terrain.ray_cast(inv@Vector((x,y,250)),inv.to_3x3()@Z)
+ if not yes:return None,None
+ return (terrain.matrix_world@p).z, (terrain.matrix_world.to_3x3()@n).normalized().z
+def scene(x,y):
+ yes,p,_,_,o,_=S.ray_cast(dg,Vector((x,y,250)),Z,distance=270)
+ return (p.z,o.name) if yes else (None,None)
+old=set(bpy.data.objects.keys());rand=random.Random(278)
+# Fixed patch locations and independent exclusion probes on the surrounding rock.
+anchors=[(-7,-2,2.0,14),(0,2.2,2.1,17),(7,-1.4,1.8,12)]
+probes=[(cx+dx,cy+dy,scene(cx+dx,cy+dy)) for dy in (-6,-5,5,6) for dx in range(-10,11)]
+c=bpy.data.collections.new('S278 | Southwest headland salt garden');S.collection.children.link(c)
+palette=[('ocean-bent stem',(.16,.22,.11)),('samphire deep olive',(.23,.33,.13)),('samphire lime tip',(.43,.55,.21)),('thrift grey-green blade',(.30,.39,.27)),('thrift rose florets',(.76,.29,.43)),('thrift shell-pink florets',(.98,.56,.63)),('thrift ivory centers',(.95,.78,.50))]
+mats=[]
+for name,col in palette:
+ m=bpy.data.materials.new('S278 | '+name); m.diffuse_color=(*col,1);mats.append(m)
+roots=[]
+def appendmesh(v,f,m,verts,faces,matidx):
+ i=len(v);v.extend(verts);f.extend(tuple(i+k for k in q) for q in faces);m.extend([matidx]*len(faces))
+def segment(buf,start,end,w1,w2,mi,sides=5):
+ axis=(end-start).normalized();u=axis.cross(Vector((1,.3,0))).normalized();vv=axis.cross(u).normalized()
+ angles=[i*2*math.pi/sides for i in range(sides)]
+ vs=[p+r*(math.cos(a)*u+math.sin(a)*vv) for p,r in [(start,w1),(end,w2)] for a in angles]
+ fs=[tuple(reversed(range(sides))),tuple(range(sides,2*sides))]
+ fs.extend((i,(i+1)%sides,(i+1)%sides+sides,i+sides) for i in range(sides))
+ appendmesh(*buf,vs,fs,mi)
+def blade(buf,base,a,length,rise,wi,mi):
+ u=Vector((math.cos(a),math.sin(a),0));v=Vector((-u.y,u.x,0));z=Vector((0,0,rise));mid=base+u*length*.55+z*.72
+ appendmesh(*buf,[base,mid+v*wi,mid+Vector((0,0,wi*.44)),mid-v*wi,base+u*length+z],[(0,1,2),(0,2,3),(1,4,2),(2,4,3)],mi)
+for patch,(dx,dy,radius,count) in enumerate(anchors,1):
+ accepted=[];buf=([],[],[])
+ for i in range(500):
+  if len(accepted)==count:break
+  a=rand.random()*math.tau; rad=radius*math.sqrt(rand.random()); x=cx+dx+rad*math.cos(a);y=cy+dy+.67*rad*math.sin(a)
+  if any(math.hypot(xx-x,yy-y)<.27 for xx,yy in accepted):continue
+  z,n=bed(x,y); top,hit=scene(x,y)
+  if z is None or n<.67 or top is None or hit!=terrain.name or abs(z-top)>.003:continue
+  accepted.append((x,y));thrift=(len(accepted)+patch)%3!=0
+  u=Vector((x,y,z-.075));ground=Vector((x,y,z))
+  if thrift:
+   for j in range(12):
+    blade(buf,ground,rand.random()*math.tau,rand.uniform(.11,.28),rand.uniform(.08,.22),rand.uniform(.012,.026),3)
+   for j in range(rand.choice((2,3,4))):
+    h=rand.uniform(.28,.64);off=Vector((rand.uniform(-.13,.14),rand.uniform(-.15,.12),h));top=ground+off+Vector((.11,0,0));middle=u+(top-u)*.51-Vector((.045,0,0))
+    segment(buf,u,middle,.017,.012,0);segment(buf,middle,top,.012,.009,0)
+    for k in range(7):
+     a=k*math.tau/7
+     q=top+Vector((math.cos(a)*.065,math.sin(a)*.065,rand.uniform(-.013,.021)))
+     segment(buf,top-Vector((0,0,.025)),q,.020,.043,4+(k+j)%2)
+     segment(buf,q,q+Vector((0,0,.039)),.043,.014,4+(k+j)%2)
+    segment(buf,top,top+Vector((0,0,.049)),.037,.024,6)
+  else:
+   for j in range(7):
+    a=j*math.tau/7;v=Vector((math.cos(a),math.sin(a),0))
+    h=rand.uniform(.16,.39);end=ground+v*.17+Vector((.065,0,h));mid=u+(end-u)*.56
+    segment(buf,u,mid,.038,.037,1);segment(buf,mid,end,.042,.026,2)
+    for k in (1,2,3):
+     b=u+(end-u)*(.18+.18*k);q=b+v*(.075+.014*k)+Vector((0,0,.09))
+     segment(buf,b,q,.032,.016,1+(k%2))
+  roots.append({'x':x,'y':y,'z':z,'base_z':u.z,'patch':patch,'species':'thrift' if thrift else 'samphire'})
+ assert len(accepted)==count,(patch,len(accepted),count)
+ verts,faces,mi=buf; mesh=bpy.data.meshes.new(f'S278 coastal planting mesh {patch}');mesh.from_pydata(verts,[],faces);mesh.update()
+ for m in mats:mesh.materials.append(m)
+ for f,k in zip(mesh.polygons,mi):f.material_index=k
+ obj=bpy.data.objects.new(f'S278 | Salt garden pocket {patch}',mesh);c.objects.link(obj);obj['root_count']=count
+ assert not mesh.validate(verbose=True)
+bpy.context.view_layer.update(); dg=bpy.context.evaluated_depsgraph_get()
+assert len(set(bpy.data.objects.keys())-old)==3 and old<=set(bpy.data.objects.keys())
+for x,y,b in probes:
+ a=scene(x,y);assert a[1]==b[1] and (a[0]==b[0] or (a[0] is not None and abs(a[0]-b[0])<1e-4)),(x,y,b,a)
+for q in roots:
+ z,_=bed(q['x'],q['y']);assert .073<z-q['base_z']<.077
+json.dump({'stage':'S278','existing_objects_preserved':len(old),'new_pockets':3,'probe_count':len(probes),'roots':roots,'matched_camera_xy':[cx,cy],'bed':terrain.name},open(dest/'qa.json','w'),indent=2)
+bpy.context.preferences.filepaths.save_version=0
+bpy.ops.wm.save_as_mainfile(filepath=str(dest/'candidate.blend'),compress=True)
+print('S278_QA',len(old),len(roots),len(probes))
