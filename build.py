@@ -1,93 +1,120 @@
-"""S291: two barrel-vaulted timber berth canopies in the tower watch relief chamber."""
-import bpy, bmesh, json, math, sys
+"""S292: real bedrock slope geometry and rooted angular talus on the southeast cove."""
+import bpy,bmesh,sys,json,math,random
 from pathlib import Path
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-out=Path(sys.argv[sys.argv.index('--')+1]); s=bpy.context.scene
+out=Path(sys.argv[sys.argv.index('--')+1]);sc=bpy.context.scene
 bpy.context.view_layer.update()
-def sig(o):return (o.data.as_pointer() if o.data else None,tuple(tuple(r) for r in o.matrix_world),o.hide_get(),o.hide_render)
-old={o.name:sig(o) for o in s.objects}
-assert len(old)==13314
-c=bpy.data.collections.new('S291 | paired vaulted watch-relief berth canopies');s.collection.children.link(c)
-def material(name,rgb,rough):
- m=bpy.data.materials.new('S291 | '+name);m.diffuse_color=(*rgb,1);m.use_nodes=True
- n=m.node_tree.nodes;l=m.node_tree.links; p=n.get('Principled BSDF');p.inputs['Roughness'].default_value=rough
- t=n.new('ShaderNodeTexNoise');t.inputs['Scale'].default_value=11;t.inputs['Detail'].default_value=3
- r=n.new('ShaderNodeValToRGB');r.color_ramp.elements[0].color=tuple(.63*k for k in rgb)+(1,);r.color_ramp.elements[1].color=tuple(min(1,1.2*k) for k in rgb)+(1,)
- l.new(t.outputs['Fac'],r.inputs[0]);l.new(r.outputs[0],p.inputs['Base Color'])
+TN=('V002 | western headland with solid rock shore','V008 | coastal rock blades locally excavated for approach','V010 | headland with local stair-edge clearance')
+T=[sc.objects[n] for n in TN]
+def sig(o):return (o.data.as_pointer() if o.data else None,tuple(tuple(v) for v in o.matrix_world),o.hide_render,o.hide_get())
+stable={o.name:sig(o) for o in sc.objects if o not in T[1:]};assert len(stable)==13374
+VV=[[o.matrix_world@v.co for v in o.data.vertices] for o in T]
+FF=[[tuple(p.vertices) for p in o.data.polygons] for o in T]
+def trees(P):return [BVHTree.FromPolygons(v,f) for v,f in zip(P,FF)]
+before=trees(VV)
+def H(B,x,y):
+ p=[b.ray_cast(Vector((x,y,70)),Vector((0,0,-1)),90)[0] for b in B]
+ return max([q.z for q in p if q]+[-12.])
+def sm(t):
+ t=max(0.,min(t,1.));return t*t*(3.-2.*t)
+def shape(x,y,z):
+ # Three overlapping flow lobes join at the foot, below the preserved crest.
+ v=sm((-21.5-y)/3.)*sm((y+39.4)/3.)
+ if not v:return 0.
+ side=sm((x-63.4)/4.)*sm((93.8-x)/4.)
+ if not side:return 0.
+ fl=max(0,min(1,(-y-23.)/15.))
+ uv=[(69.2-1.9*fl,1.21),(77.5+1.1*fl,1.60),(86.6+1.6*fl,1.27)]
+ lobes=sum(a*math.exp(-((x-c)/(2.+2.50*fl))**2) for c,a in uv)
+ lower=sm((z-3.4)/2.25);upper=sm((25.5-z)/3.)
+ w=.94+.11*math.sin(.72*x+.53*y)+.075*math.cos(1.37*x-1.85*y)
+ return side*v*lower*upper*lobes*w
+def material(n,c,rough=.91):
+ m=bpy.data.materials.new('S292 | '+n);m.diffuse_color=(*c,1);m.roughness=rough;m.use_nodes=True
+ nn=m.node_tree.nodes;links=m.node_tree.links;p=nn.get('Principled BSDF');p.inputs['Roughness'].default_value=rough
+ no=nn.new('ShaderNodeTexNoise');no.inputs['Scale'].default_value=3.7;no.inputs['Detail'].default_value=4.0
+ r=nn.new('ShaderNodeValToRGB');r.color_ramp.elements[0].color=tuple(k*.58 for k in c)+(1,);r.color_ramp.elements[1].color=tuple(k*1.28 for k in c)+(1,)
+ links.new(no.outputs['Fac'],r.inputs[0]);links.new(r.outputs[0],p.inputs['Base Color'])
+ bu=nn.new('ShaderNodeBump');bu.inputs['Distance'].default_value=.17;bu.inputs['Strength'].default_value=.4;links.new(no.outputs['Fac'],bu.inputs['Height']);links.new(bu.outputs[0],p.inputs['Normal'])
  return m
-oak=material('oiled smoked oak',(.23,.109,.05),.57)
-teal=material('blue-green painted underside',(.083,.294,.28),.72)
-green=material('alternating darker painted boards',(.067,.24,.223),.76)
-brass=material('worn golden bronze',(.61,.32,.095),.4)
-def solid(name,v,f,mat):
- m=bpy.data.meshes.new('S291 | '+name);m.from_pydata(v,[],f);m.update()
- bm=bmesh.new();bm.from_mesh(m)
- assert all(e.is_manifold for e in bm.edges)
+mats=[material('grey shattered slate',(.293,.318,.311)),material('honeyed oxidised seams',(.45,.343,.215)),material('lichen dark debris',(.235,.257,.19))]
+changes=[{} for _ in T]
+for j,o in enumerate(T[1:],1):
+ inv=o.matrix_world.inverted()
+ for i,p in enumerate(VV[j]):
+  x,y,z=p
+  if not (63.4<x<93.8 and -39.4<y<-21.5 and 3.4<z<25.5):continue
+  g=H(before,x,y)
+  if g-z>.85:continue
+  d=shape(x,y,g)
+  if d<.032:continue
+  o.data.vertices[i].co=inv@Vector((x,y,z+d));changes[j][i]=d
+ o.data.update()
+ assert len(changes[j])>65,(j,len(changes[j]))
+newV=[[o.matrix_world@v.co for v in o.data.vertices] for o in T]
+assert FF==[[tuple(p.vertices) for p in o.data.polygons] for o in T]
+assert all((p-q).length<.0001 for j in range(3) for i,(p,q) in enumerate(zip(VV[j],newV[j])) if i not in changes[j])
+after=trees(newV);decor=[0,0,0]
+for j,o in enumerate(T[1:],1):
+ k=len(o.data.materials)
+ for m in mats:o.data.materials.append(m)
+ for p in o.data.polygons:
+  d=sum(changes[j].get(i,0) for i in p.vertices)/len(p.vertices)
+  if d<.21:continue
+  x,y=[sum(newV[j][i][u] for i in p.vertices)/len(p.vertices) for u in (0,1)]
+  q=math.sin(y*1.06+x*.24)+.48*math.sin(x*.86-y*.61)
+  l=1 if q>.83 and d>.49 else 2 if q<-.63 and d<.97 else 0
+  p.material_index=k+l;decor[l]+=1
+assert min(decor)>12,decor
+c=bpy.data.collections.new('S292 | Southeast cove rooted slate scree');sc.collection.children.link(c)
+r=random.Random(292);centres=[];roots=0
+for trial in range(1500):
+ x=r.uniform(64.7,91.5);y=r.uniform(-36.8,-24.9)
+ z=H(after,x,y);a0=H(before,x,y)
+ if z-a0<.34 or min(z,22-z)<3.1:continue
+ a=r.uniform(.42,1.30);b=r.uniform(.24,.68)
+ if any(math.hypot(x-xx,y-yy)<a+rr*.82 for xx,yy,rr in centres):continue
+ phi=r.uniform(-.5,.45);k=r.randint(6,8)
+ d=[]
+ for i in range(k):
+  t=math.pi*2*i/k+.12*r.uniform(-1,1);u=a*math.cos(t)*r.uniform(.82,1.1);v=b*math.sin(t)*r.uniform(.83,1.12)
+  X=x+u*math.cos(phi)-v*math.sin(phi);Y=y+u*math.sin(phi)+v*math.cos(phi)
+  d.append((X,Y,H(after,X,Y)))
+ if min(p[2] for p in d)<2.7 or max(p[2] for p in d)-min(p[2] for p in d)>2.45:continue
+ top=r.uniform(.20,.76);v=[]
+ for ring in range(3):
+  for X,Y,G in d:
+   s=(.85,1,.63)[ring];u=x+(X-x)*s;w=y+(Y-y)*s;h=H(after,u,w)
+   v.append((u,w,h+(-.26,-.045,top*r.uniform(.55,1.02))[ring]))
+ assert all(p[2]<H(after,p[0],p[1])-.20 for p in v[:k]);roots+=k
+ v.extend(((x,y,z-.26),(x,y,z+top*.84)))
+ f=[(3*k,(i+1)%k,i) for i in range(k)]+[(3*k+1,2*k+i,2*k+(i+1)%k) for i in range(k)]
+ for rr in range(2):
+  for i in range(k):
+   u=rr*k+i;w=rr*k+(i+1)%k;f.extend(((u,w,w+k),(u,w+k,u+k)))
+ m=bpy.data.meshes.new(f'S292 | rooted split slate {len(centres)+1:02}');m.from_pydata(v,[],f);m.update()
+ bm=bmesh.new();bm.from_mesh(m);assert all(e.is_manifold for e in bm.edges)
  bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
- assert bm.calc_volume(signed=True)>1e-7
+ if bm.calc_volume(signed=True)<0:bmesh.ops.reverse_faces(bm,faces=list(bm.faces))
+ assert bm.calc_volume(signed=True)>1e-4
  bm.to_mesh(m);bm.free()
- o=bpy.data.objects.new(m.name,m);c.objects.link(o);m.materials.append(mat);return o
-def prism(name,section,y0,y1,mat):
- n=len(section);v=[(x,y,z) for y in (y0,y1) for x,z in section]
- return solid(name,v,[tuple(range(n)),tuple(range(n,2*n))]+[(i,(i+1)%n,(i+1)%n+n,i+n) for i in range(n)],mat)
-def rect(name,x0,x1,y0,y1,z0,z1,mat):
- return prism(name,[(x0,z0),(x1,z0),(x1,z1),(x0,z1)],y0,y1,mat)
-def arch(cx,q): return 48.23+.62*math.sqrt(max(0,1-q*q)),cx+.76*q
-def band(name,cx,q0,q1,y0,y1,d,t,mat):
- Q=[q0+(q1-q0)*i/20 for i in range(21)]
- poly=[(arch(cx,q)[1],arch(cx,q)[0]+d+t) for q in Q]+[(arch(cx,q)[1],arch(cx,q)[0]+d) for q in reversed(Q)]
- return prism(name,poly,y0,y1,mat)
-for k,x in enumerate((30,32.30),1):
- y0,y1=52.16,54.36
- for j in range(13):
-  a=-1+2*j/13;b=-1+2*(j+1)/13
-  band(f'bay {k} curved board {j+1}',x,a+.0008,b-.0008,y0,y1,.065,.066,teal if j%4 else green)
- for j,y in enumerate((52.19,53.21,54.30)):
-  band(f'bay {k} engraved transverse oak rib {j+1}',x,-1,1,y-.064,y+.064,-.043,.145,oak)
-  if j==2:band(f'bay {k} bronze front edge',x,-.985,.985,y+.064,y+.078,-.019,.048,brass)
- for side in (-1,1):
-  u=x+side*.716
-  rect(f'bay {k} spring rail {side}',u-.062,u+.062,52.14,54.42,48.145,48.39,oak)
-  for j,(y,z0) in enumerate(((52.37,49.70),(54.34,49.35))):
-   rect(f'bay {k} hanging tie {side} {j}',u-.045,u+.045,y-.043,y+.043,48.35,z0,oak)
-   rect(f'bay {k} tie head {side} {j}',u-.075,u+.075,y-.07,y+.07,z0-.10,z0,oak)
-   rect(f'bay {k} lower metal collar {side} {j}',u-.064,u+.064,y-.062,y+.062,48.34,48.405,brass)
+ o=bpy.data.objects.new(m.name,m);c.objects.link(o)
+ m.materials.append(mats[(len(centres)*13)%7//3]);centres.append((x,y,a))
+ if len(centres)==44:break
+assert len(centres)==44
+outer=shift=shore=crest=0;peak=0.
+for i in range(115):
+ for j in range(99):
+  x=50+i*.48;y=-49+j*.38;a,b=H(before,x,y),H(after,x,y)
+  outside=x<62 or x>95 or y<-40.5 or y>-20.0
+  if outside:assert abs(b-a)<.015,(x,y,a,b);outer+=1
+  if a<2:assert abs(b-a)<.018,(x,y,a,b);shore+=1
+  if a>26.7:assert abs(b-a)<.018,(x,y,a,b);crest+=1
+  if b-a>.15:shift+=1;peak=max(peak,b-a)
+assert shift>500 and crest>500 and shore>500 and outer>2200 and 1.<peak<2.4,(shift,crest,shore,outer,peak)
 bpy.context.view_layer.update()
-def tree(objs):
- v=[];f=[]
- for o in objs:
-  off=len(v);v.extend(o.matrix_world@p.co for p in o.data.vertices)
-  f.extend(tuple(off+i for i in p.vertices) for p in o.data.polygons)
- return BVHTree.FromPolygons(v,f)
-B=tree(c.objects)
-coverage=0;walking=0;bedspace=[]
-for x in (30,32.3):
- for i in range(19):
-  for j in range(23):
-   p=B.ray_cast(Vector((x-.452+i*.0502,52.27+j*.090,46.60)),Vector((0,0,1)),6)[0]
-   assert p and 48.60<p.z<49.03,(x,i,j,p);coverage+=1;bedspace.append(p.z-46.55)
-for i in range(29):
- for j in range(87):
-  x=30.80+.025*i;y=51.67+j*.034
-  assert B.ray_cast(Vector((x,y,45.82)),Vector((0,0,1)),3.85)[0] is None,(x,y)
-  walking+=1
-for i in range(29):
- for j in range(87):
-  assert B.ray_cast(Vector((30.56+.049*i,51.67+j*.034,45.82)),Vector((0,0,1)),2.30)[0] is None
-  walking+=1
-for o in c.objects:
- vv=[o.matrix_world@p.co for p in o.data.vertices]
- assert min(p.z for p in vv)>=48.14 and max(p.z for p in vv)<=49.701
- assert min(p.y for p in vv)>=52.12 and max(p.y for p in vv)<=54.43
-# Supports end at the existing slab south and the existing cross beam north.
-def existing_bbox(name):
- o=s.objects[name];return [o.matrix_world@Vector(v) for v in o.bound_box]
-assert abs(min(p.z for p in existing_bbox('S91 | watch ceiling'))-49.70)<.001
-assert abs(min(p.z for p in existing_bbox('S91 | ceiling bearing beam'))-49.35)<.001
-assert all(sig(s.objects[n])==v for n,v in old.items())
-qa=dict(stage='S291',previous_objects_unchanged=len(old),new_closed_meshes=len(c.objects),bed_coverage_probes=coverage,central_passage_clearance_probes=walking,min_clearance_above_pillow_m=round(min(bedspace),3),original_access_and_transom_untouched=True,pair_length_m=2.2,bay_span_m=1.52)
+assert all(sig(sc.objects[n])==v for n,v in stable.items())
+qa=dict(stage='S292',previous_other_objects_unchanged=len(stable),new_rooted_slate_meshes=len(centres),rooted_base_vertex_checks=roots,changed_vertices=[len(changes[1]),len(changes[2])],changed_slope_samples=shift,unchanged_boundary_samples=outer,unchanged_sea_level_and_foot_samples=shore,unchanged_upper_crest_samples=crest,max_deposition_height_m=round(peak,3),material_faces=decor,old_terrain_topology_retained=True)
 (out/'qa.json').write_text(json.dumps(qa,indent=2)+'\n')
-bpy.context.preferences.filepaths.save_version=0
-bpy.ops.wm.save_as_mainfile(filepath=str(out/'candidate.blend'),compress=True,relative_remap=False)
-print(qa)
+bpy.context.preferences.filepaths.save_version=0;bpy.ops.wm.save_as_mainfile(filepath=str(out/'candidate.blend'),compress=True,relative_remap=False);print(qa)

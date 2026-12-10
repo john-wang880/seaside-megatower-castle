@@ -1,7 +1,7 @@
-# S291 — Vaulted berths in the tower watch room
+# S292 — Southeast cove slate scree
 
-Two 1.52 m × 2.20 m timber barrel canopies now define the relief berths beyond the existing screen. Narrow curved blue-green boards, smoke-dark oak hoops, and a slim bronze edge give the little room the feel of part of the castle rather than two beds in an open bay. Oak ties meet the existing ceiling or cross beam. The central aisle, existing privacy screen, door, beds and exterior remain as they were.
+Three overlapping tongues of slate debris now build up the exposed southeast slope above the sea. The change is in both parent bedrock surfaces, not just a scatter layer. Forty-four irregular, individually rooted fragments follow the same fall line; honeyed seams and darker lichen break the slate into different ages of deposition. The upper plateau, waterline and earlier coastal ledge remain undisturbed.
 
-These are geometric interior linings, not a tested structural or acoustic system. The matched cutaway omits the front privacy screen, near room wall, and surrounding tower shell only in the illustration; they remain in the working model.
+The matched shore details use one camera and hide surrounding architectural objects for focus. They do not change the saved visibility or imply a geological or slope-stability simulation.
 
-Open the verified native Blender file, or see the matching before/after images. The build script takes an exact S290 source and a writable output directory after the Blender argument separator.
+The build script takes the exact S291 native file and a writable directory after the Blender argument separator.
