@@ -1,19 +1,30 @@
-"""Matched inside views, looking upward as the watch stair turns. Render-only."""
+"""Matched render-only localized northern coastal views."""
 import sys,bpy
 from mathutils import Vector
-out=sys.argv[sys.argv.index('--')+1]
-s=bpy.context.scene
-for ob in list(s.objects):
- if ob.type not in {'MESH','CURVE'}: ob.hide_render=True;continue
- points=[ob.matrix_world@Vector(v) for v in ob.bound_box]
- b=[(min(v[i] for v in points),max(v[i] for v in points)) for i in range(3)]
- if any(b[i][1]<a or b[i][0]>h for i,(a,h) in enumerate(((39.9,44.9),(57.8,59.95),(45.3,49.5)))) or max(hi-lo for lo,hi in b)>16:
-  ob.hide_render=True
-d=bpy.data.cameras.new('Matched watch landing view'); o=bpy.data.objects.new(d.name,d);s.collection.objects.link(o)
-o.location=(40.36,59.05,46.69)
-o.rotation_euler=(Vector((43.14,58.93,48.39))-o.location).to_track_quat('-Z','Y').to_euler()
-d.lens=15;d.clip_start=.04;d.clip_end=60;s.camera=o
-s.render.engine='BLENDER_WORKBENCH';s.render.resolution_x=1040;s.render.resolution_y=760;s.render.resolution_percentage=100
+out=sys.argv[sys.argv.index('--')+1];s=bpy.context.scene
+target=Vector((-172.5,178.2,4))
+for o in list(s.objects):
+ if o.type not in {'MESH','CURVE'}:o.hide_render=True;continue
+ if o.name in ('Distant ocean to the horizon','V002 | western headland with solid rock shore'):continue
+ v=[o.matrix_world@Vector(a) for a in o.bound_box]
+ if any(max(a[i] for a in v)<target[i]-50 or min(a[i] for a in v)>target[i]+50 for i in range(2)):
+  o.hide_render=True
+ if any(t in o.name.lower() for t in ('sky dome','cloud','mist','fog')):o.hide_render=True
+# Workbench doesn't evaluate procedural shaders; use close diffuse approximations
+# for the old water/headland only. The native scene remains unchanged.
+for o in s.objects:
+ if o.name.startswith(('Distant ocean to the horizon','Open sea |')):
+  o.hide_render=False
+  for m in o.data.materials:
+   if m:m.diffuse_color=(.075,.255,.309,1)
+ if o.name=='V002 | western headland with solid rock shore':
+  for m in o.data.materials:
+   if m and m.diffuse_color[0]>.75:
+    m.diffuse_color=((.30,.32,.21,1) if 'meadow' in m.name.lower() else (.34,.325,.277,1))
+d=bpy.data.cameras.new('North coastal preview');c=bpy.data.objects.new(d.name,d);s.collection.objects.link(c)
+c.location=target+Vector((-72,90,67));c.rotation_euler=(target-c.location).to_track_quat('-Z','Y').to_euler()
+d.type='ORTHO';d.ortho_scale=72;d.clip_end=400;s.camera=c
+s.render.engine='BLENDER_WORKBENCH';s.render.resolution_x=1050;s.render.resolution_y=770;s.render.resolution_percentage=100
 s.render.image_settings.file_format='PNG';s.render.filepath=out
 sh=s.display.shading;sh.light='STUDIO';sh.studio_light='paint.sl';sh.color_type='MATERIAL';sh.show_shadows=True;sh.show_cavity=True;sh.cavity_type='BOTH'
 bpy.ops.render.render(write_still=True)

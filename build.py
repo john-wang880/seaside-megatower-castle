@@ -1,70 +1,88 @@
-"""S279: stone and lapis ceiling lantern gallery for the upper watch stair landing."""
+"""S280: three tapered dark slate spurs at the north headland."""
 import sys, json, math
 from pathlib import Path
 import bpy,bmesh
 from mathutils import Vector
-out=Path(sys.argv[sys.argv.index('--')+1]); out.mkdir(parents=True,exist_ok=True)
+from mathutils.bvhtree import BVHTree
+out=Path(sys.argv[sys.argv.index('--')+1]);out.mkdir(parents=True,exist_ok=True)
 s=bpy.context.scene
-tag='S279 | Watch stair lantern landing'
-def cast(x,y,z,d):
- ok,p,no,i,o,M=s.ray_cast(bpy.context.evaluated_depsgraph_get(),Vector((x,y,z)),Vector(d),distance=5)
- return (o.name,tuple(round(v,6) for v in p)) if ok else None
+land=next(o for o in s.objects if o.name=='V002 | western headland with solid rock shore')
+def bounds(o):
+ vs=[o.matrix_world@Vector(v) for v in o.bound_box]
+ return [(min(v[i] for v in vs),max(v[i] for v in vs)) for i in range(3)]
 def stamp(o):
- return (o.as_pointer(),o.data.as_pointer() if o.data else 0,tuple(tuple(r) for r in o.matrix_world),o.hide_render)
-old={o.name:stamp(o) for o in s.objects}
-floor=[(40.3+i*.12,58.29+j*.12,47.1,(0,0,-1)) for i in range(32) for j in range(11)]
-travel=[(40.11,58.33+j*.10,45.9+k*.22,(1,0,0)) for j in range(13) for k in range(10)]
-up=[(40.34+i*.12,58.3+j*.12,47.4,(0,0,1)) for i in range(32) for j in range(11)]
-base_floor=[cast(*r) for r in floor];base_travel=[cast(*r) for r in travel];base_up=[cast(*r) for r in up]
-assert all(v and abs(v[1][2]-45.8)<.01 for v in base_floor)
-assert all(v and v[1][2]>=48.49 for v in base_up)
-c=bpy.data.collections.new(tag);s.collection.children.link(c)
-def mat(name,color):
- m=bpy.data.materials.new(tag+' | '+name);m.diffuse_color=(*color,1);return m
-light=mat('pale oyster limestone',(.67,.57,.42));sand=mat('warm edge limestone',(.47,.37,.25));blue=mat('glazed indigo recess',(.042,.13,.205));bronze=mat('aged copper edging',(.48,.24,.082));glass=mat('warm oil glass',(.96,.64,.19))
-def solid(name, rings, material):
- k=len(rings[0]);verts=[v for row in rings for v in row]
- faces=[tuple(reversed(range(k))),tuple(range((len(rings)-1)*k,len(rings)*k))]
- for i in range(len(rings)-1):
-  for j in range(k):
-   a=i*k+j;b=i*k+(j+1)%k;faces.append((a,b,b+k,a+k))
- mesh=bpy.data.meshes.new(name);mesh.from_pydata(verts,[],faces)
- bm=bmesh.new();bm.from_mesh(mesh);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
- assert all(e.is_manifold for e in bm.edges) and bm.calc_volume(signed=True)>1e-8,name
- bm.to_mesh(mesh);bm.free()
- o=bpy.data.objects.new(tag+' | '+name,mesh);c.objects.link(o);mesh.materials.append(material);return o
-def box(name,x0,x1,y0,y1,z0,z1,m,corner=.015):
- r=min(corner,(x1-x0)*.2,(y1-y0)*.2)
- poly=[(x0+r,y0),(x1-r,y0),(x1,y0+r),(x1,y1-r),(x1-r,y1),(x0+r,y1),(x0,y1-r),(x0,y0+r)]
- return solid(name,[[(x,y,z) for x,y in poly] for z in (z0,z1)],m)
-box('continuous ceiling liner',40.22,44.16,58.23,59.57,48.56,48.681,light)
-for iy,y in enumerate((58.25,59.49)):
- box('long stone bearing rail '+str(iy),40.24,44.14,y,y+.06,48.37,48.57,sand)
- box('continuous gilded fillet '+str(iy),40.27,44.11,y+.015,y+.042,48.354,48.38,bronze)
-for i,x in enumerate((40.3,41.08,41.86,42.64,43.42,44.12)):
+ return (o.data.as_pointer() if o.data else 0,tuple(tuple(r) for r in o.matrix_world),o.hide_render)
+prior={o.name:stamp(o) for o in s.objects}
+props=[]
+for o in s.objects:
+ if o.type not in ('MESH','CURVE') or o==land:continue
+ (x0,x1),(y0,y1),(z0,z1)=bounds(o)
+ if (x1-x0<65 and y1-y0<65 and x0<-145 and x1>-192 and y0<198 and y1>168 and z1>-3 and z0<10):
+  props.append(o.name)
+assert not any(any(t in n.lower() for t in ('trail','path','stair','road','walk','landing','bridge')) for n in props),props
+def tree(o):
+ vs=[o.matrix_world@v.co for v in o.data.vertices]
+ return BVHTree.FromPolygons(vs,[p.vertices[:] for p in o.data.polygons])
+rock=tree(land)
+def zhit(b,x,y):
+ p,*_=b.ray_cast(Vector((x,y,90)),Vector((0,0,-1)),120);return None if p is None else p.z
+def down(x,y):return zhit(rock,x,y)
+tag='S280 | North headland slate fingers'
+col=bpy.data.collections.new(tag);s.collection.children.link(col)
+def mat(n,rgb):
+ m=bpy.data.materials.new(tag+' | '+n);m.diffuse_color=(*rgb,1);return m
+mats=[mat('spray-dark foot',(.135,.157,.173)),mat('jointed blue grey slate',(.23,.263,.285)),mat('salt silver exposed bands',(.33,.37,.39)),mat('fractured lichen edge',(.39,.39,.333))]
+# Sections: y, center x, half-span, ridge top.
+sections=[
+[(168.5,-183.7,5.3,4.1),(171.9,-183.6,5.1,4.7),(176.0,-184.2,4.5,4.2),(180.7,-184.9,4.15,3.25),(185.9,-186.3,3.4,2.55),(189.8,-186.0,2.1,1.85),(191.25,-185.6,.56,.99)],
+[(169.0,-168.2,5.8,8.1),(172.0,-169.0,5.9,6.1),(177.4,-169.7,5.05,4.9),(182.35,-170.7,4.8,4.0),(187.4,-171.1,4.2,3.35),(192.0,-172.35,3.0,2.55),(195.65,-172.5,1.35,1.58),(197.0,-171.85,.48,.63)],
+[(168.1,-154.8,4.6,5.1),(172.4,-155.0,4.65,4.6),(176.1,-154.0,4.1,3.55),(180.45,-153.7,3.45,2.9),(185.3,-154.65,2.5,2.1),(188.2,-155.4,1.45,1.35),(189.8,-155.75,.43,.48)]]
+tally=[]
+for ix,sec in enumerate(sections):
  rings=[]
- for j in range(17):
-  y=58.28+(59.54-58.28)*j/16; t=(j-8)/8
-  z=48.49-.15*t*t
-  rings.append([(x-.034,y,z),(x+.034,y,z),(x+.05,y,z+.04),(x+.05,y,48.58),(x-.05,y,48.58),(x-.05,y,z+.04)])
- solid('shallow dressed cross rib '+str(i+1),rings,sand)
- if i==5:continue
- xc=x+.39
- box('lapis inset '+str(i+1),x+.085,x+.69,58.37,59.45,48.531,48.565,blue)
- for cy in (58.48,59.34):
-  box('coffer bronze lantern surround',xc-.105,xc+.105,cy-.14,cy+.14,48.495,48.544,bronze)
-  box('coffer warm oil glass',xc-.07,xc+.07,cy-.1,cy+.1,48.472,48.513,glass)
- if i in (0,2,4):
-  d=bpy.data.lights.new(tag+' | shielded amber light','AREA');d.energy=45;d.shape='DISK';d.size=.42;d.color=(1.0,.77,.50)
-  o=bpy.data.objects.new(d.name,d);c.objects.link(o);o.location=(xc,58.91,48.44)
+ for j,(y,x,w,z) in enumerate(sec):
+  d=.29*math.sin((ix*4+j)*1.73); f=min(1,w*.7)
+  poly=[(-.78,-4.9),(.65,-5.03),(1.02,-2.04),(.91,z-.98*f),(.66,z-.31*f),(.21,z+.08*f),(-.11,z+.20*f),(-.57,z-.12*f),(-.88,z-.7*f),(-1.04,-1.98)]
+  rings.append([(x+(t+d*.19)*w,y+.55*t*f,q+(d*f if q>-1 else 0)) for t,q in poly])
+ k=len(rings[0]);v=[p for row in rings for p in row]; faces=[tuple(reversed(range(k)))];mi=[0]
+ for j in range(len(rings)-1):
+  for i in range(k):
+   a=j*k+i;b=j*k+(i+1)%k
+   if (j+i)%2==0:faces.extend([(a,b,b+k),(a,b+k,a+k)])
+   else:faces.extend([(a,b,a+k),(b,b+k,a+k)])
+   mi.extend(([0,0] if i in (0,1,8,9) else [2,1] if i in (2,7) else [3,2] if i==5 and j%3==0 else [1,2]))
+ faces.append(tuple(range((len(rings)-1)*k,len(rings)*k)));mi.append(1)
+ mesh=bpy.data.meshes.new(tag+' | tapered solid');mesh.from_pydata(v,[],faces)
+ for m in mats:mesh.materials.append(m)
+ for p,i in zip(mesh.polygons,mi):p.material_index=i
+ bm=bmesh.new();bm.from_mesh(mesh);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
+ assert all(e.is_manifold for e in bm.edges) and bm.calc_volume(signed=True)>25
+ volume=round(bm.calc_volume(),2);bm.to_mesh(mesh);bm.free()
+ o=bpy.data.objects.new(tag+' | '+('Outer', 'Central','Lee')[ix]+' slate spur',mesh);col.objects.link(o)
+ own=tree(o); rooted,emerged=0,0
+ for y in [sec[0][0]+.7*j for j in range(int((sec[-1][0]-sec[0][0])/.7))]:
+  for x in [sec[0][1]-8+.5*j for j in range(32)]:
+   a,b=down(x,y),zhit(own,x,y)
+   if b is None:continue
+   if a is not None and a>max(-1,b+.15):rooted+=1
+   elif b>0.30 and (a is None or b>a+.2):emerged+=1
+ assert rooted>=12 and emerged>=100,(ix,rooted,emerged)
+ tally.append(dict(vertices=len(v),volume_m3=volume,embedded_probes=rooted,exposed_probes=emerged))
 bpy.context.view_layer.update()
-assert all(stamp(bpy.data.objects[n])==v for n,v in old.items())
-assert [cast(*r) for r in floor]==base_floor
-assert [cast(*r) for r in travel]==base_travel
-up_new=[cast(*r) for r in up]
-changed=[v for b,v in zip(base_up,up_new) if b!=v]
-assert len(changed)>310 and all(v and v[0].startswith(tag) and v[1][2]>=48.33 for v in changed)
-qa=dict(stage='S279',area='Upper watch stair turning landing',original_objects_unchanged=len(old),floor_probes_unchanged=len(floor),horizontal_route_probes_unchanged=len(travel),ceiling_probes_updated=len(changed),lowest_ceiling_probe_m=min(v[1][2] for v in changed),floor_z_m=45.8,new_closed_parts=sum(o.type=='MESH' for o in c.objects),render_lights=sum(o.type=='LIGHT' for o in c.objects))
-(out/'qa.json').write_text(json.dumps(qa,sort_keys=True,indent=2)+'\n')
+trees=[tree(o) for o in col.objects]
+channels=[]
+for x0 in (-177.3,-162.2):
+ count=0
+ for j in range(14):
+  y=182+j*.49
+  for off in (-.32,0,.32):
+   x=x0+off-(y-182)*.055
+   z=[zhit(t,x,y) for t in trees]
+   if all(v is None or v<-.432 for v in z) and (down(x,y) is None or down(x,y)<-.432):count+=1
+ assert count>=30,count
+ channels.append(count)
+assert all(stamp(bpy.data.objects[n])==p for n,p in prior.items())
+qa=dict(stage='S280',segment='North headland intertidal slate spurs',sea_z=-.432,old_objects_unchanged=len(prior),open_gutter_probes=channels,existing_local_objects=len(props),spurs=tally)
+(out/'qa.json').write_text(json.dumps(qa,indent=2,sort_keys=True)+'\n')
 bpy.ops.wm.save_as_mainfile(filepath=str(out/'candidate.blend'),compress=True)
 print(json.dumps(qa))
