@@ -1,4 +1,4 @@
-# S280 · North headland slate spurs
-The exposed northern end of the western headland acquires three asymmetrical, tapering slate ridges extending into the intertidal water line. They emerge from the existing cliff toe and visually join the bases of several older offshore stacks while leaving their crowns prominent, with two open water gutters, steep faceted wave-side faces, and lower blue-gray bedding below the salt-faded tops. The old coast, vegetation and routes remain unchanged. These are connected coastal rock surfaces, not a walkable route, water simulation or animated tide. The matched Workbench views approximate the existing procedural water and land shader colors for readability; those materials are unchanged in the native scene.
+# S281 · Folio recess in the owner chamber
+A blind, segmental-arched storage recess is cut into the bedroom side of an existing partition. Its sea-green back, pale fitted stone frame, and two shallow oak shelves store folios and small items without adding a full-size case to the bedroom. It is not a through-opening; the corridor face, walking floor, and doorway approach are retained. It is architectural geometry, not structural or fire certification.
 
-Rebuild from the exact S279 native with Blender 5.2.3 using `build.py -- OUTPUT_DIR`. See qa.json for embedded and exposed samples, open gutters and manifold mesh validation.
+Rebuild from the exact S280 native in Blender 5.2.3 using `build.py -- OUTPUT_DIR`; see qa.json for matched route and wall probes.
