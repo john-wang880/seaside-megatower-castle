@@ -1,15 +1,34 @@
 {
-  "stage": "S287",
-  "unchanged_objects": 13224,
-  "legacy_objects_hidden_not_deleted": [
-    "S92 | linen cabinet",
-    "S92 | linen cabinet face panel"
+  "stage": "S288",
+  "unchanged_objects": 13279,
+  "closed_rock_meshes": 1,
+  "water_surfaces": 2,
+  "terrain_overlap_top_vertices": 191,
+  "emergent_offshore_vertices": 1794,
+  "water_area_m2": [
+    13.42,
+    9.035
   ],
-  "closed_new_meshes": 52,
-  "tray_pivots": 1,
-  "usable_cavity_depth_m": 0.43,
-  "cavity_back_hits": 80,
-  "unchanged_routes": 395,
-  "tray_positions_checked": 3,
-  "tray_max_travel_m": 0.25
+  "basins": [
+    {
+      "center": [
+        -280.8,
+        -155.3
+      ],
+      "bed": -0.58002,
+      "level": 0.3,
+      "rim_min": 0.74983,
+      "rim_samples": 72
+    },
+    {
+      "center": [
+        -279.5,
+        -146.8
+      ],
+      "bed": -0.57217,
+      "level": 0.46,
+      "rim_min": 0.83642,
+      "rim_samples": 72
+    }
+  ]
 }
