@@ -1,5 +1,3 @@
-# S284 · Bracken skirts under the southern pines
-
-Two open bracken skirts join the tall, wind-bent pine crowns to the coastal ground. Closed-mesh fronds move from olive-green in the shade to copper at the outer edge; the two groups stop short of the central saddle and the older stone path and steps. This changes the cadence of the grove rather than covering the whole hillside with evenly spaced plants. The dunes, geology, water and buildings are untouched.
-
-Build from verified S283 in Blender 5.2.3. Run build.py with the output directory after the -- separator; preview.py takes an output PNG path. The previews use a matched Workbench camera with temporary diffuse approximations for older coastal shaders. Tests cover root positions, old terrain fingerprint, saddle and route clearance. Geometry is static, not a vegetation, wind, or erosion simulation.
+# S285 · Tide-stone kitchen threshold
+A two-faced limestone surround gives the household kitchen–crosshall route a clear, recognizable entrance from either side. Dressed jambs ground three-dimensional relief voussoirs; the pale arch, sea-green inner bead and brass enamel center suit the wider household palette. The arch is proud of the existing lintel, not a structural change. No door, lock, or hanging fitting is introduced. The measured 1.60 m × 2.45 m opening and original running floor remain unobstructed. 
+Build in Blender 5.2.3 from exact S284 with build.py and the output directory after --; preview.py takes the matched PNG path. The before / after image is an isolated Workbench cutaway (some surrounding ceilings, one foreground screen, and tall shells hidden for clarity). It is not structural or building-code certification.
