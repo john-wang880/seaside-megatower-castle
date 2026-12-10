@@ -1,7 +1,7 @@
-# S292 — Southeast cove slate scree
+# S293 — Guest study correspondence bureau
 
-Three overlapping tongues of slate debris now build up the exposed southeast slope above the sea. The change is in both parent bedrock surfaces, not just a scatter layer. Forty-four irregular, individually rooted fragments follow the same fall line; honeyed seams and darker lichen break the slate into different ages of deposition. The upper plateau, waterline and earlier coastal ledge remain undisturbed.
+The existing writing table now has two real, independently sliding letter drawers, three arched letter compartments, a shallow sorting shelf and a continuous green leather writing strip. Warm oak and restrained bronze make it read as part of the castle's joinery. The right drawer is shown open by 0.22 m; the left is closed. Each can be moved by its named native slide axis within that range. The original desk, adjoining cabinet, chair, handrail and sea-window approach remain unchanged.
 
-The matched shore details use one camera and hide surrounding architectural objects for focus. They do not change the saved visibility or imply a geological or slope-stability simulation.
+This is a geometric furniture model, not a rated mechanism. Matching cutaways hide surrounding walls and other furniture only for the comparison.
 
-The build script takes the exact S291 native file and a writable directory after the Blender argument separator.
+The build script takes the exact S292 native file and a writable directory after the Blender argument separator.
