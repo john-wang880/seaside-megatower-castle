@@ -1,5 +1,4 @@
-# S278 — Salt garden on the southwest headland
+# S279 · Watch stair lantern landing
+The upper tower watch stair turning landing now marks the approach into the watch floor with a continuous fitted pale limestone soffit, six curved transverse ribs, five indigo recesses, and paired shielded lantern glass. Three warm area lights serve the landing in lit render modes. The lining is overhead only: the existing floor, open stair and guard access remain unmodified. This is a static architectural and lighting pass, not structural certification or an interactive system.
 
-Three irregular pockets of rose-pink sea thrift and olive-green samphire occupy bare sections of the existing southwest coastal shelf. Thrift heads bend in a common direction and sit above narrow basal leaves; the shorter branching samphire separates the patches. Nothing was cut into the existing shore.
-
-The stage adds three mesh objects with 43 rooted plant clusters. Each root was tested against the existing exposed coastal mesh, with a stem base 75 mm below that surface. All 13,048 preexisting objects were retained, and 84 surrounding surface probes matched the prior scene. The matched orthographic views isolate this shelf for inspection and are not replacements for the full scene.
+Rebuild from the exact S278 native model with Blender 5.2.3: run `build.py -- OUTPUT_DIR` in background, disabling autoexec. See qa.json for floor, horizontal route and ceiling probes.
