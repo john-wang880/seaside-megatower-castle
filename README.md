@@ -1,7 +1,5 @@
-# S276 — North shelf rowan succession
+# S277 — Vented bypass screens for the household dry pantry
 
-A stand of mixed olive and copper rowans occupies a previously exposed upland shelf above the honey-birch glades. Instead of repeating the conical pines, it uses thin forked stems and irregular, open, blunt crowns, alternating green and autumn-colored volumes. Terrain is unmodified. Footways and existing terrain features keep their prior geometry; candidate tree roots were excluded on steep ground and near prior intersecting objects.
+The existing arched pantry gets a recessed, two-track elm screen with slanted sage louvers and brass pulls. The front screen slides along its own line to reveal a wide bay while the rear screen stays parked. Neither wing projects into the passage or touches the existing shelves. The model is saved parked open; the front wing is a distinct parented object with stroke and closed/parked coordinates. The louvers are a visual and dust baffle, not an airtight seal or a ventilation simulation.
 
-Build with Blender 5.2.3 from S275:
-`blender --disable-autoexec -b S275.blend -t 4 --python-exit-code 1 -P build.py -- OUTPUT_DIR -195 -157 90 122`
-Use preview.py with the PNG destination after `--` for the matched landscape crop. QA records root sites, minimum separation, geometry clearance, and object counts. These are static landscape models, not an ecological simulation.
+Build from S276 in Blender 5.2.3 with `blender --disable-autoexec -b S276.blend -t 4 --python-exit-code 1 -P build.py -- OUTPUT_DIR`. Preview with `preview.py -- OUTPUT_PNG`. Use an optional second argument `closed` to view the closed pose without saving it. The QA checks open access and closed protection at sampled rays and that the passage and floor probes are unchanged between poses.
