@@ -1,2 +1,0 @@
-# S296 | North headland shingle berms
-Two curved, terrain-bedded deposits follow the real low shore contour immediately west of (not across) the S280 slate fingers. Dark wet stone gives way to light shingle and a thin ochre back; rounded rooted cobbles and two small bleached snags break up the strandline. The headland, sea, surf, cliff and previous spurs remain unchanged. The standalone ZIP contains the exact model, matched coastal previews and source scripts.
