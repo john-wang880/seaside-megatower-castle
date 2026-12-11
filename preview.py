@@ -1,19 +1,15 @@
 import bpy,sys
+from pathlib import Path
 from mathutils import Vector
+P=Path(sys.argv[-2]); name=sys.argv[-1]
 s=bpy.context.scene
-keep=('V002 | western headland with solid rock shore','Open sea |','Broken coastal surf','S280 | North headland','S296 |')
-for o in s.objects:o.hide_render=not o.name.startswith(keep)
-for pref,col in {'North sea |':(.057,.208,.264),'Breaking surf |':(.67,.80,.78),'Thin translucent-looking sea':(.37,.57,.59),'Fractured coastal grey-blue slate':(.19,.229,.25),'Meadow and slate |':(.325,.33,.215)}.items():
- for m in bpy.data.materials:
-  if m.name.startswith(pref):m.diffuse_color=(*col,1)
-terrain=bpy.data.objects['V002 | western headland with solid rock shore']
-for m in terrain.data.materials:
- if m and sum(m.diffuse_color[:3])>2.1:m.diffuse_color=(.272,.293,.274,1)
-bpy.ops.object.camera_add(location=(-220,201,18));o=bpy.context.object
-o.rotation_euler=(Vector((-199.4,168.6,4.3))-o.location).to_track_quat('-Z','Y').to_euler();o.data.type='ORTHO';o.data.ortho_scale=33;s.camera=o
-s.render.engine='BLENDER_WORKBENCH';d=s.display.shading;d.light='STUDIO';d.studio_light='paint.sl'
-d.color_type='MATERIAL';d.show_shadows=True;d.show_cavity=True;d.cavity_type='BOTH';d.curvature_ridge_factor=.55;d.curvature_valley_factor=.93;d.background_type='WORLD'
-if not s.world:s.world=bpy.data.worlds.new('Preview')
-s.world.color=(.08,.09,.11)
-s.render.resolution_x=1450;s.render.resolution_y=900;s.render.resolution_percentage=100
-s.render.image_settings.file_format='PNG';s.render.filepath=sys.argv[sys.argv.index('--')+1];bpy.ops.render.render(write_still=True)
+for o in bpy.data.objects:
+ o.hide_render=not any(n.name.startswith(('S194 |','S297 |')) for n in o.users_collection)
+cam=bpy.data.objects.new("Temporary evidence camera",bpy.data.cameras.new("Temporary evidence lens"));s.collection.objects.link(cam);s.camera=cam
+cam.location=(28.05,44.99,30.79)
+cam.rotation_euler=(Vector((31.05,45.97,30.046))-cam.location).to_track_quat('-Z','Y').to_euler()
+cam.data.type='ORTHO';cam.data.ortho_scale=1.92
+s.render.engine='BLENDER_WORKBENCH';s.render.resolution_x=1100;s.render.resolution_y=760;s.render.resolution_percentage=100
+sh=s.display.shading;sh.light='STUDIO';sh.studiolight_rotate_z=.35;sh.color_type='MATERIAL';sh.show_cavity=True;sh.cavity_type='BOTH';sh.curvature_ridge_factor=1.2;sh.curvature_valley_factor=1.0;sh.show_shadows=True;sh.show_specular_highlight=True;sh.background_type='WORLD'
+s.render.image_settings.file_format='PNG';s.render.filepath=str(P/name)
+bpy.ops.render.render(write_still=True)

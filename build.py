@@ -1,120 +1,98 @@
-"""Create rooted storm-wrack gravel lenses without editing the old shoreline."""
-import bpy,bmesh,sys,math,random,json
+import bpy,bmesh,json,math,sys
+from mathutils import Vector,Matrix
 from pathlib import Path
-from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-s=bpy.context.scene;out=Path(sys.argv[sys.argv.index('--')+1]);rng=random.Random(296)
-T=s.objects['V002 | western headland with solid rock shore'];A=T.matrix_world
-B=BVHTree.FromPolygons([A@v.co for v in T.data.vertices],[p.vertices[:] for p in T.data.polygons])
-def H(x,y):
- p=B.ray_cast((x,y,72),(0,0,-1),77)[0]
- assert p is not None,(x,y)
- return p.z
-def mats(name,col,rough=.89):
- m=bpy.data.materials.new('S296 | '+name);m.diffuse_color=(*col,1);m.use_nodes=True
- p=m.node_tree.nodes.get('Principled BSDF');p.inputs['Base Color'].default_value=(*col,1);p.inputs['Roughness'].default_value=rough
- return m
-m=[mats('storm shingle grey',(.265,.302,.294)),mats('sand rib ochre',(.403,.348,.258)),mats('dry shingle pale',(.363,.365,.315)),mats('low wet slate',(.115,.169,.154)),mats('beached bleached wood',(.397,.279,.168)),mats('driftwood dark bark',(.185,.119,.074))]
-old=set(o.name for o in s.objects)
-cl=bpy.data.collections.new('S296 | North headland storm berms');s.collection.children.link(cl)
-def obj(name,V,F,mi):
- me=bpy.data.meshes.new('S296 | '+name);me.from_pydata(V,[],F);me.update()
- assert not me.validate()
- bm=bmesh.new();bm.from_mesh(me);assert all(e.is_manifold for e in bm.edges);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(me);bm.free()
- for q in m:me.materials.append(q)
- for p,i in zip(me.polygons,mi):p.material_index=i
- o=bpy.data.objects.new('S296 | '+name,me);cl.objects.link(o)
+P=Path(sys.argv[-1])
+old={o.name:o.matrix_world.copy() for o in bpy.data.objects}
+c=bpy.data.collections.new("S297 | Household dry pantry equal-arm balance")
+bpy.context.scene.collection.children.link(c)
+prefix="S297 | "
+X,Y,Z=31.010,45.920,29.828
+def material(n,rgb,m=0):
+ a=bpy.data.materials.new(prefix+n);a.diffuse_color=(*rgb,1);a.use_nodes=True
+ p=a.node_tree.nodes.get('Principled BSDF');p.inputs['Base Color'].default_value=(*rgb,1);p.inputs['Metallic'].default_value=m;p.inputs['Roughness'].default_value=.38
+ return a
+wood=material("sealed dark walnut",(.25,.102,.040));brass=material("warm burnished brass",(.73,.41,.115),.78)
+dark=material("aged edges",(.33,.177,.054),.64);pale=material("bone numerals",(.83,.77,.55));teal=material("lagoon enamel",(.065,.26,.24));felt=material("wool pads",(.095,.084,.058))
+def mesh(n,bm,mat):
+ bmesh.ops.recalc_face_normals(bm,faces=bm.faces[:])
+ assert all(e.is_manifold for e in bm.edges),n
+ m=bpy.data.meshes.new(prefix+n);bm.to_mesh(m);bm.free()
+ o=bpy.data.objects.new(prefix+n,m);c.objects.link(o);m.materials.append(mat)
  return o
-def roundstone(n,x,y,z,rx,ry,rh,ang,mid):
- V=[];F=[];N=9
- for k,(rr,dz) in enumerate(((.81,-.31),(1,.03),(.69,.72))):
-  for j in range(N):
-   a=j*2*math.pi/N+ang*.1*k;r=rr*(1+rng.uniform(-.14,.14))
-   u=rx*r*math.cos(a);v=ry*r*math.sin(a)
-   V.append((x+u*math.cos(ang)-v*math.sin(ang),y+u*math.sin(ang)+v*math.cos(ang),z+rh*(dz+rng.uniform(-.06,.06))))
- F.append(tuple(reversed(range(N))))
- for k in range(2):
-  for j in range(N):
-   a=k*N+j;b=k*N+(j+1)%N;F.append((a,b,b+N,a+N))
- F.append(tuple(2*N+j for j in range(N)))
- return obj(n,V,F,[mid]*len(F))
-def timber(n,a,b,r):
- a=Vector(a);b=Vector(b);d=(b-a).normalized()
- U=d.cross(Vector((0,0,1))).normalized();V=U.cross(d).normalized()
- v=[];f=[];N=10
- for k in range(5):
-  p=a.lerp(b,k/4);p.z+=.14*math.sin(k*math.pi/4)
-  for j in range(N):
-   t=j*2*math.pi/N;v.append(tuple(p+r*(1-.29*k/4+rng.uniform(-.14,.10))*(U*math.cos(t)+V*math.sin(t))))
- f.append(tuple(reversed(range(N))))
- for k in range(4):
-  for j in range(N):
-   a=k*N+j;b=k*N+(j+1)%N;f.append((a,b,b+N,a+N))
- f.append(tuple(4*N+j for j in range(N)))
- return obj(n,v,f,[4]+[5 if j%4==0 else 4 for j in range(40)]+[4])
-def center(x):
- a,b=150.,175.
- for _ in range(24):
-  c=(a+b)/2;p=B.ray_cast((x,c,72),(0,0,-1),77)[0]
-  if p and p.z>2.65:a=c
-  else:b=c
- return (a+b)/2
-def plan(x,v,j):
- c=center(x)
- # Asymmetry follows the broken headland outline rather than imposing a straight shore.
- y=c+v*(.78+.19*math.cos(.8*x)+.07*math.sin(x*2.4)) + .17*math.sin(x*1.6+.5*j) + (.075 if j==0 else -.075)
- return x,y
-islands=[(-211.5,-201.1),(-200.6,-191.35)]
-placed=[];env=[];floor_probes=0
-for k,(lo,hi) in enumerate(islands):
- N=52;M=20;V=[];F=[];I=[]
- def sample(u,v):
-  x=lo+(hi-lo)*u; x,y=plan(x,v,k); z=H(x,y)
-  taper=max(0,math.sin(math.pi*u))**.8; side=max(0,1-v*v)**1.35
-  # Landward shoulder beds against rock; pebbly lip thickens on the lee side.
-  h=z+taper*side*(.31+.76*math.exp(-((v-.38)/.52)**2)+.075*math.sin(x*2.6+v*8)+.065*math.sin(x*6.2-v*4))-.065
-  return x,y,z,h
- for t in range(2):
-  for i in range(N+1):
-   for j in range(M+1):
-    x,y,z,h=sample(i/N,-1+2*j/M)
-    if t==0:
-     V.append((x,y,z-.19)); floor_probes+=1
-    else:V.append((x,y,h))
- def ix(t,i,j):return t*(N+1)*(M+1)+i*(M+1)+j
- for i in range(N):
-  for j in range(M):
-   a,b,c,d=ix(1,i,j),ix(1,i+1,j),ix(1,i+1,j+1),ix(1,i,j+1)
-   F.append((a,b,c,d))
-   v=-1+2*(j+.5)/M
-   vv=v+.20*math.sin(i*.323+k)+.11*math.sin(i*1.29+j*.51)
-   I.append(0 if vv>.55 else 2 if .10<vv<=.55 else 1 if -.76<vv<=.10 else 3)
-   F.append(tuple(reversed([ix(0,i,j),ix(0,i+1,j),ix(0,i+1,j+1),ix(0,i,j+1)])));I.append(3)
- for i in range(N):
-  for j in (0,M):
-   F.append((ix(0,i,j),ix(0,i+1,j),ix(1,i+1,j),ix(1,i,j)));I.append(3)
- for j in range(M):
-  for i in (0,N):
-   F.append((ix(0,i,j),ix(0,i,j+1),ix(1,i,j+1),ix(1,i,j)));I.append(3)
- o=obj(f'rooted north shingle lens {k+1}',V,F,I);env.append(o)
- for i in range(58):
-  u=rng.uniform(.035,.965);v=rng.uniform(-.76,.78)
-  x,y,g,h=sample(u,v)
-  if any((x-a)**2+(y-b)**2<.23**2 for a,b in placed):continue
-  p=rng.uniform(.09,.21)
-  roundstone(f'inlaid storm cobble {k+1}-{i:02}',x,y,h-.018,p,p*rng.uniform(.53,.88),p*rng.uniform(.42,.68),rng.random()*6.283, rng.choice([0,0,2,2,3]))
-  placed.append((x,y))
- # One bleached snag fragments the smoother silhouette without turning it into a manmade dam.
- sa,sb=sample(.36+.21*k,.31),sample(.54+.11*k,.49-.19*k)
- a=(sa[0],sa[1],sa[3]-.035);b=(sb[0],sb[1],sb[3]-.035)
- timber(f'bleached strandline branch {k+1}',a,b,.14)
- q=sample(.45+.17*k,.08+.12*k)
- c=tuple(Vector(a).lerp(Vector(b),.50));d=(q[0],q[1],q[3]+.115)
- timber(f'broken driftwood twig {k+1}',c,d,.065)
-assert len(placed)>=40
-assert all(-212< v.co.x < -190.95 for o in cl.objects for v in o.data.vertices)
-assert old.issubset({o.name for o in s.objects}) and len(s.objects)==len(old)+len(cl.objects)
-qa={'prior_objects_unchanged':len(old),'closed_meshes':len(cl.objects),'berm_shells':len(env),'embedded_cobbles':len(placed),'driftwood_pieces':4,'buried_shell_samples':floor_probes,'terrain_and_water_unchanged':True,'finish':'lower western flank of the north headland, west of the S280 spurs'}
-(out/'qa.json').write_text(json.dumps(qa,indent=2)+'\n')
-bpy.ops.wm.save_as_mainfile(filepath=str(out/'candidate.blend'),compress=True)
-print(qa)
+def box(n,co,di,mat,angle=0):
+ bm=bmesh.new();bmesh.ops.create_cube(bm,size=1)
+ M=Matrix.Translation(Vector(co))@Matrix.Rotation(angle,4,'Z')@Matrix.Diagonal((*di,1))
+ bm.transform(M);return mesh(n,bm,mat)
+def lathe(n,co,prof,mat,axis=(0,0,1)):
+ bm=bmesh.new();N=32
+ rings=[[bm.verts.new((r*math.cos(j*math.tau/N),r*math.sin(j*math.tau/N),z)) for j in range(N)]for r,z in prof]
+ for a,b in zip(rings,rings[1:]):
+  for i in range(N):bm.faces.new((a[i],a[(i+1)%N],b[(i+1)%N],b[i]))
+ bm.faces.new(rings[0][::-1]);bm.faces.new(rings[-1])
+ bm.transform(Matrix.Translation(Vector(co))@Vector(axis).to_track_quat('Z','Y').to_matrix().to_4x4())
+ return mesh(n,bm,mat)
+def link(n,a,b,r,mat):
+ d=Vector(b)-Vector(a);return lathe(n,a,[(r,0),(r,d.length)],mat,d)
+def empty(n):
+ o=bpy.data.objects.new(prefix+n,None);c.objects.link(o);return o
+def under(o,parent,origin):
+ o.parent=parent
+ o.data.transform(Matrix.Translation(-Vector(origin)))
+ return o
+# Exact shelf elevation and independent support samples on existing slab.
+s=bpy.data.objects["S194 | Continuous working shelf 1"];dg=bpy.context.evaluated_depsgraph_get()
+bv=BVHTree.FromObject(s,dg);inv=s.matrix_world.inverted()
+def shelf(x,y):
+ p,*_=bv.ray_cast(inv@Vector((x,y,Z+.1)),inv.to_3x3()@Vector((0,0,-1)),.23)
+ return (s.matrix_world@p).z if p is not None else None
+Z=shelf(X,Y);assert abs(Z-29.83)<.012
+for i,dx in enumerate((-.089,.089)):
+ for j,dy in enumerate((-.153,.153)):
+  for u in (-.011,0,.011):
+   for v in (-.011,0,.011):assert abs(shelf(X+dx+u,Y+dy+v)-Z)<.00001
+  lathe(f"wool foot {i}{j}",(X+dx,Y+dy,Z),[(.015,0),(.015,.007)],felt)
+box("walnut plinth",(X,Y,Z+.021),(.225,.403,.029),wood)
+box("enamel inset front",(X-.114,Y,Z+.023),(.005,.166,.015),teal)
+for sign in [-1,1]:
+ box("brass plinth edge "+str(sign),(X+sign*.102,Y,Z+.037),(.003,.389,.003),brass)
+lathe("turned central standard",(X,Y,Z+.035),[(.036,0),(.036,.013),(.022,.021),(.016,.042),(.012,.123),(.02,.141),(.021,.217)],dark)
+PIV=(X,Y,Z+.228);axis=empty("knife-edge beam pivot")
+axis.location=PIV;axis.rotation_mode='XYZ'
+co=axis.constraints.new('LIMIT_ROTATION');co.use_limit_x=co.use_limit_y=co.use_limit_z=True;co.min_x=math.radians(-6);co.max_x=math.radians(6);co.owner_space='LOCAL';co.use_transform_limit=True
+lathe("fixed horizontal knife-edge pin",(X-.032,Y,PIV[2]),[(.012,0),(.012,.066)],brass,(1,0,0))
+under(box("solid equal-arm beam",PIV,(.018,.422,.018),brass),axis,PIV)
+under(lathe("beam boss",PIV,[(.019,-.014),(.019,.014)],dark,(1,0,0)),axis,PIV)
+under(link("indicator pointer",(X-.021,Y,PIV[2]),(X-.021,Y,Z+.330),.0027,brass),axis,PIV)
+# Turned pan assemblies follow the beam attachment point, not its angle.
+for sign in [-1,1]:
+ dy=sign*.200; loc=(X,Y+dy,PIV[2]); tick=empty("pan suspension point "+str(sign));tick.parent=axis;tick.location=(0,dy,0)
+ h=empty("level hanging pan "+str(sign)); h.location=loc
+ q=h.constraints.new('COPY_LOCATION');q.target=tick
+ lathe_obj=lathe("spun concave pan "+str(sign),(X,Y+dy,PIV[2]-.134),[(.027,0),(.048,.004),(.067,.016),(.073,.027),(.073,.030),(.069,.030),(.060,.018),(.044,.009),(.025,.005)],brass)
+ under(lathe_obj,h,loc)
+ for j in range(3):
+  a=j*math.tau/3
+  under(link("suspension cord "+str(sign)+str(j),(X,Y+dy,PIV[2]-.008),(X+.065*math.cos(a),Y+dy+.065*math.sin(a),PIV[2]-.108),.0019,dark),h,loc)
+lathe("large marked counterweight",(X-.063,Y+.136,Z+.036),[(.022,0),(.022,.027),(.011,.032),(.011,.041),(.015,.043),(.015,.049)],dark)
+lathe("small marked counterweight",(X-.072,Y+.075,Z+.036),[(.015,0),(.015,.022),(.008,.025),(.008,.031),(.010,.032),(.010,.036)],brass)
+for j in range(7):
+ box("fixed zero-scale graduation "+str(j),(X-.028,Y+(j-3)*.012,Z+.318),(.004,.002,.009 if j==3 else .005),pale)
+box("enamel scale backing",(X-.025,Y,Z+.318),(.004,.091,.018),teal)
+link("fixed scale support",(X+.015,Y,Z+.244),(X-.023,Y,Z+.315),.0032,dark)
+new=[o for o in c.objects if o.type=='MESH']
+bpy.context.view_layer.update()
+def bounds(o):return [o.matrix_world@Vector(v) for v in o.bound_box]
+n=0
+for ang in [-6,0,6]:
+ axis.rotation_euler.x=math.radians(ang);bpy.context.view_layer.update()
+ for o in new:
+  vv=bounds(o); assert all(30.89<v.x<31.14 and 45.64<v.y<46.20 and Z-.0001<=v.z<30.26 for v in vv), (o.name,ang,vv)
+  n+=len(vv)
+ for o in c.objects:
+  if 'level hanging pan' in o.name:assert abs(o.matrix_world.to_quaternion().angle)<.0001
+axis.rotation_euler.x=0;bpy.context.view_layer.update()
+assert all(bpy.data.objects[k].matrix_world==v for k,v in old.items())
+assert len(old)==13551+91
+(P/'qa.json').write_text(json.dumps(dict(stage="S297",prior_objects=len(old),added_meshes=len(new),shelf_support_samples=36,limit_pose_bounding_points=n,beam_travel_degrees=[-6,6],pan_assemblies_keep_level=True,shelf_surface_z=Z,route_min_new_x=30.89,screen_max_x=30.57,previous_geometry_changed=False),indent=2)+'\n')
+bpy.ops.wm.save_as_mainfile(filepath=str(P/'candidate.blend'),compress=True)
