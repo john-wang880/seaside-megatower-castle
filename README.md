@@ -1,5 +1,6 @@
-# S299 — Recessed shutters above the north watch seat
+# S300 | Southeast split cape
+Extends the southeast cliff toe into two uneven, stepped slate tongues separated by an open tidal cleft. The roots enter existing cliff rock and the breaking benches descend to submerged aprons. Cool wet at the toe, paler above, with intermittent warmer bedding exposed on the shoulder. Existing cliff, surf, sea surface, structures, woodland and routes remain intact. Static landform, not a tide simulation or a walkable route.
 
-The existing S91 glazed window has a deep, open reveal above the S198 bay seat. Two solid indigo ash shutters, inset bronze hinge plates and ring-pull bridges now sit inside the reveal. Independently rotate the left or right control around local Z between the closed and 84-degree parked stop. Both leaves park inside the stone reveal, clear of the occupant and the passage. Original window glass, jambs and seat are untouched. The shutters are for privacy and darkening; this is not a weather, security or structural certification.
+The before and after are matched orthographic views of the same visible original coastline, with preview-only material tints that help distinguish sea, cliff and stone. The model itself retains its normal scene settings.
 
-The matched crops isolate the window and seating in a temporary render scene. For comparison the added leaves are shown in the closed pose in the after image; the delivered native model is saved parked open, with the original window sightlines verified unchanged.
+Rebuild using Blender from S299: run build.py with an output directory as its final argument. Use preview.py in background (its last two arguments are the directory and PNG filename) for each side of the matched view. The QA file records root depth, raised terrain samples, a clear channel, and the unchanged original object inventory.
