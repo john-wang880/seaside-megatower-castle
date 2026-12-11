@@ -1,98 +1,121 @@
-import bpy,bmesh,json,math,sys
-from mathutils import Vector,Matrix
+import bpy,bmesh,sys,json,math,random,numpy as np
 from pathlib import Path
+from mathutils import Vector,Matrix
 from mathutils.bvhtree import BVHTree
-P=Path(sys.argv[-1])
+D=Path(sys.argv[-1]);rnd=random.Random(298901)
+dg=bpy.context.evaluated_depsgraph_get()
 old={o.name:o.matrix_world.copy() for o in bpy.data.objects}
-c=bpy.data.collections.new("S297 | Household dry pantry equal-arm balance")
+terrain=next(o for o in bpy.data.objects if "western headland with solid rock shore" in o.name)
+assert not terrain.hide_render
+bvh=BVHTree.FromObject(terrain,dg);inv=terrain.matrix_world.inverted()
+def z(x,y):
+ hit,*_=bvh.ray_cast(inv@Vector((x,y,180)),inv.to_3x3()@Vector((0,0,-1)),350)
+ return (terrain.matrix_world@hit).z if hit is not None else -200
+# Compile relevant route footprints and existing wood bounding boxes for conservative plan clearance.
+def bounds(o): 
+ pts=[o.matrix_world@Vector(k) for k in o.bound_box]
+ return tuple((min(p[i] for p in pts),max(p[i] for p in pts)) for i in range(3))
+treecol=bpy.data.collections.get("S276 | North shelf rowans")
+if treecol is None:treecol=next(c for c in bpy.data.collections if c.name.startswith("S276"))
+t=[]
+for o in treecol.objects:
+ b=bounds(o);t.append(((b[0][0]+b[0][1])/2,(b[1][0]+b[1][1])/2))
+routes=[];rowan_count=len(t);route_bboxes=0
+for o in bpy.data.objects:
+ if o.type!='MESH' or o.hide_render or not any(k in o.name.lower() for k in ('footpath','paving','stair core','walkway','arrival path','meadow path','path foundation','path deck','stone steps')):continue
+ b=bounds(o)
+ route_bboxes+=1
+ if b[0][1]<-208 or b[0][0]>-147 or b[1][1]<76 or b[1][0]>127:continue
+ v=np.array([o.matrix_world@x.co for x in o.data.vertices],dtype=float)
+ routes.extend(v[(v[:,0]>-208)&(v[:,0]<-147)&(v[:,1]>76)&(v[:,1]<127),:2].tolist())
+rt=np.asarray(routes) if routes else np.zeros((0,2))
+chosen=[]
+for target in [(-188,96),(-180,103),(-176,94)]:
+ cand=[]
+ for j in range(2000):
+  x=target[0]+rnd.uniform(-5,5);y=target[1]+rnd.uniform(-5,5);r=rnd.uniform(.38,.58);l=rnd.uniform(4.8,7.2)
+  a=rnd.uniform(-.5,1.25);ux,uy=math.cos(a),math.sin(a)
+  xy=np.array([(x+ux*l*(i/10-.5),y+uy*l*(i/10-.5)) for i in range(11)])
+  if any(math.hypot(x-q['center'][0],y-q['center'][1])<7.0 for q in chosen):continue
+  if any(math.hypot(u-tx,v-ty)<1.8 for u,v in xy for tx,ty in t):continue
+  if len(rt) and float(((xy[:,None]-rt[None,:])**2).sum(2).min())<3.0**2:continue
+  zs=np.array([z(u,v) for u,v in xy])
+  if min(zs)<5 or max(zs)-min(zs)>3.3:continue
+  fit=np.linspace(zs[0],zs[-1],11)
+  dlt=fit-zs
+  if np.max(abs(dlt))>.54*r:continue
+  score=math.hypot(x-target[0],y-target[1])+.9*np.max(abs(dlt))-.11*l
+  cand.append((score,dict(center=[x,y],r=r,l=l,ux=ux,uy=uy,ends=[float(zs[0]+r*.46),float(zs[-1]+r*.37)],surface=[float(v) for v in zs],samples=xy.tolist())))
+ assert cand,target
+ chosen.append(min(cand,key=lambda k:k[0])[1])
+c=bpy.data.collections.new("S298 | Western rowan shelf nurse logs")
 bpy.context.scene.collection.children.link(c)
-prefix="S297 | "
-X,Y,Z=31.010,45.920,29.828
-def material(n,rgb,m=0):
- a=bpy.data.materials.new(prefix+n);a.diffuse_color=(*rgb,1);a.use_nodes=True
- p=a.node_tree.nodes.get('Principled BSDF');p.inputs['Base Color'].default_value=(*rgb,1);p.inputs['Metallic'].default_value=m;p.inputs['Roughness'].default_value=.38
+def mat(n,col):
+ a=bpy.data.materials.new("S298 | "+n);a.diffuse_color=(*col,1);a.use_nodes=True
+ p=a.node_tree.nodes.get("Principled BSDF");p.inputs['Base Color'].default_value=(*col,1);p.inputs['Roughness'].default_value=.92
  return a
-wood=material("sealed dark walnut",(.25,.102,.040));brass=material("warm burnished brass",(.73,.41,.115),.78)
-dark=material("aged edges",(.33,.177,.054),.64);pale=material("bone numerals",(.83,.77,.55));teal=material("lagoon enamel",(.065,.26,.24));felt=material("wool pads",(.095,.084,.058))
-def mesh(n,bm,mat):
- bmesh.ops.recalc_face_normals(bm,faces=bm.faces[:])
- assert all(e.is_manifold for e in bm.edges),n
- m=bpy.data.meshes.new(prefix+n);bm.to_mesh(m);bm.free()
- o=bpy.data.objects.new(prefix+n,m);c.objects.link(o);m.materials.append(mat)
+mats=[mat(n,v) for n,v in [
+ ("furrow umber",(.139,.088,.050)),("dry bark",(.233,.153,.088)),("wet bark",(.087,.059,.041)),("ocher sapwood",(.51,.311,.152)),("dark ringwood",(.32,.177,.084)),("golden heartwood",(.60,.390,.194)),("moss deep",(.129,.223,.065)),("moss light",(.30,.393,.114)),("bracket honey",(.55,.285,.093)),("bracket ivory rim",(.732,.557,.279)),("fresh young leaves",(.30,.41,.11))]]
+def make(n,V,F,I):
+ bm=bmesh.new();vv=[bm.verts.new(v) for v in V]
+ for face,i in zip(F,I):bm.faces.new([vv[k] for k in face]).material_index=i
+ bmesh.ops.recalc_face_normals(bm,faces=bm.faces[:]);assert all(e.is_manifold for e in bm.edges),n
+ assert bm.calc_volume()>.0000001,n;mesh=bpy.data.meshes.new(n);bm.to_mesh(mesh);bm.free()
+ o=bpy.data.objects.new(n,mesh);c.objects.link(o)
+ for m in mats:mesh.materials.append(m)
  return o
-def box(n,co,di,mat,angle=0):
- bm=bmesh.new();bmesh.ops.create_cube(bm,size=1)
- M=Matrix.Translation(Vector(co))@Matrix.Rotation(angle,4,'Z')@Matrix.Diagonal((*di,1))
- bm.transform(M);return mesh(n,bm,mat)
-def lathe(n,co,prof,mat,axis=(0,0,1)):
- bm=bmesh.new();N=32
- rings=[[bm.verts.new((r*math.cos(j*math.tau/N),r*math.sin(j*math.tau/N),z)) for j in range(N)]for r,z in prof]
- for a,b in zip(rings,rings[1:]):
-  for i in range(N):bm.faces.new((a[i],a[(i+1)%N],b[(i+1)%N],b[i]))
- bm.faces.new(rings[0][::-1]);bm.faces.new(rings[-1])
- bm.transform(Matrix.Translation(Vector(co))@Vector(axis).to_track_quat('Z','Y').to_matrix().to_4x4())
- return mesh(n,bm,mat)
-def link(n,a,b,r,mat):
- d=Vector(b)-Vector(a);return lathe(n,a,[(r,0),(r,d.length)],mat,d)
-def empty(n):
- o=bpy.data.objects.new(prefix+n,None);c.objects.link(o);return o
-def under(o,parent,origin):
- o.parent=parent
- o.data.transform(Matrix.Translation(-Vector(origin)))
- return o
-# Exact shelf elevation and independent support samples on existing slab.
-s=bpy.data.objects["S194 | Continuous working shelf 1"];dg=bpy.context.evaluated_depsgraph_get()
-bv=BVHTree.FromObject(s,dg);inv=s.matrix_world.inverted()
-def shelf(x,y):
- p,*_=bv.ray_cast(inv@Vector((x,y,Z+.1)),inv.to_3x3()@Vector((0,0,-1)),.23)
- return (s.matrix_world@p).z if p is not None else None
-Z=shelf(X,Y);assert abs(Z-29.83)<.012
-for i,dx in enumerate((-.089,.089)):
- for j,dy in enumerate((-.153,.153)):
-  for u in (-.011,0,.011):
-   for v in (-.011,0,.011):assert abs(shelf(X+dx+u,Y+dy+v)-Z)<.00001
-  lathe(f"wool foot {i}{j}",(X+dx,Y+dy,Z),[(.015,0),(.015,.007)],felt)
-box("walnut plinth",(X,Y,Z+.021),(.225,.403,.029),wood)
-box("enamel inset front",(X-.114,Y,Z+.023),(.005,.166,.015),teal)
-for sign in [-1,1]:
- box("brass plinth edge "+str(sign),(X+sign*.102,Y,Z+.037),(.003,.389,.003),brass)
-lathe("turned central standard",(X,Y,Z+.035),[(.036,0),(.036,.013),(.022,.021),(.016,.042),(.012,.123),(.02,.141),(.021,.217)],dark)
-PIV=(X,Y,Z+.228);axis=empty("knife-edge beam pivot")
-axis.location=PIV;axis.rotation_mode='XYZ'
-co=axis.constraints.new('LIMIT_ROTATION');co.use_limit_x=co.use_limit_y=co.use_limit_z=True;co.min_x=math.radians(-6);co.max_x=math.radians(6);co.owner_space='LOCAL';co.use_transform_limit=True
-lathe("fixed horizontal knife-edge pin",(X-.032,Y,PIV[2]),[(.012,0),(.012,.066)],brass,(1,0,0))
-under(box("solid equal-arm beam",PIV,(.018,.422,.018),brass),axis,PIV)
-under(lathe("beam boss",PIV,[(.019,-.014),(.019,.014)],dark,(1,0,0)),axis,PIV)
-under(link("indicator pointer",(X-.021,Y,PIV[2]),(X-.021,Y,Z+.330),.0027,brass),axis,PIV)
-# Turned pan assemblies follow the beam attachment point, not its angle.
-for sign in [-1,1]:
- dy=sign*.200; loc=(X,Y+dy,PIV[2]); tick=empty("pan suspension point "+str(sign));tick.parent=axis;tick.location=(0,dy,0)
- h=empty("level hanging pan "+str(sign)); h.location=loc
- q=h.constraints.new('COPY_LOCATION');q.target=tick
- lathe_obj=lathe("spun concave pan "+str(sign),(X,Y+dy,PIV[2]-.134),[(.027,0),(.048,.004),(.067,.016),(.073,.027),(.073,.030),(.069,.030),(.060,.018),(.044,.009),(.025,.005)],brass)
- under(lathe_obj,h,loc)
- for j in range(3):
-  a=j*math.tau/3
-  under(link("suspension cord "+str(sign)+str(j),(X,Y+dy,PIV[2]-.008),(X+.065*math.cos(a),Y+dy+.065*math.sin(a),PIV[2]-.108),.0019,dark),h,loc)
-lathe("large marked counterweight",(X-.063,Y+.136,Z+.036),[(.022,0),(.022,.027),(.011,.032),(.011,.041),(.015,.043),(.015,.049)],dark)
-lathe("small marked counterweight",(X-.072,Y+.075,Z+.036),[(.015,0),(.015,.022),(.008,.025),(.008,.031),(.010,.032),(.010,.036)],brass)
-for j in range(7):
- box("fixed zero-scale graduation "+str(j),(X-.028,Y+(j-3)*.012,Z+.318),(.004,.002,.009 if j==3 else .005),pale)
-box("enamel scale backing",(X-.025,Y,Z+.318),(.004,.091,.018),teal)
-link("fixed scale support",(X+.015,Y,Z+.244),(X-.023,Y,Z+.315),.0032,dark)
-new=[o for o in c.objects if o.type=='MESH']
+def radial(n,profile,A,B,slots,rough=.08,N=18,axisRings=False):
+ A,B=Vector(A),Vector(B);d=B-A;w=d.normalized();j=w.cross(Vector((0,0,1)))
+ if j.length<.001:j=w.cross(Vector((1,0,0)))
+ j.normalize();k=w.cross(j).normalized()
+ V=[];F=[];I=[]
+ ridges=[rnd.uniform(1-rough,1+rough) for i in range(N)]
+ for t,R in profile:
+  for i in range(N):
+   a=i*math.tau/N;rho=R*ridges[i]*rnd.uniform(.97,1.03)
+   V.append(A+d*t+(math.cos(a)*j+math.sin(a)*k)*rho)
+ for s in range(len(profile)-1):
+  for i in range(N):
+   q=s*N+i;nn=s*N+(i+1)%N;F.append([q,nn,nn+N,q+N]);I.append(slots[s] if slots[s] is not None else (2 if i%4==0 else 1 if i%3==0 else 0))
+ F.extend([list(reversed(range(N))),list(range(len(V)-N,len(V)))]);I.extend([slots[0] or 0,slots[-1] or 0])
+ return make(n,V,F,I)
+def ell(n,p,scale,slot):
+ bm=bmesh.new();bmesh.ops.create_icosphere(bm,subdivisions=2,radius=1)
+ bm.transform(Matrix.Translation(Vector(p))@Matrix.Diagonal((*scale,1)))
+ vertices=list(bm.verts);i={v:k for k,v in enumerate(vertices)}
+ V=[v.co[:] for v in vertices];F=[[i[v] for v in f.verts] for f in bm.faces];bm.free()
+ return make(n,V,F,[slot]*len(F))
+samples=0
+for idx,log in enumerate(chosen):
+ name=f"S298 | windthrow {idx+1}"
+ xy=log['samples'];r=log['r'];A=Vector((*xy[0],log['ends'][0]));B=Vector((*xy[-1],log['ends'][1]))
+ direction=(B-A).normalized(); side=Vector((-direction.y,direction.x,0)).normalized()
+ # Concentric end-grain bands are part of each watertight truncated trunk, not stacked discs.
+ profile=[(-.007,r*.27),(-.006,r*.44),(-.005,r*.57),(-.004,r*.69),(0,r*.96),(.14,r),(.28,r*.98),(.47,r*.93),(.65,r*.88),(.83,r*.83),(1,r*.78),(1.004,r*.63),(1.008,r*.49),(1.013,r*.36),(1.017,r*.21)]
+ radial(name+" closed fluted trunk",profile,A,B,[5,4,3,4,None,None,None,None,None,None,3,4,3,5],.15,26)
+ for t in (.25,.54,.73):
+  sgn=1 if rnd.random()<.5 else -1;p=A.lerp(B,t)+side*sgn*r*.39+Vector((0,0,r*.25))
+  tip=p+side*sgn*r*rnd.uniform(.65,1.16)+Vector((0,0,r*.9))
+  radial(name+" snapped branch stub "+str(t),[(0,r*.32),(.45,r*.24),(1,r*.11),(1.03,r*.075)],p,tip,[0,1,3],.16,11)
+ for k in range(10):
+  t=.10+.83*k/9+.015*rnd.random();p=A.lerp(B,t);off=r*rnd.uniform(-.55,.55)
+  rho=r*(1-.21*t)
+  p+=side*off+Vector((0,0,math.sqrt(max(.02,rho**2-off**2))*.87))
+  ell(name+f" upper moss lobe {k}",p,(r*.44,r*.36,r*.115),6+k%2)
+ for k in range(5):
+  t=rnd.uniform(.25,.82);p=A.lerp(B,t);sgn=1
+  p+=side*r*(.86-.12*t)+Vector((0,0,r*rnd.uniform(.16,.46)))
+  ell(name+f" amber bracket {k}",p,(.08+r*.18,.11+r*.15,.034),8+k%2)
+ for j,(u,v) in enumerate(xy):
+  ctr=A.lerp(B,j/10).z
+  assert ctr-z(u,v)<r*(1-j/10*.23)*.95,(j,log)
+  samples+=1
 bpy.context.view_layer.update()
-def bounds(o):return [o.matrix_world@Vector(v) for v in o.bound_box]
-n=0
-for ang in [-6,0,6]:
- axis.rotation_euler.x=math.radians(ang);bpy.context.view_layer.update()
- for o in new:
-  vv=bounds(o); assert all(30.89<v.x<31.14 and 45.64<v.y<46.20 and Z-.0001<=v.z<30.26 for v in vv), (o.name,ang,vv)
-  n+=len(vv)
- for o in c.objects:
-  if 'level hanging pan' in o.name:assert abs(o.matrix_world.to_quaternion().angle)<.0001
-axis.rotation_euler.x=0;bpy.context.view_layer.update()
-assert all(bpy.data.objects[k].matrix_world==v for k,v in old.items())
-assert len(old)==13551+91
-(P/'qa.json').write_text(json.dumps(dict(stage="S297",prior_objects=len(old),added_meshes=len(new),shelf_support_samples=36,limit_pose_bounding_points=n,beam_travel_degrees=[-6,6],pan_assemblies_keep_level=True,shelf_surface_z=Z,route_min_new_x=30.89,screen_max_x=30.57,previous_geometry_changed=False),indent=2)+'\n')
-bpy.ops.wm.save_as_mainfile(filepath=str(P/'candidate.blend'),compress=True)
+assert len(old)==13679 and all(bpy.data.objects[k].matrix_world==v for k,v in old.items())
+def rounded(v):
+ if isinstance(v,float):return round(v,5)
+ if isinstance(v,list):return [rounded(x) for x in v]
+ if isinstance(v,dict):return {k:rounded(x) for k,x in v.items()}
+ return v
+(D/'qa.json').write_text(json.dumps(dict(stage='S298',previous_objects=len(old),closed_meshes=len(c.objects),trunks=3,ground_axis_samples=samples,route_vertices_checked=len(rt),route_vertex_clearance_m=3,rowan_root_centers_checked=rowan_count,route_bounds_checked=route_bboxes,placement=rounded(chosen)),indent=2)+"\n")
+bpy.ops.wm.save_as_mainfile(filepath=str(D/'candidate.blend'),compress=True)

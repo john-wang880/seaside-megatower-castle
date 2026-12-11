@@ -1,5 +1,5 @@
-# S297 — Household dry pantry equal-arm balance
+# S298 — Western rowan shelf nurse logs
 
-A removable brass equal-arm balance occupies the previously empty middle-shelf gap between two S194 crocks. It includes a walnut plinth on four felt feet, turned post, knife-edge beam pivot, two hollow hanging pans, an enamel center scale and two counterweights. The limited beam can tilt six degrees in each direction; the two pans translate with their support points and retain a level orientation. Geometry is not a physics or weighing simulation.
+Three tapered fallen trunks add sheltered deadwood habitat to the rowan shelf, with cracked bark, exposed end grain, broken knots, attached moss and ocher bracket forms. Each position is seated in the unchanged terrain. Nearby rowan centers and identified route geometry are avoided; no new path or ecological simulation is implied.
 
-The plinth sits on the original S194 shelf without altering it or its crocks. The assembly stands behind the original track envelope, outside the pantry approach. Matching evidence crops temporarily isolate the S194 cupboard and S297 assembly so the existing sliding doors and surrounding masonry do not obscure this detail; no production visibility changes are saved.
+The paired evidence views use the same camera, temporary render visibility, a flat turf display color, and light settings. The complete model retains its original scene geometry and visibility outside the newly added collection.
