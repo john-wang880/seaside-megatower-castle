@@ -1,30 +1,30 @@
-"""Reopen check for the original stair route and the new wall layer."""
-import bpy,bmesh,sys,json
-from pathlib import Path
-from mathutils import Vector
+import bpy,sys,json,bmesh
 from mathutils.bvhtree import BVHTree
-s=bpy.context.scene; q=json.loads(Path(sys.argv[-1]).read_text())
-c=bpy.data.collections["S316 | North stair turning wall"]
-assert len(s.objects)==q["scene_objects"] and sum(o.name.startswith("S315 |") for o in s.objects)==38
-assert sum(o.name.startswith("S233 | Flight") and "nosing" in o.name for o in s.objects)==36
-items=[o for o in c.objects if o.type=="MESH"];lights=[o for o in c.objects if o.type=="LIGHT"]
-assert len(items)==q["closed_solids"]==48 and len(lights)==2
-vs=[];fs=[]
-for o in items:
- b=bmesh.new();b.from_mesh(o.data)
- assert all(e.is_manifold for e in b.edges) and b.calc_volume(signed=True)>1e-8,o.name
- b.free()
- j=len(vs);vs.extend(o.matrix_world@p.co for p in o.data.vertices)
- fs.extend(tuple(j+i for i in f.vertices) for f in o.data.polygons)
-v=BVHTree.FromPolygons(vs,fs)
-assert max(p.y for p in vs)<51.637 and min(p.z for p in vs)>44.20
-count=0
-for j in range(13):
- for i in range(48):
-  assert v.ray_cast(Vector((40.51+.080*i,51.657+.102*j,43.0)),Vector((0,0,1)),2.55)[0] is None
-  count+=1
-assert all(51.63<o.location.y<51.66 for o in lights)
-for x in (41.32,43.48):
- for off in (-.22,0,.22):
-  assert v.ray_cast(Vector((x+off,51.29,44.80)),Vector((0,1,0)),.163)[0] is not None
-print(f"Verified 48 manifold solids, 2 modeled lights, retained nosings, {count} clear local turn rays.")
+from pathlib import Path
+q=json.loads(Path(sys.argv[sys.argv.index('--')+1]).read_text())
+c=bpy.data.collections['S317 | South meadow coast-path resting bay']; p=next(o for o in bpy.data.objects if 'continuous stone fines' in o.name)
+assert len(bpy.data.objects)==q['scene_objects']==q['previous_objects']+len(c.objects)
+assert len(c.objects)==q['new_closed_solids']
+assert any(o.name.startswith('S316 |') for o in bpy.data.objects) and any(o.name.startswith('S176 |') for o in bpy.data.objects)
+for o in c.objects:
+ bm=bmesh.new();bm.from_mesh(o.data)
+ assert bm.calc_volume(signed=True)>0 and all(e.is_manifold for e in bm.edges);bm.free()
+pt=BVHTree.FromPolygons([p.matrix_world@v.co for v in p.data.vertices],[tuple(f.vertices) for f in p.data.polygons])
+ss=bpy.context.scene; dg=bpy.context.evaluated_depsgraph_get(); sg=q['edge_sign']
+def sr(x,y):
+ z=18.
+ for tries in range(12):
+  h,co,no,fi,o,ma=ss.ray_cast(dg,(x,y,z),(0,0,-1),distance=20)
+  assert h
+  if not o.name.startswith('S104 | old meadow exact outside scoped grass tips'):return co.z,o.name
+  z=co.z-.0005
+ raise AssertionError((x,y,'grass stack'))
+n=0
+for i in range(31):
+ y=q['site_y']-2.14+4.28*i/30
+ hits=[x/10 for x in range(-1665,-1290) if pt.ray_cast((x/10,y,18),(0,0,-1),20)[0] is not None]
+ e=(max(hits) if sg>0 else min(hits));near,nm=sr(e-.30*sg,y)
+ assert nm==p.name
+ for d in (.21,.47,.73,.99,1.19):
+  z,nm=sr(e+d*sg,y);assert nm.startswith('S317 |') and abs(z-near)<.25,(i,d,z,near,nm);n+=1
+print(f'S317 verified from cold restore: {n} bay probes, 31 route probes, all solids manifold.')
