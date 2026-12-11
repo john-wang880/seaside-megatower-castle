@@ -1,28 +1,39 @@
-import bpy,math,json,bmesh
+"""Reopen independent checks for the S313 addition; takes the published QA file."""
+import bpy,sys,bmesh,json,math
 from mathutils import Vector
+from mathutils.bvhtree import BVHTree
+from pathlib import Path
 S=bpy.context.scene;G=bpy.context.evaluated_depsgraph_get()
-q=[o for o in S.objects if o.name.startswith('S312 |')]
-assert len(q)>=100
-for o in q:
- b=bmesh.new();b.from_mesh(o.data)
- assert all(e.is_manifold for e in b.edges) and b.calc_volume(signed=True)>0
- b.free()
+q=json.loads(Path(sys.argv[-1]).read_text())
+O=[o for o in S.objects if o.name.startswith('S313 |')]
+assert len(O)==26 and len(S.objects)==q['retained_objects']+len(O)
+assert sum(o.name.startswith('S312 |') for o in S.objects)==150
 assert sum(o.name.startswith('S311 |') for o in S.objects)==32
-assert any(o.name.startswith('S177 | Continuous solid timber door core') for o in S.objects)
-runs=[((21.8,42.70),(21.8,45.00)),((22.35,46.10),(22.35,49.77)),((21.52,50.55),(18.28,50.55))]
-rays=tiles=0
-for a,b in runs:
- a,b=Vector(a),Vector(b);d=(b-a).normalized();n=Vector((-d.y,d.x)); count=math.ceil((b-a).length/.034)
- for i in range(count+1):
-  p=a.lerp(b,i/count)
-  o,h,_,_,obj,_=S.ray_cast(G,(*p,29.036),(0,0,-1),distance=.065)
-  assert o;tiles+=obj.name.startswith('S312 |')
-  for dx,dy in ((.29,.19),(-.29,.19),(.29,-.19),(-.29,-.19)):
-   xy=p+dx*d+dy*n
-   hit,z,_,_,obj,_=S.ray_cast(G,(*xy,29.037),(0,0,-1),distance=.060)
-   assert hit and 28.998<z.z<29.013,(xy,z,obj)
-   hit,*_=S.ray_cast(G,(*xy,29.039),(0,0,1),distance=1.16)
-   assert not hit
-   rays+=2
-assert tiles>170
-print(json.dumps({'closed_meshes':len(q),'aligned_cart_wheel_and_head_rays':rays,'center_tile_hits':tiles,'S311_receiving_seats_preserved':True}))
+for o in O:
+ b=bmesh.new();b.from_mesh(o.data);assert all(e.is_manifold for e in b.edges) and b.calc_volume(signed=True)>0;b.free()
+v=[];F=[]
+for o in O:
+ k=len(v);v.extend(o.matrix_world@p.co for p in o.data.vertices);F.extend(tuple(k+i for i in p.vertices) for p in o.data.polygons)
+B=BVHTree.FromPolygons(v,F)
+t=[];supports=0
+for a in q['trees']:
+ x,y=a['xy'];z=a['ground_z'];h=a['height']
+ for u,w,gz in a['roots']:
+  hit,p,_,_,o,_=S.ray_cast(G,(u,w,gz+.36),(0,0,-1),distance=.67)
+  assert hit and p.z>=gz-.03 and p.z<=gz+.24
+  supports+=1
+ o,p,_,_=B.ray_cast(Vector((x,y,z+.15)),Vector((0,0,-1)),1.0)
+ assert o is not None and p is not None and abs(o.z-z)<.31,(x,y,z,o)
+ t.append(h)
+assert max(t)>7.9 and min(t)<4.5
+path=bpy.data.objects['S199 | Windbreak to sea steps, continuous stone fines']
+checks=0
+for i,vert in enumerate(path.data.vertices):
+ if i%2:continue
+ p=path.matrix_world@vert.co
+ for dx in (-.4,0.,.4):
+  hit,*_=B.ray_cast(p+Vector((dx,0,.025)),Vector((0,0,1)),3.5)
+  assert hit is None
+  checks+=1
+assert checks>=400
+print(json.dumps(dict(trees=len(t),closed_objects=len(O),root_ground_checks=supports,trail_clearance_rays=checks,heights_m=[min(t),max(t)])))
