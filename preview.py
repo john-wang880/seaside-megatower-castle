@@ -1,29 +1,23 @@
+"""Matched proof images from the same position near the western entrance."""
 import bpy,sys
 from pathlib import Path
 from mathutils import Vector
-P=Path(sys.argv[-2]);name=sys.argv[-1]
-s=bpy.context.scene
-keep=bpy.data.collections.new('Temporary coastal proof view');s.collection.children.link(keep)
-for col in list(s.collection.children):
- if col!=keep:s.collection.children.unlink(col)
-names=['V010 | headland with local stair-edge clearance','V008 | coastal rock blades locally excavated for approach','Open sea | rippled three-dimensional water surface','Broken coastal surf and fine windblown foam trails']
-def material(label,col):
- m=bpy.data.materials.new('Evidence '+label);m.diffuse_color=(*col,1);return m
-land=[material('slate',(.258,.277,.269)),material('escarpment',(.365,.353,.29)),material('fan',(.311,.312,.249))]
+P=Path(sys.argv[-2]); S=bpy.context.scene
+C=bpy.data.collections.new('Temporary passage evidence');S.collection.children.link(C)
+for c in list(S.collection.children):
+ if c!=C:S.collection.children.unlink(c)
+def tint(o,col):
+ m=bpy.data.materials.new('Temporary evidence tint');m.diffuse_color=(*col,1)
+ for i in range(len(o.data.materials)):o.data.materials[i]=m
 for o in bpy.data.objects:
- if o.name in names or o.name.startswith('S300 |'):
-  keep.objects.link(o);o.hide_render=False
-  if o.name==names[0]:
-   for i,x in enumerate(land):o.data.materials[i]=x
-  if o.name==names[1]:o.data.materials[0]=material('rock',(.27,.31,.316))
-  if o.name==names[2]:o.data.materials[0]=material('sea',(.090,.259,.297))
-  if o.name==names[3]:
-   for i in range(len(o.data.materials)):o.data.materials[i]=material('foam',(.38,.56,.56))
-cam=bpy.data.objects.new('Temporary coastal camera',bpy.data.cameras.new('Temporary coastal lens'));keep.objects.link(cam);s.camera=cam
-cam.location=(126,-52,27)
-cam.rotation_euler=(Vector((95.6,-23.,3.2))-cam.location).to_track_quat('-Z','Y').to_euler()
-cam.data.type='ORTHO';cam.data.ortho_scale=35.
-s.render.engine='BLENDER_WORKBENCH';s.render.resolution_x=1200;s.render.resolution_y=900;s.render.resolution_percentage=100
-sh=s.display.shading;sh.light='STUDIO';sh.studiolight_rotate_z=.6;sh.color_type='MATERIAL';sh.show_cavity=True;sh.cavity_type='WORLD';sh.curvature_ridge_factor=1.2;sh.curvature_valley_factor=1.07;sh.show_shadows=True;sh.show_specular_highlight=True;sh.background_type='WORLD'
-s.render.image_settings.file_format='PNG';s.render.filepath=str(P/name)
-bpy.ops.render.render(write_still=True)
+ if o.name.startswith(('S301 |','V007 |','V020 candidate | west portal')):
+  C.objects.link(o);o.hide_render=False
+  if o.name.startswith('V007 | western'):tint(o,(.33,.381,.413))
+  if o.name.startswith('V007 | continuous'):tint(o,(.39,.372,.314))
+cam=bpy.data.objects.new('Temporary passage camera',bpy.data.cameras.new('Temporary passage lens'));C.objects.link(cam);S.camera=cam
+cam.location=(-72.2,37.78,28.75)
+cam.rotation_euler=(Vector((-60,38.13,29.3))-cam.location).to_track_quat('-Z','Y').to_euler()
+cam.data.lens=19;cam.data.clip_start=.06;cam.data.clip_end=140
+S.render.engine='BLENDER_WORKBENCH';S.render.resolution_x=1200;S.render.resolution_y=900;S.render.resolution_percentage=100
+sh=S.display.shading;sh.light='STUDIO';sh.studiolight_rotate_z=.26;sh.color_type='MATERIAL';sh.show_cavity=True;sh.cavity_type='BOTH';sh.curvature_ridge_factor=1.15;sh.curvature_valley_factor=1.0;sh.show_shadows=False;sh.show_specular_highlight=True;sh.background_type='WORLD'
+S.render.image_settings.file_format='PNG';S.render.filepath=str(P/sys.argv[-1]);bpy.ops.render.render(write_still=True)

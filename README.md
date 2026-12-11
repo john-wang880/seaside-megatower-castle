@@ -1,6 +1,7 @@
-# S300 | Southeast split cape
-Extends the southeast cliff toe into two uneven, stepped slate tongues separated by an open tidal cleft. The roots enter existing cliff rock and the breaking benches descend to submerged aprons. Cool wet at the toe, paler above, with intermittent warmer bedding exposed on the shoulder. Existing cliff, surf, sea surface, structures, woodland and routes remain intact. Static landform, not a tide simulation or a walkable route.
+# S301 | Western bridgehead passage bays
 
-The before and after are matched orthographic views of the same visible original coastline, with preview-only material tints that help distinguish sea, cliff and stone. The model itself retains its normal scene settings.
+Four pale stone ribs divide the existing west entrance tunnel into recognizable bays. Individual voussoirs and thin teal edging follow the existing curved soffit. The ribs spring from new wall-bedded limestone piers and the original floor. Recessed, bronze-shielded amber fixtures mark two of the bays; real point lights are part of the Blender scene. Nothing was added to the treads or walking surface.
 
-Rebuild using Blender from S299: run build.py with an output directory as its final argument. Use preview.py in background (its last two arguments are the directory and PNG filename) for each side of the matched view. The QA file records root depth, raised terrain samples, a clear channel, and the unchanged original object inventory.
+The existing openings, floor, route and S300 landscape are preserved. An uninterrupted central corridor strip 3.32 m wide and about 2.16 m high passed the new-geometry clearance test. Figures are model dimensions, not building certification. The two matching preview images are geometry comparison views; the Workbench preview does not evaluate the brightness of the point lights.
+
+Use Blender to run build.py with the exact S300 input and an output directory as its final argument. Run preview.py against the original and candidate with output directory and PNG filename as the final two arguments. These scripts save the model and the matched views; qa.json records the measured checks.
