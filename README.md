@@ -1,5 +1,5 @@
-# S298 — Western rowan shelf nurse logs
+# S299 — Recessed shutters above the north watch seat
 
-Three tapered fallen trunks add sheltered deadwood habitat to the rowan shelf, with cracked bark, exposed end grain, broken knots, attached moss and ocher bracket forms. Each position is seated in the unchanged terrain. Nearby rowan centers and identified route geometry are avoided; no new path or ecological simulation is implied.
+The existing S91 glazed window has a deep, open reveal above the S198 bay seat. Two solid indigo ash shutters, inset bronze hinge plates and ring-pull bridges now sit inside the reveal. Independently rotate the left or right control around local Z between the closed and 84-degree parked stop. Both leaves park inside the stone reveal, clear of the occupant and the passage. Original window glass, jambs and seat are untouched. The shutters are for privacy and darkening; this is not a weather, security or structural certification.
 
-The paired evidence views use the same camera, temporary render visibility, a flat turf display color, and light settings. The complete model retains its original scene geometry and visibility outside the newly added collection.
+The matched crops isolate the window and seating in a temporary render scene. For comparison the added leaves are shown in the closed pose in the after image; the delivered native model is saved parked open, with the original window sightlines verified unchanged.
