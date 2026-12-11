@@ -1,7 +1,7 @@
-# S301 | Western bridgehead passage bays
+# S302 | Southwest juniper forest margin
 
-Four pale stone ribs divide the existing west entrance tunnel into recognizable bays. Individual voussoirs and thin teal edging follow the existing curved soffit. The ribs spring from new wall-bedded limestone piers and the original floor. Recessed, bronze-shielded amber fixtures mark two of the bays; real point lights are part of the Blender scene. Nothing was added to the treads or walking surface.
+Eight low, uneven junipers form a broken woodland transition instead of closing the grass glade. Each has a ground-buried stem, branching wood and distinct three-dimensional foliage sprays that lean east. Leaf density and green tones vary from crown to crown. The new understory remains beneath existing high canopy. Earlier woodland, routes, terrain and architecture were not edited.
 
-The existing openings, floor, route and S300 landscape are preserved. An uninterrupted central corridor strip 3.32 m wide and about 2.16 m high passed the new-geometry clearance test. Figures are model dimensions, not building certification. The two matching preview images are geometry comparison views; the Workbench preview does not evaluate the brightness of the point lights.
+The matched preview colors distinguish the added junipers from the established pines and meadow; original display settings are unchanged. No animation or wind simulation.
 
-Use Blender to run build.py with the exact S300 input and an output directory as its final argument. Run preview.py against the original and candidate with output directory and PNG filename as the final two arguments. These scripts save the model and the matched views; qa.json records the measured checks.
+Run build.py in Blender on the exact S301 input, passing a writable output directory last. Run preview.py once on each model with that output directory and filename as the final two arguments. The QA file records the checked ground anchors, footprint rays and route vertex screening.

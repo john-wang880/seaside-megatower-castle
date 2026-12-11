@@ -1,95 +1,87 @@
-"""S301: stone rib bays and shielded waymark lights in the western bridgehead passage."""
-import bpy,bmesh,math,sys,json
+"""S302: a wind-shaped juniper transition from south-west grass to the existing forest."""
+import bpy, bmesh, random, math, sys, json
+from pathlib import Path
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-from pathlib import Path
-P=Path(sys.argv[-1]);s=bpy.context.scene
-def snap(o):
- return (o.data.name if o.data else None,tuple(tuple(r) for r in o.matrix_world),o.hide_render)
-old={o.name:snap(o) for o in bpy.data.objects};assert len(old)==13814
-wall=bpy.data.objects['V007 | western stonework with actual bridgehead passage']
-floor=bpy.data.objects['V007 | continuous stone passage threshold']
-def tree(obs):
- v=[];f=[]
- for o in obs:
-  n=len(v);v.extend(o.matrix_world@x.co for x in o.data.vertices);f.extend(tuple(n+i for i in p.vertices) for p in o.data.polygons)
- return BVHTree.FromPolygons(v,f)
-bwall=tree([wall]);bfloor=tree([floor])
-def hit(b,p,d):return b.ray_cast(Vector(p),Vector(d),15)[0]
-def mat(n,c,m=0):
- o=bpy.data.materials.new('S301 | '+n);o.diffuse_color=(*c,1);o.use_nodes=True
- b=o.node_tree.nodes.get('Principled BSDF');b.inputs['Base Color'].default_value=(*c,1);b.inputs['Metallic'].default_value=m;b.inputs['Roughness'].default_value=.84 if m==0 else .46
- if n=='amber milk glass':
-  b.inputs['Emission Color'].default_value=(1.,.43,.083,1);b.inputs['Emission Strength'].default_value=1.8
- return o
-stone=[mat(n,c) for n,c in [('pale dressed limestone',(.52,.485,.373)),('silver limestone',(.43,.447,.402)),('honey limestone',(.54,.467,.323)),('deep shadow grout slate',(.162,.204,.213)),('blue green ceramic',(.074,.271,.267))]]
-bronze=mat('patinated bronze',(.22,.135,.063),.64);glass=mat('amber milk glass',(.96,.51,.15))
-C=bpy.data.collections.new('S301 | Western passage rib bays and waymarks');s.collection.children.link(C)
-mesh=[]
-def solid(label,v,f,m):
- q=bpy.data.meshes.new('S301 | '+label);q.from_pydata(v,[],f);q.materials.append(m)
- b=bmesh.new();b.from_mesh(q);bmesh.ops.recalc_face_normals(b,faces=list(b.faces));assert all(e.is_manifold for e in b.edges);assert abs(b.calc_volume())>1e-7;q.clear_geometry();b.to_mesh(q);b.free()
- o=bpy.data.objects.new(q.name,q);C.objects.link(o);mesh.append(o);return o
-def sweep(label,sections,m):
- n=len(sections[0]);v=[p for r in sections for p in r];N=len(sections)
- f=[tuple(reversed(range(n))),tuple(range((N-1)*n,N*n))]
- for k in range(N-1):
-  for i in range(n):
-   a=k*n+i;b=k*n+(i+1)%n;f.append((a,b,b+n,a+n))
- return solid(label,v,f,m)
-def box(n,x0,x1,y0,y1,z0,z1,m):
- return sweep(n,[[(x,y0,z0),(x,y1,z0),(x,y1,z1),(x,y0,z1)] for x in (x0,x1)],m)
-def arc(name,x,w,Ri,Ti,Ro,To,a,b,m,steps=5):
- sec=[]
- for j in range(steps+1):
-  t=a+(b-a)*j/steps;c=math.cos(t);h=math.sin(t)
-  sec.append([(x-w/2,38+Ri*c,29.05+Ti*h),(x+w/2,38+Ri*c,29.05+Ti*h),(x+w/2,38+Ro*c,29.05+To*h),(x-w/2,38+Ro*c,29.05+To*h)])
- return sweep(name,sec,m)
-xs=(-69.80,-67.0,-64.1,-58.8)
-support=0
-for k,x in enumerate(xs):
- for side in (-1,1):
-  yy=hit(bwall,(x,38,28.5),(0,side,0))
-  assert abs(abs(yy.y-38)-2.2)<.025
-  yw=38+side*2.29;yi=38+side*1.976
-  for a,b,R,W in ((27.385,27.62,1.925,.54),(27.62,28.92,1.976,.41),(28.92,29.065,1.946,.50)):
-   box(f'bay {k+1} {side:+} pier course {a:.3f}',x-W/2,x+W/2,min(yw,38+side*R),max(yw,38+side*R),a,b,stone[0 if W>.41 else 1])
-  assert abs(hit(bfloor,(x,yi,28.0),(0,0,-1)).z-27.4)<.035
-  support+=1
- for j in range(13):
-  q=math.pi/13;a=j*q+.006;b=(j+1)*q-.006
-  arc(f'bay {k+1} shaped voussoir {j+1}',x,.38 if j!=6 else .45,2.00 if j!=6 else 1.98,1.80 if j!=6 else 1.78,2.29,2.075,a,b,stone[(j*2+k)%3])
-  for aa in (a,(a+b)/2,b):
-   y=38+2.0*math.cos(aa);z=29.05+1.8*math.sin(aa)
-   r=hit(bwall,(x,y,z),(0,math.cos(aa),math.sin(aa)))
-   assert r and .02<(r-Vector((x,y,z))).length<.34
-   support+=1
- for e in (-1,1):
-  arc(f'bay {k+1} teal inlaid edge {e:+}',x+e*.212,.041,2.059,1.843,2.29,2.075,.021,math.pi-.021,stone[4],26)
- # Shielded waymark only on outer piers of alternating bays, leaving the corridor center clear.
- if k in (0,2):
-  for side in (-1,1):
-   def panel(n,x0,x1,a,b,z0,z1,m):
-    y0,y1=sorted((38+side*a,38+side*b));return box(f'bay {k+1} {side:+} {n}',x+x0,x+x1,y0,y1,z0,z1,m)
-   panel('bronze waymark cradle',-.135,.135,1.79,1.995,28.39,28.475,bronze)
-   panel('luminous inset',-.087,.087,1.810,1.951,28.475,28.725,glass)
-   for dx in (-.112,.112):panel('open shade bar',dx-.014,dx+.014,1.787,1.962,28.45,28.77,bronze)
-   panel('overhanging light hood',-.147,.147,1.751,1.995,28.723,28.794,bronze)
-   li=bpy.data.lights.new(f'S301 | bay {k+1} waymark glow {side:+}','POINT')
-   li.energy=24;li.color=(1.,.64,.27);li.shadow_soft_size=.16
-   lo=bpy.data.objects.new(li.name,li);lo.location=(x,38+side*1.64,28.57);C.objects.link(lo)
-clear=tree(mesh)
+S=bpy.context.scene;P=Path(sys.argv[-1]);dg=bpy.context.evaluated_depsgraph_get()
+old={o.name:(o.data.name if o.data else None,o.hide_render,tuple(tuple(r) for r in o.matrix_world)) for o in bpy.data.objects};assert len(old)==13922
+terrain=bpy.data.objects['V002 | western headland with solid rock shore']
+bt=BVHTree.FromPolygons([terrain.matrix_world@v.co for v in terrain.data.vertices],[tuple(p.vertices) for p in terrain.data.polygons])
+def land(x,y):
+ q=bt.ray_cast(Vector((x,y,70)),Vector((0,0,-1)),100)[0]
+ assert q is not None
+ return q.z
+sites=[(-185.0,-20.7,1.0),(-181.8,-16.8,.93),(-178.9,-19.6,.77),(-170.7,-15.3,.99),(-168.0,-12.3,1.06),(-157.8,-18.9,.86),(-152.8,-16.2,.75),(-149.8,-10.7,.92)]
 checks=0
-for i in range(151):
- x=-71.2+.092*i
- for j in range(17):
-  y=36.34+.2075*j
-  assert hit(clear,(x,y,27.405),(0,0,1)) is None or hit(clear,(x,y,27.405),(0,0,1)).z>=29.57,(x,y)
+for x,y,k in sites:
+ for j in range(12):
+  xx=x+2.15*k*math.cos(j*math.tau/12)+.23;yy=y+1.5*k*math.sin(j*math.tau/12)
+  q=S.ray_cast(dg,Vector((xx,yy,land(xx,yy)+2.5)),Vector((0,0,-1)))
+  assert q[0] and q[1].z<land(xx,yy)+.58,(xx,yy,q[4].name if q[0] else '')
   checks+=1
-for n,t in old.items():assert snap(bpy.data.objects[n])==t,n
-assert len(mesh)==104,(len(mesh),len(C.objects))
-q=dict(original_objects_preserved=len(old),new_closed_meshes=len(mesh),new_scene_point_lights=4,route_width_test_m=3.32,route_height_test_m=2.165,route_clearance_rays=checks,original_stone_bedding_and_floor_checks=support,rib_positions_x_m=list(xs))
-(P/'qa.json').write_text(json.dumps(q,indent=2)+'\n')
-bpy.context.preferences.filepaths.save_version=0
-bpy.ops.wm.save_as_mainfile(filepath=str(P/'candidate.blend'),compress=True)
-print(q)
+routes=[]
+for o in bpy.data.objects:
+ if o.type=='MESH' and not o.hide_render and not o.name.startswith('V008 | coastal rock blades') and any(t in o.name.lower() for t in ('path','road','walkway','footway','stair','approach','paving')):
+  vv=[o.matrix_world@v.co for v in o.data.vertices]
+  if vv and min(v.x for v in vv)<-146 and max(v.x for v in vv)>-190:
+   for p in vv:
+    if -190<p.x<-146 and -25<p.y<-6:routes.append(p)
+assert all((p.x-x)**2+(p.y-y)**2>(2.8*k)**2 for p in routes for x,y,k in sites)
+def material(n,c):
+ m=bpy.data.materials.new('S302 | '+n);m.diffuse_color=(*c,1);m.use_nodes=True
+ b=m.node_tree.nodes.get('Principled BSDF');b.inputs['Base Color'].default_value=(*c,1);b.inputs['Roughness'].default_value=.91
+ return m
+mats=[material(n,c) for n,c in [('Juniper silver tips',(.257,.356,.247)),('Juniper dull green',(.136,.238,.151)),('Juniper blue shade',(.094,.192,.158)),('Juniper bright ends',(.326,.369,.198)),('Peeling reddish bark',(.238,.135,.074))]]
+C=bpy.data.collections.new('S302 | Southwest juniper forest margin');S.collection.children.link(C)
+class Gen:
+ def __init__(self):self.v=[];self.f=[];self.mi=[]
+ def raw(self,v,f,m):
+  j=len(self.v);self.v.extend(v);self.f.extend(tuple(j+i for i in p) for p in f);self.mi.extend([m]*len(f))
+ def twig(self,p,q,r1,r2,m=4):
+  d=(q-p).normalized();u=d.cross(Vector((0,0,1)))
+  if u.length<.01:u=d.cross(Vector((1,0,0)))
+  u.normalize();v=d.cross(u);n=7
+  pts=[a+r*(math.cos(i*math.tau/n)*u+math.sin(i*math.tau/n)*v) for a,r in ((p,r1),(q,r2)) for i in range(n)]
+  self.raw(pts,[tuple(reversed(range(n))),tuple(range(n,n*2))]+[(i,(i+1)%n,(i+1)%n+n,i+n) for i in range(n)],m)
+ def leaflet(self,p,d,l,w,m):
+  u=d.cross(Vector((0,0,1))).normalized()
+  if u.length<.01:u=Vector((1,0,0))
+  v=d.cross(u).normalized();u*=w;v*=w*.54
+  self.raw([p-d*l,p+d*l,p+u,p+v,p-u,p-v],[(0,i,2+(i-1)%4) for i in range(2,6)]+[(1,2+(i-1)%4,i) for i in range(2,6)],m)
+ def save(self,n):
+  m=bpy.data.meshes.new(n);m.from_pydata(self.v,[],self.f)
+  for x in mats:m.materials.append(x)
+  for p,i in zip(m.polygons,self.mi):p.material_index=i
+  b=bmesh.new();b.from_mesh(m);bmesh.ops.recalc_face_normals(b,faces=list(b.faces));assert all(e.is_manifold for e in b.edges);b.to_mesh(m);b.free()
+  ob=bpy.data.objects.new(n,m);C.objects.link(ob)
+rng=random.Random(302)
+anchored=[]
+for idx,(x,y,k) in enumerate(sites):
+ z=land(x,y); bed=Vector((x,y,z-.22));G=Gen(); H=Gen()
+ G.twig(bed,Vector((x+.15*k,y,z+.43*k)),.075*k,.055*k)
+ for j in range(9):
+  a=j*math.tau/9+rng.uniform(-.22,.22)
+  radius=k*rng.uniform(1.12,1.67)
+  v=Vector((radius*math.cos(a),radius*.72*math.sin(a),0))
+  trunk=Vector((x+.15*k,y,z+.42*k))
+  elbow=Vector((x+.42*k,y,z+.67*k))+.45*v
+  end=Vector((x+.79*k,y,z+.76*k))+v
+  end.z=max(end.z,land(end.x,end.y)+.28)
+  G.twig(trunk,elbow,.052*k,.027*k);G.twig(elbow,end,.028*k,.011*k)
+  for sub in range(4):
+   t=(sub+1)/4
+   stem=elbow.lerp(end,.42*t+.36);m=stem+Vector((.32*k,rng.uniform(-.34,.34)*k,rng.uniform(.12,.28)*k))
+   G.twig(stem,m,.014*k,.004*k)
+   for n in range(37):
+    po=m+Vector((rng.triangular(-.39,.46,.06)*k,rng.triangular(-.31,.31,0)*k,rng.triangular(-.27,.25,.02)*k))
+    if po.z<land(po.x,po.y)+.06:continue
+    d=Vector((1,rng.uniform(-1.15,1.15),rng.uniform(-.24,.65))).normalized()
+    H.leaflet(po,d,k*rng.uniform(.089,.185),k*rng.uniform(.018,.038),rng.choices((0,1,2,3),(3,6,3,1))[0])
+ G.save(f'S302 | buried stem and branch fan {idx+1}')
+ H.save(f'S302 | silver windcomb crown {idx+1}')
+ anchored.append([x,y,round(z,4)])
+for n,v in old.items():
+ o=bpy.data.objects[n];assert v==(o.data.name if o.data else None,o.hide_render,tuple(tuple(r) for r in o.matrix_world))
+assert len(C.objects)==16
+(P/'qa.json').write_text(json.dumps(dict(original_objects_retained=len(old),closed_new_meshes=len(C.objects),footprint_rays=checks,route_vertices_in_check_window=len(routes),root_penetration_m=.22,sites=anchored),indent=2)+'\n')
+bpy.context.preferences.filepaths.save_version=0;bpy.ops.wm.save_as_mainfile(filepath=str(P/'candidate.blend'),compress=True)

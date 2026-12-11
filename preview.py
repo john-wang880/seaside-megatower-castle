@@ -1,23 +1,29 @@
-"""Matched proof images from the same position near the western entrance."""
 import bpy,sys
-from pathlib import Path
 from mathutils import Vector
-P=Path(sys.argv[-2]); S=bpy.context.scene
-C=bpy.data.collections.new('Temporary passage evidence');S.collection.children.link(C)
-for c in list(S.collection.children):
- if c!=C:S.collection.children.unlink(c)
-def tint(o,col):
- m=bpy.data.materials.new('Temporary evidence tint');m.diffuse_color=(*col,1)
+from pathlib import Path
+P=Path(sys.argv[-2]);s=bpy.context.scene
+C=bpy.data.collections.new('Temporary margin evidence');s.collection.children.link(C)
+for c in list(s.collection.children):
+ if c!=C:s.collection.children.unlink(c)
+def tint(o,color):
+ m=bpy.data.materials.new('Temporary margin display tint');m.diffuse_color=(*color,1)
  for i in range(len(o.data.materials)):o.data.materials[i]=m
 for o in bpy.data.objects:
- if o.name.startswith(('S301 |','V007 |','V020 candidate | west portal')):
+ if o.type!='MESH' or o.hide_render:continue
+ n=o.name
+ if n.startswith(('V002 | western headland','S88 | tree ','S88 | retained corridor wood','S98 | retained corridor needles','S302 |')) or (
+ any(x in n.lower() for x in ('grass','heath','fern','gorse','rowan','boulder','outcrop','rock blades'))
+ and not ('new' in n.lower() or 'tip' in n.lower())
+ and -206<o.matrix_world.translation.x<-136 and -40<o.matrix_world.translation.y<15):
+  if n.startswith('S88 | tree '):
+   vv=[o.matrix_world@Vector(x) for x in o.bound_box]
+   if min(q.x for q in vv)>-128 or max(q.x for q in vv)<-208 or min(q.y for q in vv)>28 or max(q.y for q in vv)<-39:continue
   C.objects.link(o);o.hide_render=False
-  if o.name.startswith('V007 | western'):tint(o,(.33,.381,.413))
-  if o.name.startswith('V007 | continuous'):tint(o,(.39,.372,.314))
-cam=bpy.data.objects.new('Temporary passage camera',bpy.data.cameras.new('Temporary passage lens'));C.objects.link(cam);S.camera=cam
-cam.location=(-72.2,37.78,28.75)
-cam.rotation_euler=(Vector((-60,38.13,29.3))-cam.location).to_track_quat('-Z','Y').to_euler()
-cam.data.lens=19;cam.data.clip_start=.06;cam.data.clip_end=140
-S.render.engine='BLENDER_WORKBENCH';S.render.resolution_x=1200;S.render.resolution_y=900;S.render.resolution_percentage=100
-sh=S.display.shading;sh.light='STUDIO';sh.studiolight_rotate_z=.26;sh.color_type='MATERIAL';sh.show_cavity=True;sh.cavity_type='BOTH';sh.curvature_ridge_factor=1.15;sh.curvature_valley_factor=1.0;sh.show_shadows=False;sh.show_specular_highlight=True;sh.background_type='WORLD'
-S.render.image_settings.file_format='PNG';S.render.filepath=str(P/sys.argv[-1]);bpy.ops.render.render(write_still=True)
+  if n.startswith('V002 | western'):tint(o,(.265,.298,.195))
+  if n.startswith(('S98 | retained','S88 | tree ')):
+   tint(o,(.081,.173,.127) if 'needle' in n else (.179,.115,.076))
+cam=bpy.data.objects.new('Temporary woodland camera',bpy.data.cameras.new('Temporary woodland lens'));C.objects.link(cam);s.camera=cam
+cam.location=(-172,-54,46);cam.rotation_euler=(Vector((-167,-11.2,25.1))-cam.location).to_track_quat('-Z','Y').to_euler();cam.data.type='ORTHO';cam.data.ortho_scale=45.5
+s.render.engine='BLENDER_WORKBENCH';s.render.resolution_x=1300;s.render.resolution_y=800;s.render.resolution_percentage=100
+sh=s.display.shading;sh.light='STUDIO';sh.studiolight_rotate_z=.52;sh.color_type='MATERIAL';sh.show_cavity=True;sh.cavity_type='WORLD';sh.show_shadows=True;sh.show_specular_highlight=True;sh.background_type='WORLD'
+s.render.image_settings.file_format='PNG';s.render.filepath=str(P/sys.argv[-1]);bpy.ops.render.render(write_still=True)
