@@ -1,3 +1,0 @@
-# S303 — Pantry service passage ceiling
-Adds a continuous limestone and bronze cove along both passage walls, eight shielded warm lights and eight crosswise ceiling timbers. The old ceiling, light fitting, door, jambs and paving remain intact. The wider temporary passing bay and the corridor between kitchen and stores were not reconfigured. Static modeling only. The paired images are Workbench geometry previews, not a measurement of illumination.
-`build.py` takes the exact verified S302 blend and an output directory after `--`; `preview.py` takes the PNG path after `--`. Native geometry and QA are reproducible with Blender 5.2.3 LTS.
