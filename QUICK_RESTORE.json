@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "kind": "optional_exact_recovery_shortcut",
+  "status": "COMPLETE",
+  "source_stage": "S320",
+  "target_stage": "S330",
+  "source_native_sha256": "5d66803e66cf2217a2d706220e909ecb3095adf634abdcb14395ad6c0aee2fbc",
+  "source_raw_sha256": "9e201b535825cadafc9c2f272e7cee35b1a86a4796223c07bac0930804351684",
+  "target_native_sha256": "68b160683c0ad7a87a23f9d96e47964ac60fe9cd57f7ba66725a5602d63eb955",
+  "target_raw_sha256": "74c69b092b4584fc5ea5f416e4ad520f284eaab15b7ad0a8f68e2b809a34b262",
+  "patch_bytes": 3474444,
+  "patch_sha256": "9a65f65b0dd1a81e397260cce089c7c953611e01cba2e71b06a4566854e3088e",
+  "parts": [
+    {
+      "path": "quick_parts/rollup-001.bin",
+      "bytes": 275000,
+      "git_blob_sha": "f184e56464b25f0591cb84170bb6dfe56199c65f",
+      "sha256": "2b70f066c4f06454f2e9da1e524eac4dc2d48ae212f0e3af97a0ee6f2f4929c1"
+    },
+    {
+      "path": "quick_parts/rollup-002.bin",
+      "bytes": 275000,
+      "git_blob_sha": "71ae2d56b24670b996fee7dfb9db178354a37fd1",
+      "sha256": "9310342a850d6126094313cf9f4556e85f6463dda4ac3a7360660c76e865fd78"
+    },
+    {
+      "path": "quick_parts/rollup-003.bin",
+      "bytes": 275000,
+      "git_blob_sha": "485bc16efaa51cc8c3b7dc466778db328ce24833",
+      "sha256": "670748007ab3259567db230e6670ae603b81cde2deb27bf08ca669285d5759d8"
+    },
+    {
+      "path": "quick_parts/rollup-004.bin",
+      "bytes": 275000,
+      "git_blob_sha": "7b378acc775ac0bcc08629564b5b8dfeb78e787d",
+      "sha256": "a268d57c22ca50f6524999ab53e13140bef204464f456ac88b4449604124966a"
+    },
+    {
+      "path": "quick_parts/rollup-005.bin",
+      "bytes": 275000,
+      "git_blob_sha": "9d88f385e6b4b6aacbb56c129d6c51982e29eb5f",
+      "sha256": "aa6fe32a047b8a7b6189288fa7e4e1409f104ed5a614de0af447a20cfc2c42bd"
+    },
+    {
+      "path": "quick_parts/rollup-006.bin",
+      "bytes": 275000,
+      "git_blob_sha": "431b39a443ec0440fc60c9b5498f4d763350c17d",
+      "sha256": "caa9944d5b8313e63b8df09717af2b8a0f42891f3d35ff2ab63a53c46c5b1741"
+    },
+    {
+      "path": "quick_parts/rollup-007.bin",
+      "bytes": 275000,
+      "git_blob_sha": "6410f31f5ec6e3be1dbbee4b60ba7e371c745c5a",
+      "sha256": "1eb7e15d4da6b304c387d3274b83824b0de728bef89848ecfb0eef0073e58a58"
+    },
+    {
+      "path": "quick_parts/rollup-008.bin",
+      "bytes": 275000,
+      "git_blob_sha": "b76950ff9ac36ec155c6b595bd5d08b8d206d3e1",
+      "sha256": "f6dc830bff59833154b4030cb32462effc74be0ee3c055473121cf008b7171d5"
+    },
+    {
+      "path": "quick_parts/rollup-009.bin",
+      "bytes": 275000,
+      "git_blob_sha": "4fb9fc1ee99a06bf29f61596f2654895dc11045b",
+      "sha256": "5ef025f2a8080be82fa76f44e6c7d06073f027b0799a7c7bb45e9cf03b6677b2"
+    },
+    {
+      "path": "quick_parts/rollup-010.bin",
+      "bytes": 275000,
+      "git_blob_sha": "5493c0667620837084401c3beccbe2b9d5963bcb",
+      "sha256": "ca4e94d5289d30d5a86ee4ecef1e3a58cff202acf247de16f0329c9e540eb20c"
+    },
+    {
+      "path": "quick_parts/rollup-011.bin",
+      "bytes": 275000,
+      "git_blob_sha": "9148d1a51efd852b3cf4976aa11415cd2bd28185",
+      "sha256": "0070200602ca1f6c85f84f931cadaa77ba3a8470df150b3fbff53a2c6417102e"
+    },
+    {
+      "path": "quick_parts/rollup-012.bin",
+      "bytes": 275000,
+      "git_blob_sha": "2b915556a04c17b853cf067b1267505ca0f32d74",
+      "sha256": "632deb781526d79aab05404feda4d0ff989de61db3e7003014b758a0ec9d060f"
+    },
+    {
+      "path": "quick_parts/rollup-013.bin",
+      "bytes": 174444,
+      "git_blob_sha": "6456679f12f8e76afd61225b86f63b7f0cb68afc",
+      "sha256": "7d5196c9583de35f5ffd4e43156d2b41ecdcf36779f0d3210306dd0ee5be8f0c"
+    }
+  ],
+  "ordinary_transport_bytes": 32040961,
+  "source_verified_shortcut_commit": "d4a3210532527f02cb8d023f1d28462d2c8c8096",
+  "target_complete_commit": "3e592fac6e391d5a6429a1259b2cd98fa7e94a7f",
+  "staging_commit": "c79ee3160f92d6c5991724a75c45a3453707256f",
+  "verification": {
+    "cold_git_entries": 16,
+    "reconstructed_native_byte_identical": true,
+    "source_and_target_raw_sha256_verified": true,
+    "individual_stage_history_preserved": true,
+    "privacy_basis": "exact reconstruction of independently privacy-scanned native"
+  }
+}
