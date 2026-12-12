@@ -1,29 +1,33 @@
 import bpy,sys,json,math,bmesh
 from mathutils import Vector
-from mathutils.bvhtree import BVHTree
 from pathlib import Path
 s=bpy.context.scene;d=bpy.context.evaluated_depsgraph_get();q=json.loads(Path(sys.argv[-1]).read_text())
-new=[o for o in s.objects if o.name.startswith('S334 | ')]
+new=[o for o in s.objects if o.name.startswith('S335 | ')]
 assert len(new)==q['new_closed_meshes'] and len(s.objects)==q['prior_objects']+len(new)
-t=bpy.data.objects['V002 | western headland with solid rock shore'];G=BVHTree.FromPolygons([t.matrix_world@v.co for v in t.data.vertices],[tuple(f.vertices) for f in t.data.polygons])
-def floor(x,y):
- p,*_=G.ray_cast(Vector((x,y,50)),Vector((0,0,-1)),47)
- assert p is not None
- return p.z
-n=0;seats=0
 for o in new:
  b=bmesh.new();b.from_mesh(o.data);assert all(e.is_manifold for e in b.edges);b.free()
- if 'grounded leader' in o.name or 'exposed root' in o.name:
-  lo=min((v.co for v in o.data.vertices),key=lambda p:p.z-floor(p.x,p.y))
-  assert lo.z<=floor(lo.x,lo.y)-.045,(o.name,lo)
-  seats+=1
-for i in range(61):
- y=10.7+i*.257
- center=-132.63+.075*(y-17)+.32*math.sin((y-14)*.32)
+def ray(x,y,z,a,dis):
+ h,p,n,i,o,m=s.ray_cast(d,Vector((x,y,z)),Vector(a),distance=dis)
+ return p if h else None,o
+def smooth(t):t=max(0,min(1,t));return t*t*(3-2*t)
+def center(y):return 80.74-.52*(1-smooth((y-16.1)/8.7))
+n=0;step=0;near={}
+for i in range(65):
+ y=14.62+i*(12.03/64)
  for j in range(-4,5):
-  x=center+j*.30;z=floor(x,y)
-  h,p,a,b,o,m=s.ray_cast(d,Vector((x,y,z+.055)),Vector((0,0,1)),distance=1.98)
-  assert not (h and o.name.startswith('S334 | ')),(x,y,p,o)
-  n+=1
-assert seats==42
-print('COLD_ALDER_EDGE',len(new),seats,n)
+  x=center(y)+j*.242
+  p,o=ray(x,y,29.25,(0,0,-1),.65)
+  assert p and 28.797<=p.z<=28.855,(x,y,p,o)
+  if 15.04<y<25.9:assert o.name.startswith('S335 | Continuous'),(x,y,p,o)
+  head,oh=ray(x,y,p.z+.043,(0,0,1),2.03)
+  assert head is None,(x,y,head,oh)
+  if j in near:step=max(step,abs(p.z-near[j]))
+  near[j]=p.z;n+=1
+assert step<.018,step
+pair=[]
+for j in range(-5,6):
+ x=80.74+j*.203
+ a,_=ray(x,26.491,29.19,(0,0,-1),.64);b,_=ray(x,26.510,29.19,(0,0,-1),.64)
+ assert a and b and abs(a.z-b.z)<.018,(a,b)
+ pair.append(abs(a.z-b.z))
+print('COLD_LIGHT_COURT',len(new),n,step,max(pair))
