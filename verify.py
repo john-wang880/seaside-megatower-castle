@@ -1,35 +1,28 @@
-import bpy,sys,json,bmesh
-from pathlib import Path
+import bpy,bmesh,json,sys,math
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
+from pathlib import Path
 q=json.loads(Path(sys.argv[sys.argv.index('--')+1]).read_text())
-c=bpy.data.collections['S318 | Tidehall paired serving alcoves']
-assert len(c.objects)==q['new_manifold_solids'] and len(bpy.data.objects)==q['current_object_count']
-assert len(bpy.data.objects)-len(c.objects)==q['original_object_count']
-assert len([o for o in bpy.data.objects if o.name.startswith('S99 | niche chased tide emblem')])==3
-assert bpy.data.objects.get('S99 | long oak banquet table slab') and any(o.name.startswith('S317 |') for o in bpy.data.objects)
-trees=[]
+c=bpy.data.collections['S319 | Tide-apse at the family grotto']
+assert len(bpy.data.objects)==q['old_objects']+q['new_closed_manifold_meshes']
+assert len(c.objects)==q['new_closed_manifold_meshes']
+pts=[]; faces=[]
 for o in c.objects:
+ assert o.type=='MESH' and not o.hide_render and len(o.data.materials)==1
  bm=bmesh.new();bm.from_mesh(o.data)
- assert bm.calc_volume(signed=True)>0 and all(e.is_manifold for e in bm.edges);bm.free()
- vv=[o.matrix_world@a.co for a in o.data.vertices]
- assert max(v.y for v in vv)<51.70
- trees.append((o.name,BVHTree.FromPolygons(vv,[list(p.vertices) for p in o.data.polygons])))
-def hit(pt,d,dist):
- a=[]
- for n,b in trees:
-  q=b.ray_cast(pt,d,dist)
-  if q[0] is not None:a.append((q[3],n,q[0]))
- return min(a,default=(dist,'',None))
+ assert all(e.is_manifold for e in bm.edges) and bm.calc_volume(signed=True)>0
+ bm.free()
+ z=len(pts);pts.extend(o.matrix_world@v.co for v in o.data.vertices);faces.extend([z+i for i in p.vertices] for p in o.data.polygons)
+t=BVHTree.FromPolygons(pts,faces)
 n=0
-for x in (29.65,36.30):
- for i in range(27):
-  for j in range(5):
-   zz,nn,p=hit((x-.473+i*.0366,51.317+j*.0726,41.06),(0,0,-1),.40)
-   assert 'Continuous chamfered serving surface' in nn and abs(p.z-40.907)<.001
-   n+=1
-for i in range(31):
- for j in range(3):
-  x=28.55+i*.31;y=51.745+j*.22
-  assert hit((x,y,42.15),(0,0,-1),2.1)[2] is None
-print(f'S318 validated: {n} independent countertop probes; 93 aisle probes; all new geometry manifold.')
+# Distinct horizontal queries from the basin toward the ceramic surface.
+for j in range(11):
+ for i in range(17):
+  hit=t.ray_cast(Vector((30.26+i*.065,62.24,29.80+j*.075)),Vector((0,1,0)),.6)[3]
+  assert hit is not None and .44<hit<.53
+  n+=1
+# Wet steps, static pool and privacy leaf are inherited unmodified.
+for name in ('S100 | continuous stepped basin foundation','S100 | west privacy gate solid opaque oak leaf','S100 | water surface static only','S100 | continuous barrel vault stone backing'):
+ assert bpy.data.objects.get(name) is not None
+assert max(v.y for v in pts)<62.82
+print('S319 independent reopen: meshes',len(c.objects),'ceramic-facing probes',n)
