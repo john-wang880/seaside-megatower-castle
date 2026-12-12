@@ -38,3 +38,4 @@ m=dict(stage=stage,status='INCOMPLETE',base_commit=base_commit,base_native_sha25
 (D/'MANIFEST.json').write_text(json.dumps(m,indent=2,sort_keys=True)+'\n')
 print(json.dumps(m))
 
+
