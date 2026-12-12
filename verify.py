@@ -1,33 +1,29 @@
-import bpy,sys,json,bmesh,math
+import bpy,sys,json,math,bmesh
 from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 from pathlib import Path
-q=json.loads(Path(sys.argv[-1]).read_text());s=bpy.context.scene;d=bpy.context.evaluated_depsgraph_get()
-new=[o for o in s.objects if o.name.startswith('S333 | ')]
+s=bpy.context.scene;d=bpy.context.evaluated_depsgraph_get();q=json.loads(Path(sys.argv[-1]).read_text())
+new=[o for o in s.objects if o.name.startswith('S334 | ')]
 assert len(new)==q['new_closed_meshes'] and len(s.objects)==q['prior_objects']+len(new)
+t=bpy.data.objects['V002 | western headland with solid rock shore'];G=BVHTree.FromPolygons([t.matrix_world@v.co for v in t.data.vertices],[tuple(f.vertices) for f in t.data.polygons])
+def floor(x,y):
+ p,*_=G.ray_cast(Vector((x,y,50)),Vector((0,0,-1)),47)
+ assert p is not None
+ return p.z
+n=0;seats=0
 for o in new:
- bm=bmesh.new();bm.from_mesh(o.data);assert all(e.is_manifold for e in bm.edges);bm.free()
-def ray(x,y,z,di,L):
- h,p,n,k,o,m=s.ray_cast(d,Vector((x,y,z)),Vector(di),distance=L)
- return (p,o) if h else (None,None)
-fa=0
-for i in range(17):
- for j in range(18):
-  x=17.65+1.17*(i+.21)/17;y=61.91+2.66*(j+.43)/18
-  p,o=ray(x,y,29.72,(0,0,-1),1.1)
-  assert p and abs(p.z-29.008)<.003 and o.name=='S89 | owners bedroom floor border',(x,y,p,o)
-  head,o=ray(x,y,p.z+.045,(0,0,1),1.99)
-  assert head is None,(x,y,head,o)
-  fa+=1
-checks=[]
-for i in range(8):
- for j in range(7):
-  x=19.325-.076+i*.152/7;y=63.24-.105+j*.21/6
-  p,o=ray(x,y,30.18,(0,0,-1),.62)
-  assert p and 'Open glazed earthenware' in o.name or p and 'drain medallion' in o.name,(p,o)
-  assert 29.735<p.z<29.785,(p,o)
-  checks.append(p.z)
-for i in range(11):
- y=62.45+(64.02-62.45)*i/10
- p,o=ray(18.75,y,29.065,(1,0,0),1.3)
- assert p and o.name.startswith('S333 | Continuous floor'),(p,o)
-print('COLD_WASH_BAY',len(new),fa,len(checks),max(checks)-min(checks))
+ b=bmesh.new();b.from_mesh(o.data);assert all(e.is_manifold for e in b.edges);b.free()
+ if 'grounded leader' in o.name or 'exposed root' in o.name:
+  lo=min((v.co for v in o.data.vertices),key=lambda p:p.z-floor(p.x,p.y))
+  assert lo.z<=floor(lo.x,lo.y)-.045,(o.name,lo)
+  seats+=1
+for i in range(61):
+ y=10.7+i*.257
+ center=-132.63+.075*(y-17)+.32*math.sin((y-14)*.32)
+ for j in range(-4,5):
+  x=center+j*.30;z=floor(x,y)
+  h,p,a,b,o,m=s.ray_cast(d,Vector((x,y,z+.055)),Vector((0,0,1)),distance=1.98)
+  assert not (h and o.name.startswith('S334 | ')),(x,y,p,o)
+  n+=1
+assert seats==42
+print('COLD_ALDER_EDGE',len(new),seats,n)
