@@ -1,28 +1,21 @@
-import bpy,bmesh,json,sys,math
+import bpy,bmesh,json,sys
+from pathlib import Path
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-from pathlib import Path
-q=json.loads(Path(sys.argv[sys.argv.index('--')+1]).read_text())
-c=bpy.data.collections['S319 | Tide-apse at the family grotto']
-assert len(bpy.data.objects)==q['old_objects']+q['new_closed_manifold_meshes']
-assert len(c.objects)==q['new_closed_manifold_meshes']
-pts=[]; faces=[]
-for o in c.objects:
- assert o.type=='MESH' and not o.hide_render and len(o.data.materials)==1
- bm=bmesh.new();bm.from_mesh(o.data)
- assert all(e.is_manifold for e in bm.edges) and bm.calc_volume(signed=True)>0
- bm.free()
- z=len(pts);pts.extend(o.matrix_world@v.co for v in o.data.vertices);faces.extend([z+i for i in p.vertices] for p in o.data.polygons)
-t=BVHTree.FromPolygons(pts,faces)
-n=0
-# Distinct horizontal queries from the basin toward the ceramic surface.
-for j in range(11):
- for i in range(17):
-  hit=t.ray_cast(Vector((30.26+i*.065,62.24,29.80+j*.075)),Vector((0,1,0)),.6)[3]
-  assert hit is not None and .44<hit<.53
-  n+=1
-# Wet steps, static pool and privacy leaf are inherited unmodified.
-for name in ('S100 | continuous stepped basin foundation','S100 | west privacy gate solid opaque oak leaf','S100 | water surface static only','S100 | continuous barrel vault stone backing'):
- assert bpy.data.objects.get(name) is not None
-assert max(v.y for v in pts)<62.82
-print('S319 independent reopen: meshes',len(c.objects),'ceramic-facing probes',n)
+q=json.loads(Path(sys.argv[sys.argv.index('--')+1]).read_text());coll=bpy.data.collections['S320 | West headland broken bedding']
+assert len(bpy.data.objects)==q['old_objects']+6 and len(coll.objects)==6
+def tree(o):
+ return BVHTree.FromPolygons([o.matrix_world@v.co for v in o.data.vertices],[list(p.vertices) for p in o.data.polygons])
+host=tree(bpy.data.objects[q['ground']]);n=0;exposed=0
+for o in coll.objects:
+ bm=bmesh.new();bm.from_mesh(o.data);assert all(e.is_manifold for e in bm.edges) and bm.calc_volume(signed=True)>1;bm.free()
+ lower=len(o.data.vertices)//2;vv=o.data.vertices
+ for v in list(vv)[lower+6::26]:
+  a=v.co;z=host.ray_cast(Vector((a.x,a.y,23)),Vector((0,0,-1)),30)[0]
+  assert z and 1.14<z.z-a.z<1.16;n+=1
+ for v in list(vv)[6:lower:26]:
+  a=v.co;z=host.ray_cast(Vector((a.x,a.y,23)),Vector((0,0,-1)),30)[0]
+  if a.z-z.z>.3:exposed+=1
+assert exposed>100
+assert all(-54 < v.co.x < -40 and -110 < v.co.y < -81 for o in coll.objects for v in o.data.vertices)
+print('S320 independent reopen: host depth',n,'exposed crown samples',exposed)
