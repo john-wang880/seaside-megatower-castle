@@ -1,40 +1,38 @@
-import bpy,sys,json
+"""Independently reopen the confirmed scene and check top exposure and anchor points."""
+import bpy,bmesh,json,sys
 from mathutils import Vector as V
 s=bpy.context.scene;d=bpy.context.evaluated_depsgraph_get()
-mode,out=sys.argv[sys.argv.index('--')+1:]
-def ray(x,y,z,dr=(0,0,-1),dist=2.4):
- ok,l,_,_,o,_=s.ray_cast(d,V((x,y,z)),V(dr),distance=dist)
- return (o.name, tuple(round(v,5) for v in l)) if ok else None
-def grid(a,b,n):return [a+(b-a)*i/(n-1) for i in range(n)]
-# The east two sills, and the route south of their niches, separate from the furniture zone.
-cs=[28.5,37.5];seat=[];floor=[];wall=[];view=[];cubby=[];foot=[];head=[]
-for c in cs:
- for x in grid(c-.88,c+.88,13):
-  for y in grid(59.695,59.97,7):
-   r=ray(x,y,42.05); assert r and ((39.995<=r[1][2]<=40.020) if mode=='base' else (r[0].startswith('S336 | Sea-blue fitted cushion') and 40.56<r[1][2]<40.601)),(x,y,r)
-   seat.append(r)
- for x in grid(c-1.05,c+1.05,15):
-  for y in grid(58.51,59.58,9):
-   r=ray(x,y,42.15);assert r and abs(r[1][2]-40)<.025,(x,y,r)
-   floor.append(r)
-   # If the baseline had high geometry anywhere in this corridor, preserve it exactly.
-   head.append(ray(x,y,r[1][2]+.042,(0,0,1),1.97))
- for x in grid(c-.9,c+.9,10):
-  for z in grid(40.56,40.79,6):
-   r=ray(x,60.13,z,(0,1,0),.44);assert r and (('north low wall' in r[0]) if mode=='base' else r[0].startswith(('S336 | Wall-following','S336 | Raised tidal','S336 | Bronze crest','S336 | Carved arm'))),(x,z,r)
-   wall.append(r)
- for x in grid(c-.70,c+.70,9):
-  for z in grid(41.29,42.25,7):
-   if abs(x-c)<.08:continue
-   r=ray(x,59.35,z,(0,1,0),4);assert not r or not r[0].startswith('S336 | '),(x,z,r)
-   view.append(r)
- if mode=='new':
-  for x in (c-.93,c,c+.93):
-   r=ray(x,59.64,40.048,(0,1,0),.24);assert r and r[0].startswith('S336 | Shellstone ground shoe'),r
-   foot.append(r)
-  for x in (c-.68,c-.46,c-.24,c+.24,c+.46,c+.68):
-   for z in (40.23,40.30,40.37):
-    r=ray(x,59.589,z,(0,1,0),1.1);assert r and r[0].startswith('S336 | Recess dark timber back') and r[1][1]>60.24,(x,z,r)
-    cubby.append(r)
-json.dump(dict(seat=seat,floor=floor,wall=wall,view=view,head=head,foot=foot,cubby=cubby),open(out,'w'),ensure_ascii=False,sort_keys=True)
-print('PASS',mode,len(seat),len(floor),len(wall),len(view))
+inp,out=sys.argv[sys.argv.index('--')+1:]
+a=json.load(open(inp));prefix='S337 | '
+def ray(x,y,z=43):
+ h,p,_,_,o,_=s.ray_cast(d,V((x,y,z)),V((0,0,-1)),distance=65)
+ return (o.name,round(p.z,5)) if h else (None,None)
+def sample_count(n):return len([o for o in s.objects if o.name.startswith(n)])
+anchored=0;visible=[];before=[]
+for n in a['probes']:
+ o=s.objects[n['name']]
+ assert o.type=='MESH' and len(o.data.vertices)==73
+ bm=bmesh.new();bm.from_mesh(o.data)
+ assert all(e.is_manifold for e in bm.edges) and bm.calc_volume(signed=True)>.001
+ bm.free()
+ assert len(n['foot'])==12
+ for k,(x,y,g,z) in enumerate(n['foot']):
+  v=o.matrix_world@o.data.vertices[k].co
+  assert abs(v.x-x)<.00002 and abs(v.y-y)<.00002 and abs(v.z-z)<.00002
+  assert .29<=g-v.z<=.70
+  anchored+=1
+ h=[]
+ for x,y,g in n['samples']:
+  hit,z=ray(x,y)
+  h.append(round(z-g,4) if hit and hit.startswith(prefix) else None)
+ visible.append((n['name'],h))
+for x,y,o,z in a['guard_band']:
+ obs=ray(x,y,51)
+ assert obs==(o,z),(x,y,obs,o,z)
+ before.append(obs)
+vb=[(n,sum(q is not None and q>.20 for q in h)) for n,h in visible]
+ribs=[h for n,h in vb if 'Bedrock rib' in n]; assert len(ribs)==9 and min(ribs)>=3,ribs
+overview=dict(total_scene_objects=len(s.objects),new_meshes=sample_count(prefix),seated_lower_ring_vertices=anchored,preserved_upper_approach_samples=len(before),major_bedrock_ribs=len(ribs),major_rib_minimum_visible_samples=min(ribs),talus_meshes=sample_count(prefix+'Lower fracture talus'),maximum_sampled_raise_m=max(q for _,h in visible for q in h if q is not None),top_exposure=visible)
+assert overview['new_meshes']==a['added_meshes']
+json.dump(overview,open(out,'w'),indent=2,sort_keys=True)
+print({k:v for k,v in overview.items() if k!='top_exposure'})
