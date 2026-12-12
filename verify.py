@@ -1,30 +1,35 @@
 import bpy,sys,json,bmesh
-from mathutils.bvhtree import BVHTree
 from pathlib import Path
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 q=json.loads(Path(sys.argv[sys.argv.index('--')+1]).read_text())
-c=bpy.data.collections['S317 | South meadow coast-path resting bay']; p=next(o for o in bpy.data.objects if 'continuous stone fines' in o.name)
-assert len(bpy.data.objects)==q['scene_objects']==q['previous_objects']+len(c.objects)
-assert len(c.objects)==q['new_closed_solids']
-assert any(o.name.startswith('S316 |') for o in bpy.data.objects) and any(o.name.startswith('S176 |') for o in bpy.data.objects)
+c=bpy.data.collections['S318 | Tidehall paired serving alcoves']
+assert len(c.objects)==q['new_manifold_solids'] and len(bpy.data.objects)==q['current_object_count']
+assert len(bpy.data.objects)-len(c.objects)==q['original_object_count']
+assert len([o for o in bpy.data.objects if o.name.startswith('S99 | niche chased tide emblem')])==3
+assert bpy.data.objects.get('S99 | long oak banquet table slab') and any(o.name.startswith('S317 |') for o in bpy.data.objects)
+trees=[]
 for o in c.objects:
  bm=bmesh.new();bm.from_mesh(o.data)
  assert bm.calc_volume(signed=True)>0 and all(e.is_manifold for e in bm.edges);bm.free()
-pt=BVHTree.FromPolygons([p.matrix_world@v.co for v in p.data.vertices],[tuple(f.vertices) for f in p.data.polygons])
-ss=bpy.context.scene; dg=bpy.context.evaluated_depsgraph_get(); sg=q['edge_sign']
-def sr(x,y):
- z=18.
- for tries in range(12):
-  h,co,no,fi,o,ma=ss.ray_cast(dg,(x,y,z),(0,0,-1),distance=20)
-  assert h
-  if not o.name.startswith('S104 | old meadow exact outside scoped grass tips'):return co.z,o.name
-  z=co.z-.0005
- raise AssertionError((x,y,'grass stack'))
+ vv=[o.matrix_world@a.co for a in o.data.vertices]
+ assert max(v.y for v in vv)<51.70
+ trees.append((o.name,BVHTree.FromPolygons(vv,[list(p.vertices) for p in o.data.polygons])))
+def hit(pt,d,dist):
+ a=[]
+ for n,b in trees:
+  q=b.ray_cast(pt,d,dist)
+  if q[0] is not None:a.append((q[3],n,q[0]))
+ return min(a,default=(dist,'',None))
 n=0
+for x in (29.65,36.30):
+ for i in range(27):
+  for j in range(5):
+   zz,nn,p=hit((x-.473+i*.0366,51.317+j*.0726,41.06),(0,0,-1),.40)
+   assert 'Continuous chamfered serving surface' in nn and abs(p.z-40.907)<.001
+   n+=1
 for i in range(31):
- y=q['site_y']-2.14+4.28*i/30
- hits=[x/10 for x in range(-1665,-1290) if pt.ray_cast((x/10,y,18),(0,0,-1),20)[0] is not None]
- e=(max(hits) if sg>0 else min(hits));near,nm=sr(e-.30*sg,y)
- assert nm==p.name
- for d in (.21,.47,.73,.99,1.19):
-  z,nm=sr(e+d*sg,y);assert nm.startswith('S317 |') and abs(z-near)<.25,(i,d,z,near,nm);n+=1
-print(f'S317 verified from cold restore: {n} bay probes, 31 route probes, all solids manifold.')
+ for j in range(3):
+  x=28.55+i*.31;y=51.745+j*.22
+  assert hit((x,y,42.15),(0,0,-1),2.1)[2] is None
+print(f'S318 validated: {n} independent countertop probes; 93 aisle probes; all new geometry manifold.')
