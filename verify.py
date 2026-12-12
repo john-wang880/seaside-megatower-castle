@@ -1,21 +1,24 @@
 import bpy,bmesh,json,sys
-from pathlib import Path
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-q=json.loads(Path(sys.argv[sys.argv.index('--')+1]).read_text());coll=bpy.data.collections['S320 | West headland broken bedding']
-assert len(bpy.data.objects)==q['old_objects']+6 and len(coll.objects)==6
-def tree(o):
- return BVHTree.FromPolygons([o.matrix_world@v.co for v in o.data.vertices],[list(p.vertices) for p in o.data.polygons])
-host=tree(bpy.data.objects[q['ground']]);n=0;exposed=0
-for o in coll.objects:
- bm=bmesh.new();bm.from_mesh(o.data);assert all(e.is_manifold for e in bm.edges) and bm.calc_volume(signed=True)>1;bm.free()
- lower=len(o.data.vertices)//2;vv=o.data.vertices
- for v in list(vv)[lower+6::26]:
-  a=v.co;z=host.ray_cast(Vector((a.x,a.y,23)),Vector((0,0,-1)),30)[0]
-  assert z and 1.14<z.z-a.z<1.16;n+=1
- for v in list(vv)[6:lower:26]:
-  a=v.co;z=host.ray_cast(Vector((a.x,a.y,23)),Vector((0,0,-1)),30)[0]
-  if a.z-z.z>.3:exposed+=1
-assert exposed>100
-assert all(-54 < v.co.x < -40 and -110 < v.co.y < -81 for o in coll.objects for v in o.data.vertices)
-print('S320 independent reopen: host depth',n,'exposed crown samples',exposed)
+from pathlib import Path
+q=json.loads(Path(sys.argv[sys.argv.index('--')+1]).read_text())
+l=bpy.data.collections['S321 | Shellstone vault over the household threshold']
+assert len(l.objects)==q['new_closed_manifold_meshes'] and len(bpy.data.objects)==q['old_objects']+len(l.objects)
+V=[];F=[]
+for o in l.objects:
+ bm=bmesh.new();bm.from_mesh(o.data)
+ assert all(e.is_manifold for e in bm.edges) and bm.calc_volume(signed=True)>0
+ bm.free();n=len(V);V.extend(o.matrix_world@v.co for v in o.data.vertices);F.extend([[n+i for i in p.vertices] for p in o.data.polygons])
+t=BVHTree.FromPolygons(V,F)
+assert min(a.z for a in V)>31.34
+assert max(a.z for a in V)<32.106
+for k in range(31):
+ y=42.23+.099*k
+ for j in range(9):
+  x=5.96+.14*j
+  hit=t.ray_cast(Vector((x,y,31.23)),Vector((0,0,1)),1)[0]
+  assert hit is not None and hit.z>31.39,(x,y,hit)
+for name in ('S89 | north wing continuous floor','S89 | west corridor interior lining','S89 | private wing corridor wall pier','S89 | ceiling lantern 0 warm face'):
+ assert bpy.data.objects.get(name) is not None
+print('S321 cold geometry: 279 continuous soffit queries and retained floor, walls, lantern')
