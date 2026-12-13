@@ -1,7 +1,11 @@
-# S346 — Owner's wing warmstone alcove
+# S347 | North-east wave-cut headland
 
-A formerly empty three-metre length of the private wing's west wall now has a stone inglenook with two fitted seats. The pale hand-cut arch, deep slate mouth, and amber cells give the alcove its own silhouette and a place to sit before reaching the north writing corner. The core ends within the new stonework: it does not perforate the old wall. This is fixed fantasy scenery. It does not model heat, fire, airflow, or a working fireplace.
+A 28 m reach of the north-east-facing shore of the western headland is reprofiled as four dipping slate ledges. The broad wet toe projects into the sea, while the three higher ledges have staggered joints, roughened edges and shallower projections back into the wooded bluff. The existing cliff mesh is retained; the new closed masses are keyed into its seaward face. This is static geology, not an access path or a water simulation.
 
-The model retains the existing outer wall, flooring, bedroom door, writing furniture, bed and privacy partition. The new work occupies x7.605–8.70, y60.89–63.91. The checked walking strip to its east remains at its original level and clear to the tested height.
-
-For exact recovery, run `python restore.py S345.blend restored` with the verified S345 native file. The standalone ZIP contains the editable Blender scene, build and preview scripts, matched images and verification data. The inspection view is not saved to the model.
+The verified S346 native is the input. Build with Blender 5.2.3:
+```sh
+blender -b S346.blend -t 4 --python-exit-code 3 --python build.py -- output
+blender -b output/candidate.blend -t 4 --python-exit-code 3 --python preview.py -- after.png
+python restore.py S346.blend restored
+```
+The paired views use the same fixed camera and lighting. Geometry checks cover 28 closed positive-volume blocks, terrain penetration at all 28 midpoints, and 84 exposed ramp probes. All pre-existing objects must retain their geometry, transforms and material assignments. No terrain is removed and no woodland paths, steps, or residential rooms are rerouted.
