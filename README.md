@@ -1,7 +1,7 @@
-# S358 | Saddle path rest turnout
+# S359 | Guest chamber entrance
 
-An off-path stone landing now opens on the east side of the existing S234 contour walk. It begins at the old walking surface, broadens into a shallow fan and stops at a fitted cedar sitting ledge backed by a low rail. The approach stays open. The area uses shellstone edging and slate like nearby buildings and sits within the old woodland rather than displacing it.
+A dressed stone and sea-blue surround distinguishes the guest chamber from the other crosshall doorways. Tall shellstone jambs hold narrow glazed inserts. A slim shellstone and bronze cap ties them together just above the old lintel, below the retained carved canopy and bearings. The original doorway remains an opening through the wall, with its existing door parked open on the room side. The hall is unchanged outside the immediate surround.
 
-The original main path, trees and terrain are retained. Both the path and the new spur were checked with local floor and overhead probes. The rendered bench and rail are static; the model is not a structural, accessible-route, or guardrail certification. Matched before/after previews use the same temporary views and swatches.
+The finish is static geometry. The measured passage through the original entrance and the clear strip of hallway remain unchanged. The neighboring coffer and lantern assemblies were checked against the trim; no moving door function, accessibility certificate or structural load claim is implied.
 
-Restore from exact S357 with `python restore.py S357.blend restored`. Replay with Blender 5.2.3 and `blender -b S357.blend -t 4 --python-exit-code 3 --python build.py -- next.blend build`.
+Both comparisons use identical lighting, temporary viewport materials and framing. The only durable change is the surround itself. Recover from verified S358 via `python restore.py S358.blend restored`, or replay in Blender 5.2.3 via `blender -b S358.blend -t 4 --python-exit-code 3 --python build.py -- next.blend build`.
