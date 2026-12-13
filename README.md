@@ -1,7 +1,7 @@
-# S349 | West saddle vaulted rest shelter
+# S350 | Deep reveals for the tower sea gallery
 
-A short stair spur branches from the S341 woodland landing into a shaded rest bay. A teal metal vault on arched timber ribs spans the slate platform, with built-in seating along both sides and a low rear rail where the platform stands above the slope. The main bend remains open; this is an off-route stop, not a new route past the rear rail.
+The three actual north-facing gallery windows now have continuous, shallow splayed shellstone jamb linings, curved soffit courses and recessed teal enamel. The treatment is inside the existing deep wall tunnels, extending about 2.4 m from their entrances rather than adding another facade or repeating the front arches. Gallery seats, map shelf, existing glazing and stair and hall approaches remain unchanged.
 
-The six treads are 1.58 m wide with 0.42 m going and about 0.136 m per rise. The existing lane's original floor height and clear corridor were confirmed at 205 probe locations. The new spur and deck have 300 floor and headroom probes with at least 1.98 m of overhead clearance in the tested center corridor. All 73 new pieces are closed positive-volume meshes. This is geometric verification, not a control, accessibility assessment, or gameplay mechanic.
+The clear lower viewing band was compared with the parent using 162 rays; the closest tested stop is the original glazing or frame, more than 2.64 m from the ray origin. The old gallery's sampled clearance and floor did not change. This is an interior geometry check, not proof of visibility to distant coastline, daylight levels, structural performance, or accessible circulation.
 
-Restore with `python restore.py S348.blend restored`, using the exact verified S348 scene. Replay the geometry with Blender 5.2.3 via `blender -b S348.blend -t 4 --python-exit-code 3 --python build.py -- output`. The before and after render use the same camera and inspection swatches; none of the preview settings are saved to the native file.
+The paired image shows a matched cutaway to reveal the lining depth. The native model keeps its original framing and screening. Recover from the exact verified S349 using restore.py, or replay with Blender 5.2.3 via build.py, passing the output .blend path and the word build after the argument separator.
