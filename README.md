@@ -1,9 +1,9 @@
-# S352 | West saddle woodland succession
+# S353 | Western sea arch and tidal opening
 
-The previous version left a bare midstory at the saddle approach, between the path-side meadow and the taller woodland. This pass adds twelve irregular saltwind firs and nineteen understory groups over a 17 m stretch on both sides of the approach. Deep evergreen and olive crowns, bronze heather, and shaded low greenery form a transition from exposed meadow to woodland rather than a uniform line of trees. The plants are attached to the existing slope, not to a new terrain layer.
+A folded slate fin now projects from the steep west headland into open water. Its landward knuckle merges into the existing cliff; on the sea side the foot widens into a low, partly submerged platform. Irregular cross-sections and thin iron and mica bands continue across the curved stone. The opening is genuine space above the sea, not a dark patch on a solid boulder. It is a static coastal feature, not a passage for people, a simulation of tides, or an interactive crossing.
 
-The inherited stand also receives a localized material treatment: observer-facing woodland bark and seasonal needle tones are assigned as object overrides to the local S88 trees only. The shared original materials, all original geometry, old trail, finished shelter, and unrelated woodland remain in the file untouched. The matched views use the same camera and inspection settings; scenery trimming and the ground's review swatch are not saved to the editable project.
+Two closed positive-volume rock meshes were created. Casts across the open slot found clear water below the arch in the sampled central band, and a second set of upward casts found its stone soffit above that band. Verified mesh contacts connect the arch to the mainland and the attached lower platform. The pre-existing cliff, paths, water, and all unrelated scene geometry and material assignments were retained.
 
-The 31 additions are closed positive-volume meshes. Six hundred and five matched vertical probes across the existing path checked unchanged walking surface and headroom hits. These are scene geometry checks rather than an accessibility or interactive test.
+Before and after images use the same viewport, camera, lighting, and display swatches. The camera and temporary visualization settings are not saved to the editable model.
 
-Recover from the exact S351 native file with python restore.py S351.blend restored. Replay in Blender 5.2.3 using build.py with the desired resulting file and the word build after the argument separator.
+Restore with `python restore.py S352.blend restored` using the exact verified native S352. Replay with Blender 5.2.3 and `blender -b S352.blend -t 4 --python-exit-code 3 --python build.py -- next.blend build`.
