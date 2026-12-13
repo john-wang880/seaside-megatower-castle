@@ -1,9 +1,7 @@
-# S353 | Western sea arch and tidal opening
+# S354 | Canopy liner above the watch-room berths
 
-A folded slate fin now projects from the steep west headland into open water. Its landward knuckle merges into the existing cliff; on the sea side the foot widens into a low, partly submerged platform. Irregular cross-sections and thin iron and mica bands continue across the curved stone. The opening is genuine space above the sea, not a dark patch on a solid boulder. It is a static coastal feature, not a passage for people, a simulation of tides, or an interactive crossing.
+The two ready-room berths have a jointed, low vaulted canopy over their old curtain portals. Green upholstered panels, exposed oak ribs, and a narrow bronze cap break the formerly continuous plain ceiling into a protected alcove for the people off shift. The canopy meets the existing curtain header and south wall but adds no post, door, or furniture to the aisle. The S188 watch desk, S207 curtains, berths, parked door, and guard figure retain their existing form and placements. No actual acoustic performance or interactive feature is implied.
 
-Two closed positive-volume rock meshes were created. Casts across the open slot found clear water below the arch in the sampled central band, and a second set of upward casts found its stone soffit above that band. Verified mesh contacts connect the arch to the mainland and the attached lower platform. The pre-existing cliff, paths, water, and all unrelated scene geometry and material assignments were retained.
+Checks compare the parent and candidate floor and head-clearance distances across 233 sampled doorway, aisle, and standing positions. Upward casts verify the real underside, and additional casts confirm the existing header and wall beneath the new work. Individual timber and padded parts are closed positive-volume meshes.
 
-Before and after images use the same viewport, camera, lighting, and display swatches. The camera and temporary visualization settings are not saved to the editable model.
-
-Restore with `python restore.py S352.blend restored` using the exact verified native S352. Replay with Blender 5.2.3 and `blender -b S352.blend -t 4 --python-exit-code 3 --python build.py -- next.blend build`.
+The paired previews use the same inspection camera and temporary swatches. No review settings were saved to the native model. Restore using `python restore.py S353.blend restored` from the exact S353, or replay in Blender 5.2.3 with `blender -b S353.blend -t 4 --python-exit-code 3 --python build.py -- next.blend build`.
