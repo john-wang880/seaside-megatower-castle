@@ -1,7 +1,5 @@
-# S341 · Western saddle to woodland glade
+# S342 · Kitchen wash-to-service aisle
 
-This section continues the S329 turnout into the open woodland edge. The approach bends west around an existing outcrop, returns gently toward the open break among the trunks, and widens at the woodland mouth. Low shellstone edging marks the widening without lining the whole meadow. Flush inset courses mark the transition at both ends. Existing trees, rock, and approach geometry remain in place.
+A continuous, low-profile slate floor treatment links the existing wash area, cool pantry, drying racks and serving end. The tiled wash wall holds two shallow rails for small hanging utensils; nothing is set down in the passage. Thin sea-green and shellstone edges and three restrained brass inlays mark the work zones. The slate surface is a visual/modelled material, not a certified slip-resistant floor. The rails are static, not interactive.
 
-`candidate.blend` is the complete Blender scene. `build.py` is additive on S340; `preview.py` renders the same view on the two versions. The included QA records sampled height/clearance and the pre-existing object fingerprint. It is a geometric check, not a navmesh, accessibility certification, or physical behavior test.
-
-The plan-center line is 26.10 m long. The narrowest constructed cross-section is 1.41 m, with a widened forest landing. The 1,314 sampled cross-section points include 1,296 on the new path and 18 on the unchanged approach; maximum sampled along-line grade is 28.7% and transverse grade 22.2%. Treat it as a hillside walking track, not an accessible route.
+The original kitchen furniture, walls, floors and service transfers remain unchanged. The completed model, reproducible build script, paired kitchen views and geometry checks are in the package.
