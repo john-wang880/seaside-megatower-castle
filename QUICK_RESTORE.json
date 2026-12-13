@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "kind": "optional_exact_recovery_shortcut",
+  "status": "COMPLETE",
+  "source_stage": "S330",
+  "source_native_sha256": "68b160683c0ad7a87a23f9d96e47964ac60fe9cd57f7ba66725a5602d63eb955",
+  "source_raw_sha256": "74c69b092b4584fc5ea5f416e4ad520f284eaab15b7ad0a8f68e2b809a34b262",
+  "target_stage": "S340",
+  "target_native_sha256": "2695f814cef59b48b8db7ca47439ff2a0f38826a22c93c6512b93f3c857ad380",
+  "target_raw_sha256": "87425e847e5fb6b507d7e1f3350182189f52d58a0b8b394f623b27d72b94243c",
+  "target_complete_commit": "93662b46597a31be27305b4b2ca00fa284a355f0",
+  "patch_bytes": 2325708,
+  "patch_sha256": "c658d2216133af891feccf527ac31c78ca9f646402ec1285ebd6c5906d1b52b0",
+  "parts": [
+    {
+      "path": "quick_parts/rollup-001.bin",
+      "bytes": 275000,
+      "sha256": "c056c81e9beb3bfd1afe18c449686d73c36c4fd356b5f3867e2ed9c50db7e9aa",
+      "git_blob_sha": "e6e2a3956dcc641115f8f3d84400389e217b39dc"
+    },
+    {
+      "path": "quick_parts/rollup-002.bin",
+      "bytes": 275000,
+      "sha256": "361735b95fb3e263e3842e051a5b6e2250dcbda5dc2eabdcaae8ba3f89632f51",
+      "git_blob_sha": "8da8d1eba951a36e585557090ddce41659642e46"
+    },
+    {
+      "path": "quick_parts/rollup-003.bin",
+      "bytes": 275000,
+      "sha256": "aac83f6ac709882fef35dc380d127629f4565466d831b82e0b04daa9bdebc4cf",
+      "git_blob_sha": "e2c8b1abb4f89b0b534961b1606a96f3e0ae5e54"
+    },
+    {
+      "path": "quick_parts/rollup-004.bin",
+      "bytes": 275000,
+      "sha256": "8f80854f503d135b94c834d2ec274041435d62737fd05d1c762b2c2db198b6c6",
+      "git_blob_sha": "37c9c95f0ab167ec43f28a0e1c817bf1d15040df"
+    },
+    {
+      "path": "quick_parts/rollup-005.bin",
+      "bytes": 275000,
+      "sha256": "7403b50ab0cd03540b882ba828e97bd8270be49e2d2e1f5d763aa7d9e2f5e310",
+      "git_blob_sha": "0678eba904acb0ba885142fad6e0b216c73b9f5d"
+    },
+    {
+      "path": "quick_parts/rollup-006.bin",
+      "bytes": 275000,
+      "sha256": "c670ef43941ec00f9c221725c27552c0c9e41fedf1e7178c2225e00b58d935df",
+      "git_blob_sha": "1ef40f02ddbeeb6ec2e92fcf5ebc821bab3bbfd3"
+    },
+    {
+      "path": "quick_parts/rollup-007.bin",
+      "bytes": 275000,
+      "sha256": "88f9cde7e7f71d82a2cbc6cf78e5fce9f2e0e5639b3e1ecb3334f54645192337",
+      "git_blob_sha": "ccbaf73d5ab727f4aba82b86ad6eeaac8800d226"
+    },
+    {
+      "path": "quick_parts/rollup-008.bin",
+      "bytes": 275000,
+      "sha256": "4a4bf5fcfe40f9b405ddbbfc4fa9a56e5ba634add9a40634b6b0dba64af0ead2",
+      "git_blob_sha": "4ec1bf6d8c5fbc67f031e7169a16418e20bf68d2"
+    },
+    {
+      "path": "quick_parts/rollup-009.bin",
+      "bytes": 125708,
+      "sha256": "4920ca2506b849a39ce1c1f22b0da261f5893494ba15416ae62436189f3e7d4a",
+      "git_blob_sha": "312ab50c2d22382cc3b9714bdf24f9154d285e45"
+    }
+  ],
+  "verification": {
+    "staging_commit": "0cae787c992e82ac69cef185b26f6d3a7ce83775",
+    "staging_paths_byte_exact": true,
+    "cold_reconstruction_matches_target_native": true,
+    "ordinary_stage_backup_unchanged": true
+  }
+}
