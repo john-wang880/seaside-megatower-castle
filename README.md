@@ -1,11 +1,7 @@
-# S348 | Folded headland crown and lee shoal
+# S349 | West saddle vaulted rest shelter
 
-The narrow gap between the S347 wave-cut ledges and the older S178 rock face now turns out to sea through four sculpted masses: a partly submerged toe, an inclined lower bed, a folded crown and a splitting cap. The roughly 10 m reach deliberately meets the existing strata at its ends rather than superimposing another cliff along the old talus. This is static coastal geology, not a route, water simulation, or change to the castle interior.
+A short stair spur branches from the S341 woodland landing into a shaded rest bay. A teal metal vault on arched timber ribs spans the slate platform, with built-in seating along both sides and a low rear rail where the platform stands above the slope. The main bend remains open; this is an off-route stop, not a new route past the rear rail.
 
-Checks: 4 closed positive-volume masses built from 25 cross-sections; terrain interlock at every section; 47 exposed crest probes of 50; 31 of 40 shoreline rays gain over 1.2 m relative to the underlying terrain. Twelve nearby old meshes were checked for geometric contact. Only ground, water, S347 ledge joins, and the intended small seam with S178 Bedding 3 segment 07 intersect. The existing terrain, other objects, and paths are unchanged. Matched previews use preview-only sea and terrain display swatches and the same camera for both versions.
+The six treads are 1.58 m wide with 0.42 m going and about 0.136 m per rise. The existing lane's original floor height and clear corridor were confirmed at 205 probe locations. The new spur and deck have 300 floor and headroom probes with at least 1.98 m of overhead clearance in the tested center corridor. All 73 new pieces are closed positive-volume meshes. This is geometric verification, not a control, accessibility assessment, or gameplay mechanic.
 
-```sh
-blender -b S347.blend -t 4 --python-exit-code 3 --python build.py -- output
-blender -b output/candidate.blend -t 4 --python-exit-code 3 --python preview.py -- after.png
-python restore.py S347.blend restored
-```
+Restore with `python restore.py S348.blend restored`, using the exact verified S348 scene. Replay the geometry with Blender 5.2.3 via `blender -b S348.blend -t 4 --python-exit-code 3 --python build.py -- output`. The before and after render use the same camera and inspection swatches; none of the preview settings are saved to the native file.
