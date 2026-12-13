@@ -1,11 +1,11 @@
-# S347 | North-east wave-cut headland
+# S348 | Folded headland crown and lee shoal
 
-A 28 m reach of the north-east-facing shore of the western headland is reprofiled as four dipping slate ledges. The broad wet toe projects into the sea, while the three higher ledges have staggered joints, roughened edges and shallower projections back into the wooded bluff. The existing cliff mesh is retained; the new closed masses are keyed into its seaward face. This is static geology, not an access path or a water simulation.
+The narrow gap between the S347 wave-cut ledges and the older S178 rock face now turns out to sea through four sculpted masses: a partly submerged toe, an inclined lower bed, a folded crown and a splitting cap. The roughly 10 m reach deliberately meets the existing strata at its ends rather than superimposing another cliff along the old talus. This is static coastal geology, not a route, water simulation, or change to the castle interior.
 
-The verified S346 native is the input. Build with Blender 5.2.3:
+Checks: 4 closed positive-volume masses built from 25 cross-sections; terrain interlock at every section; 47 exposed crest probes of 50; 31 of 40 shoreline rays gain over 1.2 m relative to the underlying terrain. Twelve nearby old meshes were checked for geometric contact. Only ground, water, S347 ledge joins, and the intended small seam with S178 Bedding 3 segment 07 intersect. The existing terrain, other objects, and paths are unchanged. Matched previews use preview-only sea and terrain display swatches and the same camera for both versions.
+
 ```sh
-blender -b S346.blend -t 4 --python-exit-code 3 --python build.py -- output
+blender -b S347.blend -t 4 --python-exit-code 3 --python build.py -- output
 blender -b output/candidate.blend -t 4 --python-exit-code 3 --python preview.py -- after.png
-python restore.py S346.blend restored
+python restore.py S347.blend restored
 ```
-The paired views use the same fixed camera and lighting. Geometry checks cover 28 closed positive-volume blocks, terrain penetration at all 28 midpoints, and 84 exposed ramp probes. All pre-existing objects must retain their geometry, transforms and material assignments. No terrain is removed and no woodland paths, steps, or residential rooms are rerouted.
