@@ -1,6 +1,7 @@
-# S343 | Offshore beacon service quay
-Adds a 7.20 m transverse quay with one short sloped gangway, a pile-and-crosshead substructure and an open central seaward loading edge. The gangway joins the south edge of the S182 boarding deck without altering its stairs or the older stone landing. The seaward face has four rub fenders; two bollards and end guards leave the central route clear. Low deck and dark timbers keep the existing tower and basalt stack visually dominant.
+# S344 | Eastern rain court
 
-This is fixed visual geometry, not a certified berth, tidal simulation, navigation mesh, or proof of seabed contact. The piles extend below the rendered water; the seabed is not modelled here.
+A 5.08 m paved service court extends the south end of the existing flared forecourt, on the approach to the salt-slate pavilion. The western side remains a measured clear walk; two still-water basins, set into the same masonry block, separate the washing stations from the coastal edge. The short south inlet ramps into the bonded paving. Its eastern stone shoulder retains the level court on the sloping headland. The low edge, coping and shallow catch detail stay subordinate to the older building and retained pines.
 
-Use the pinned parent candidate and restore.py for exact reconstruction. build.py takes an absolute output .blend and the word build; QA takes an output JSON and qa. preview.py takes one output PNG. The before/after camera and lighting match. The old-scene digest excludes only this stage's named objects.
+This represents a fixed yard, two standing bodies of water and geometry for lining or drainage, not working plumbing, a tidal or rain simulation, or accessibility certification. The old pavilion, tree geometry and passage remain unchanged.
+
+Use the exact pinned parent and restore.py to reconstruct. build.py takes output blend path and build, or output JSON path and qa. preview.py takes a comparison image path.
