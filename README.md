@@ -1,7 +1,7 @@
-# S350 | Deep reveals for the tower sea gallery
+# S351 | Twin vaulted refectory bays
 
-The three actual north-facing gallery windows now have continuous, shallow splayed shellstone jamb linings, curved soffit courses and recessed teal enamel. The treatment is inside the existing deep wall tunnels, extending about 2.4 m from their entrances rather than adding another facade or repeating the front arches. Gallery seats, map shelf, existing glazing and stair and hall approaches remain unchanged.
+Two broad, shallow shellstone linings distinguish the family dining room from the adjoining kitchen. Pale curved courses, three blue-green ribs per bay and narrow bronze edges sit between the original timber cross-joists and central beam. The dining pair of flat decorative coffer fronts remains in the Blender file but is hidden where the new vaults occupy its place. The other coffer pair, old deck, room partitions, table, seating, service hatches and floor remain intact.
 
-The clear lower viewing band was compared with the parent using 162 rays; the closest tested stop is the original glazing or frame, more than 2.64 m from the ray origin. The old gallery's sampled clearance and floor did not change. This is an interior geometry check, not proof of visibility to distant coastline, daylight levels, structural performance, or accessible circulation.
+The image pair shows the same static cutaway with the foreground enclosure cropped. The native file retains its full enclosure. The tested lower room and furniture intersections were unchanged. These are not structural, lighting or accessibility certifications.
 
-The paired image shows a matched cutaway to reveal the lining depth. The native model keeps its original framing and screening. Recover from the exact verified S349 using restore.py, or replay with Blender 5.2.3 via build.py, passing the output .blend path and the word build after the argument separator.
+Use restore.py with the verified S350 model to recover the exact model and standalone archive. Build replay uses Blender 5.2.3, build.py, and a destination .blend path followed by the word build after the argument delimiter.
