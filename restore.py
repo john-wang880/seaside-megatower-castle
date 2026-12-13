@@ -47,3 +47,4 @@ print('VERIFIED',sha(out/'candidate.blend'),sha(out/'standalone.zip'))
 
 
 
+
