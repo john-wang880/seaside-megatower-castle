@@ -1,8 +1,7 @@
-# S361 – Guest hall waiting bay
+# S362 | Wind-pruned west headland heath
 
-Two guests can wait at an architectural seat just east of the existing guest-room portal. The floor-supported oak seat and shellstone arch stand against an existing pier, with a glazed blue-green back and bronze accents. The addition reaches only 0.464 m out from the north wall; it does not shift doors or shorten the kitchen or visitor routes.
+The open slope before the mature conifers now grades from a low mauve heather belt to a taller gorse belt. Branches and clustered crowns lean inland, with amber tips on the sheltered side and purple near the exposed crest. The two groups follow the existing grade while an opening in the taller belt preserves a bare view through the slope. This work does not add a footpath or simulate wind.
 
-Geometry checks compare walking-band rays against the previous build, sample the two door openings, check support and nearby solid intersections, and fingerprint existing items. The bay is static Blender geometry, not a live seating system.
-The legacy ashlar faces at z=30 are clipped out in this hall by their existing component masks. Neither source mesh was altered.
+Each patch is rooted into the actual headland and checked at its trunk contact. The matched comparison preserves the original terrain, trees, materials, and neighboring structures. No old surfaces are relocated. Root, open-gap, and nearby floor samples are recorded in the verification file. The preview uses inspection swatches; those temporary swatches are not saved into the editable scene.
 
-The matched workbench views isolate the hall section for legibility. Rebuild with Blender 5.2 from the unchanged S360 native followed by `build.py`. Recover the published exact model using the committed manifest and restore helper.
+Restore from the verified S361 with `python restore.py S361.blend restored`. Replay in Blender 5.2.3 using `blender -b S361.blend -t 4 --python-exit-code 3 --python build.py -- next.blend build`.
