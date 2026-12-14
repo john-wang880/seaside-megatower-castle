@@ -1,4 +1,4 @@
-import sys,zipfile,hashlib,json,shutil,subprocess
+import os,sys,zipfile,hashlib,json,shutil,subprocess
 from pathlib import Path
 from PIL import Image
 D=Path(__file__).parent;P=D/'p'
@@ -12,7 +12,7 @@ for n in ('before.png','after.png'):
   if b[i+4:i+8] in (b'IHDR',b'IDAT',b'IEND'):chunks.append(b[i:i+k])
   i+=k
  assert i==len(b);p.write_bytes(b''.join(chunks));Image.open(p).verify()
-native=P/'candidate.blend';a=D/'base.raw';b=D/'result.raw'
+native=P/'candidate.blend';scratch=Path(os.environ.get('STAGE_RAW_DIRECTORY',str(D)));a=scratch/'base.raw';b=scratch/'result.raw'
 for x,y in [(base,a),(native,b)]:
  with y.open('wb') as f:subprocess.run(['zstd','-dcq',str(x)],stdout=f,check=True)
 subprocess.run(['zstd','-q','-3','--long=30','--patch-from='+str(a),str(b),'-o',str(P/'model.patch.zst')],check=True)

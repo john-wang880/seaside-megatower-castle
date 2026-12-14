@@ -1,7 +1,7 @@
-# S371 | Gravel fan on the southeast inlet slope
+# S372 | Atlas desk folio copying station
 
-The bare slope between the inland ribs and the shore now carries a stepped storm-gravel apron. Two finer veins run through coarse angular shingle, with four off-center breaks of larger stone. The apron broadens toward the inlet instead of carrying a new hard edge across the existing contour path. Bed and individually shaped cobbles sit on the actual pre-existing ground.
+The existing atlas wall's note desk now holds a low double-slope book cradle and a separate ruled note tablet. Four felt pads protect the old worktop. Jointed timber supports carry the open folio without flattening its spine, leaving the outer edge of the worktop and the floor approach clear.
 
-Native checks verify the falling centerline, the buried footing of each new mesh, coverage through the fan, clearance at the existing path approach, and unchanged earlier geometry. Matched close-ups use temporary inspection swatches. The model depicts the landform; it does not calculate runoff.
+The folio contains an original fictional inlet sketch and profile marks, not survey measurements. Native checks verify support seating, both page surfaces, the desk edge and walking side, mesh closure, and retained earlier geometry. The model does not animate the cradle or the folio. Before and after use the same inspection camera and temporary colors.
 
-Restore from verified S370 with `python restore.py S370.blend restored`. Replay in Blender 5.2.3 with `blender -b S370.blend -t 4 --python-exit-code 3 --python build.py -- next.blend build`.
+Restore from verified S371 with `python restore.py S371.blend restored`. Replay in Blender 5.2.3 with `blender -b S371.blend -t 4 --python-exit-code 3 --python build.py -- next.blend build`.
