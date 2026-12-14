@@ -1,7 +1,7 @@
-# S369 | Two graded fir cohorts in the gap on the north ridge
+# S370 | Lift-out rinsing bridge at the service kitchen basin
 
-Two staggered groups of young firs soften the open interval between older tall conifers and the north-shelf trees. The darker upper cohort and sun-warmed lower cohort differ in age and height. Each tree has its own tapered rooted timber, overlaid irregular whorls, and slender upright growth; the terrain is unchanged.
+A slatted oak bridge sits on the two existing stone rims, supported by four cork soles. A flared celadon basket rests on it, with separate open bottom and sidework so herbs or shellfish can be rinsed over the basin. The copper draw-off and the existing separate plate drainer are retained; most of the basin remains uncovered for regular washing. There is no new projection into the standing aisle.
 
-A band of open ground is left between the cohorts. Planting points are filtered against the existing geometry so neither the mature stands nor the west-side approach are overtaken. Root bedding, open-seam probes, manifold geometry, and unchanged old-scene fingerprint are verified. The comparison includes temporary inspection swatches and is not a wind or growth simulation.
+Native checks verify bedding at four support points, an unobstructed lane beside the bridge, drainage gaps, manifold mesh parts, and an unchanged earlier scene. Lift-out is a design intent, not an animation. The study does not simulate water or certify plumbing. The matched close-up uses temporary inspection colors.
 
-Restore from verified S368 with `python restore.py S368.blend restored`. Replay in Blender 5.2.3 with `blender -b S368.blend -t 4 --python-exit-code 3 --python build.py -- next.blend build`.
+Restore from verified S369 with `python restore.py S369.blend restored`. Replay in Blender 5.2.3 with `blender -b S369.blend -t 4 --python-exit-code 3 --python build.py -- next.blend build`.
