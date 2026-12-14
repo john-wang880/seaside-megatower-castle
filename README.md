@@ -1,7 +1,7 @@
-# S366 | Dry towel alcove above the washroom bench
+# S367 | Jointed ribs above the northeast shingle bay
 
-The old washroom bench gains wall-bedded limestone supports, a shallow chestnut caddy, two open storage levels, and folded dry linen. The upper pockets have cut-through scalloped fronts; their cavities have depth, and the lower shelf remains separate from the wet airing rods and drip basin at the north wall. Brass wear edges, small glazed inlays, and colored selvedges are restrained details marking the dry side. The addition is fixed geometry, not an animated storage system.
+Three staggered ribs break up the previously grassy slope immediately uphill from the pale shingle. Their layers step down with the shape of the actual slope, with split warm bands, pale edges, low moss-colored faces, and grounded fragments below and alongside exposed stone. The new relief links the upper slope visually to the existing shingle without extending into the bay or overlapping the neighboring slate scarp.
 
-The original bench, linen preparation board, wet landing, walls and circulation are unchanged. Checks compare the original scene digest, bench and approach clearance, open pocket depth, wall bedding and matched before/after views.
+Existing terrain, architecture and earlier coastal geometry are left intact. The new meshes are closed and set through the sampled ground; the transition at the shingle and the adjacent scarp keeps its open boundary. Before and after use the same local inspection camera and temporary swatches. This is terrain modeling, not a geology or slope-stability simulation.
 
-Restore from verified S365 with `python restore.py S365.blend restored`. Replay in Blender 5.2.3 with `blender -b S365.blend -t 4 --python-exit-code 3 --python build.py -- next.blend build`.
+Restore from verified S366 with `python restore.py S366.blend restored`. Replay in Blender 5.2.3 with `blender -b S366.blend -t 4 --python-exit-code 3 --python build.py -- next.blend build`.
