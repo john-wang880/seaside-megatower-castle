@@ -1,5 +1,5 @@
-# S380 | Sailcloth repair station beside the receiving-room loom
+# S381 | Roof-water cistern at the kitchen garden
 
-The eastern wall of the receiving room now carries a floor-seated, wall-braced tension frame. It has a roughly 0.84 m by 0.83 m working panel, laced on four edges with a visible sewn canvas patch. A shallow stopped ledge keeps the cords and needles under the frame; the operator stands on its west side, separate from the established receiving-room route, the stores doorway approach and the S65 loom bench. The existing loom, arcades, aisle and walls have not been moved. The frame and its contents are static Blender meshes, not animated equipment.
+A sloping copper gutter along the east eave of the S111 harvest shelter empties through a flared receiver and bent downpipe into a raised, lined stone cistern. Its rim is reachable from the bare garden shoulder; a shallow series of spill stones leads from the eastern notch to a planted gravel spreader rather than across the existing footpath. The old shelter, sorting deck, gate, terrain, and approach stay intact.
 
-Geometry checks cover the plinth contacts, four real wall anchors, clearance and comparison with the previous model. Restore from S379 with `python restore.py S379.blend restored`. Rebuild with `blender -b S379.blend -t 4 --python-exit-code 3 --python build.py -- next.blend build`.
+This is static architectural geometry, not a tested hydraulic installation. Geometry checks cover the eave-to-gutter section, stone foundations, water basin, working deck and path clearance. Restore from S380 with `python restore.py S380.blend restored`. Rebuild with `blender -b S380.blend -t 4 --python-exit-code 3 --python build.py -- next.blend build`.
