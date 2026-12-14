@@ -1,5 +1,5 @@
-# S381 | Roof-water cistern at the kitchen garden
+# S382 | Autumn rowan shelves below the eastern pine line
 
-A sloping copper gutter along the east eave of the S111 harvest shelter empties through a flared receiver and bent downpipe into a raised, lined stone cistern. Its rim is reachable from the bare garden shoulder; a shallow series of spill stones leads from the eastern notch to a planted gravel spreader rather than across the existing footpath. The old shelter, sorting deck, gate, terrain, and approach stay intact.
+Two low multi-stem rowan groups bring an autumn edge to the exposed slope between the pine line and the bare coastal scarps. Each stem location is selected locally on the actual slate surface, with ground-following root flares and small soil pockets. The leaf crowns lean and thin toward their windward side rather than repeating a cone silhouette. A clear rock gully separates the groups, and the old path, upper trees and lowest rock ledges remain intact.
 
-This is static architectural geometry, not a tested hydraulic installation. Geometry checks cover the eave-to-gutter section, stone foundations, water basin, working deck and path clearance. Restore from S380 with `python restore.py S380.blend restored`. Rebuild with `blender -b S380.blend -t 4 --python-exit-code 3 --python build.py -- next.blend build`.
+Foliage, root placement and clear areas are checked as static geometry; they are not an ecological or structural stability simulation. Restore from S381 with `python restore.py S381.blend restored`. Rebuild with `blender -b S381.blend -t 4 --python-exit-code 3 --python build.py -- next.blend build`.
