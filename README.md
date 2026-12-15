@@ -1,7 +1,7 @@
-# S388 | Oblique schist beds below the southwest sea steps
+# S389 | Protected cart turn at receiving
 
-Eight low wave-planed sheets in two uneven groups turn the exposed southwest slope into a folded rock terrace. The blue-grey beds are traced by thin ochre seams. The narrow natural strip between the groups stays bare and runs toward the water. This is a sculpted geological transition rather than stairs or a new route.
+The receiving passage retains its existing routed floor and handsome groin vault. This stage equips the unprotected outer turn above that floor with an integrated wash-down stone plinth and two shallow replaceable oak rubbing courses. They turn the corner, stop before the jambs, and complement the short jamb guards on the other side of the receiving opening. No new object sits on the travel line.
 
-The original slope, surf, landward path and S379 pull-off remain untouched. Each lower rim is embedded below the sampled old surface. Validation samples separation and the clear old approach, and compares the old scene geometry digest. The images are matched local terrain studies. No hydrodynamic or access certification is implied.
+The old entrance, loading-side door, floor rails and vault remain in place. The test samples floor-to-head circulation and a 1.20 m clear passage band. This is geometric clearance for the modeled envelope, not certification of a real cart, traction or impact capacity. Matched cutaways hide distant meshes and ceiling where needed for legibility.
 
-Restore from verified S387 with restore.py or rebuild using build.py in Blender 5.2.3. Next improve a practical interior connection, not another feature in this same coastal strip.
+Restore from S388 via restore.py; rebuild with Blender 5.2.3 and build.py. Next consider a larger contrast by checking the inland bridge view or the stage connections of the banquet wing rather than adding another wear strip.
