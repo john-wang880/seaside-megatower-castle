@@ -1,7 +1,7 @@
-# S387 | Three open bays on the north sea arcade
+# S388 | Oblique schist beds below the southwest sea steps
 
-The north face used to read as four separate transverse roof frames and a rail. A shallow band now connects them into three distinct seaward bays. Dressed shellstone, narrow sea-green accents and one long cornice make the sheltered edge legible without turning it into a glazed wall. The geometry seats against the original frames and stays behind the existing copper gutter.
+Eight low wave-planed sheets in two uneven groups turn the exposed southwest slope into a folded rock terrace. The blue-grey beds are traced by thin ochre seams. The narrow natural strip between the groups stays bare and runs toward the water. This is a sculpted geological transition rather than stairs or a new route.
 
-The old landing, benches, guard and drainage kit are retained. Geometry tests verify the four connections, 156 unobstructed seaward sightlines sampled above the existing rail, and the unchanged sampled floor below. The images are matched architectural cutaways, with intervening scenery suppressed in both views. This is not a structural capacity or tested drainage rating.
+The original slope, surf, landward path and S379 pull-off remain untouched. Each lower rim is embedded below the sampled old surface. Validation samples separation and the clear old approach, and compares the old scene geometry digest. The images are matched local terrain studies. No hydrodynamic or access certification is implied.
 
-Restore from verified S386 via restore.py, or rebuild using build.py with Blender 5.2.3. Next, leave this completed arcade alone and consider the far end of a service connection or a contrasting piece of the shoreline.
+Restore from verified S387 with restore.py or rebuild using build.py in Blender 5.2.3. Next improve a practical interior connection, not another feature in this same coastal strip.
