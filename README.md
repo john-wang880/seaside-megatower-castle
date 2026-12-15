@@ -1,5 +1,5 @@
-# S397 | Folded shale on the northeast slope
+# S398 | Guard ready-room stone landing
 
-Three irregular bands of exposed shale now follow the lower slope below the existing bedrock ribs. Each band is split into two grounded leaves, with visible seams and a darker broken flank. The staggered ends leave bare cuts between bands instead of walling off the slope; the outcrop meets the landward side of the hooked tidal bench without covering its shingle. It adds no road or stair. Existing geometry is retained. The matched visual uses a consistent inspection palette, not changes to the saved project materials.
+A near-flush slate landing now runs from the guard ready-room door and turns toward the change bench. A shorter, darker spur reaches the washstand. Pale stone borders and low-contrast green inlay mark where the two routes split. The new finish adds 5–10 mm over the modeled floor and avoids the existing furniture, door and stationed figure. It is paving, not a new passage or a drainage design.
 
-The stage checks closed geometry, sampled embedding in the existing ground, exposed faces and a series of unoccupied shoreline and rim samples. Restore from S396 with restore.py or rebuild from S396 in Blender 5.2.3 with build.py.
+The matched cutaway temporarily hides outer walls and roof surfaces for comparison. It has no effect on the geometry saved in the project. Restore from S397 with restore.py or rebuild from the same verified base in Blender 5.2.3.
