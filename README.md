@@ -1,5 +1,5 @@
-# S390 | Exposed bedding below the inland bridge approach
+# S391 | Banquet gallery east crossing
 
-Two staggered groups of exposed slate shelves follow the hillside below the inland crossing. The three larger outcrops overlap downslope; the eastern breaks are smaller. Their undersides are set into terrain, rather than balanced above it. The bare cleft between the groups reads as a continuation of the slope. The uphill steps, woodland route and bridge approach are untouched.
+The existing east exit to the lower tower landing had a plain edge at the end of the gallery pavement. Dressed limestone jambs and a shallow fitted arch now mark this crossing. A curved slate threshold picks up the jade and ochre pavement bands, then centers them on the narrower landing. The four modest lozenges register the change in direction at floor level. The old opening, lower landing, stair rail, bench bays and vault remain intact. This is a finish to the existing connection, not a new staircase or an accessibility or structural certification.
 
-Matched cutaways omit distant and foreground vegetation and use a consistent inspection palette; neither choice alters the saved model. The checks establish modeled ground contact, closed geometry and sampled separation, rather than any claim about real slope stability. Restore from S389 with restore.py and rebuild with build.py in Blender 5.2.3. Next, contrast this exterior edit with an architectural connection in the banquet wing.
+The matched previews are cutaways for legibility. Restore from S390 with restore.py; rebuild with build.py in Blender 5.2.3. Next inspect the tower landing turn and the view back across the banquet gallery.
