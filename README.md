@@ -1,7 +1,7 @@
-# S386 | Silver-birch fringe above the west ridge
+# S387 | Three open bays on the north sea arcade
 
-The old west-ridge oaks meet the darker pines through two loose, unequal groups of silver birches. Pale forked trunks and honey-lime foliage catch the open light. Seven low heath patches hug the contour below them, leaving an unplanted saddle between the groups. This is a visible woodland transition, not a new path, scene-wide replacement or drainage claim.
+The north face used to read as four separate transverse roof frames and a rail. A shallow band now connects them into three distinct seaward bays. Dressed shellstone, narrow sea-green accents and one long cornice make the sheltered edge legible without turning it into a glazed wall. The geometry seats against the original frames and stays behind the existing copper gutter.
 
-The terrain, mature trees and existing scene meshes are retained. Validation checks closed mesh geometry, contact with existing ground and 343 sampled clear rays along the saddle. Matched views isolate the west ridge with its existing oaks, conifers and outcrops. Rebuild with Blender 5.2.3 using the S385 base and build.py. Restore the native checkpoint from verified S385 with restore.py.
+The old landing, benches, guard and drainage kit are retained. Geometry tests verify the four connections, 156 unobstructed seaward sightlines sampled above the existing rail, and the unchanged sampled floor below. The images are matched architectural cutaways, with intervening scenery suppressed in both views. This is not a structural capacity or tested drainage rating.
 
-Continue toward a different need: compare the north sea gallery's real openings and circulation before deciding whether an architectural change is needed. Do not fill the saved west saddle.
+Restore from verified S386 via restore.py, or rebuild using build.py with Blender 5.2.3. Next, leave this completed arcade alone and consider the far end of a service connection or a contrasting piece of the shoreline.
