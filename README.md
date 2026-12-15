@@ -1,7 +1,5 @@
-# S389 | Protected cart turn at receiving
+# S390 | Exposed bedding below the inland bridge approach
 
-The receiving passage retains its existing routed floor and handsome groin vault. This stage equips the unprotected outer turn above that floor with an integrated wash-down stone plinth and two shallow replaceable oak rubbing courses. They turn the corner, stop before the jambs, and complement the short jamb guards on the other side of the receiving opening. No new object sits on the travel line.
+Two staggered groups of exposed slate shelves follow the hillside below the inland crossing. The three larger outcrops overlap downslope; the eastern breaks are smaller. Their undersides are set into terrain, rather than balanced above it. The bare cleft between the groups reads as a continuation of the slope. The uphill steps, woodland route and bridge approach are untouched.
 
-The old entrance, loading-side door, floor rails and vault remain in place. The test samples floor-to-head circulation and a 1.20 m clear passage band. This is geometric clearance for the modeled envelope, not certification of a real cart, traction or impact capacity. Matched cutaways hide distant meshes and ceiling where needed for legibility.
-
-Restore from S388 via restore.py; rebuild with Blender 5.2.3 and build.py. Next consider a larger contrast by checking the inland bridge view or the stage connections of the banquet wing rather than adding another wear strip.
+Matched cutaways omit distant and foreground vegetation and use a consistent inspection palette; neither choice alters the saved model. The checks establish modeled ground contact, closed geometry and sampled separation, rather than any claim about real slope stability. Restore from S389 with restore.py and rebuild with build.py in Blender 5.2.3. Next, contrast this exterior edit with an architectural connection in the banquet wing.
