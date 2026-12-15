@@ -1,5 +1,6 @@
-# S383 | Family room to kitchen tide portal
+# S384 | Three northeast reef needles
 
-The family sitting room and household kitchen already share a genuine walk-through opening with a pocket door and an adjacent separate service hatch. The new pair of architectural faces gives the walk-through a distinct identity: floor-bearing slate plinths, bonded jamb stones, shallow segmental rings, and a bronze-and-glaze tide keystone. The kitchen and family sides retain the pocket leaf, track, and separate serving opening. The main rooms, furniture and route remain unchanged.
+Three separated slate heads extend the silhouette of the northeast shore. The high needle and two lower shoulders emerge from an explicitly modeled underwater reef; differently cut bedding, wet dark toes and occasional pale seams show the same layers at different heights. The reef keys into pre-existing cliff geometry below the waterline and leaves open water between the new heads and the adjacent older features.
 
-Geometry checks sample the existing and completed route across 1.479 m at twelve heights; the arch crown is set above the original traversable head. No new moving parts, new opening or structural capacity is claimed. Restore against the S382 native file with `python restore.py S382.blend restored`; build with `blender -b S382.blend -t 4 --python-exit-code 3 --python build.py -- next.blend build`.
+No original mesh is replaced. Sampled geometry verifies closed shapes, reef contact and landward overlap, visible crowns and an open water slot. This is a static coast scene, not a seabed, wave or stability simulation. The existing terrain, paths and outer islands are unchanged.
+Restore from verified S383 with `python restore.py S383.blend restored`. Rebuild in Blender 5.2.3 with `blender -b S383.blend -t 4 --python-exit-code 3 --python build.py -- next.blend build`.
