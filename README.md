@@ -1,5 +1,5 @@
-# S395 | Dry-ware staging at the household refectory
+# S396 | Low harvest apron beside the raised kitchen beds
 
-The previous drying rack and north dispatch bays had no clear intermediate surface for laying out clean trays. A shallow, floor-founded limestone built-in now occupies the spare east-wall strip between them. An oak work slab, raised back-stop and separated low bays provide a plausible staging sequence, while the cased upper arch frames a second shallow shelf. The counter stops just east of the slate route; neither the old drying rack nor the dispatch bays is modified.
+The old access walk skirts a short patch of bare, sloping ground in front of bed 3. A fitted L-shaped stone apron now follows that contour along the bed's southern side and turns around the eastern end, giving a gardener room to stop or set down a basket without occupying the main walk. It follows the old grade rather than forcing a new level terrace. Dressed limestone bounds the turn, with occasional green slate markers distinguishing the edge. The old timber bed curbs, crops, east-west walk, shed approach and terrain are retained.
 
-This is a static fit-out. The matched previews are cutaways; the samples check grounding, work-surface continuity and retained model circulation, not accessibility or safe load ratings. Restore from S394 with restore.py or rebuild with build.py in Blender 5.2.3.
+The stonework is a modeled layout, not an accessibility or drainage certification. QA samples ground contact, continuous reach surfaces and the unchanged main walkway. See the matched local views; their inspection palette does not alter the saved landscape. Restore from S395 with restore.py or rebuild with build.py in Blender 5.2.3.
