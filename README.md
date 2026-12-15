@@ -1,5 +1,5 @@
-# S399 | Hazel regeneration on the north shoulder
+# S400 | The banquet tower stair
 
-Two separate broadleaf pockets replace bare ground just inland of the north rim. Each has the remains of a wind-felled trunk nestled into the terrain, low multi-stem hazel, and irregular groups of bracken. The pockets are deliberately different in shape and separated by an open strip; they mark the shift from the exposed outer slope to the older inland woodland. The original trees, ground and cliff remain intact. There is no new trail or interactive gardening.
+The first flight above the banquet gallery's east entrance now has continuous raking stone courses and three shallow, blue-glazed architectural bays on each wall. The relief rises with the existing stair. It continues the marine palette and stone trim of the S391 doorway and S392 lower landing. These are blind wall fields, not windows or new passages. The stonework stays behind the rails; treads, rails and existing landings remain unchanged.
 
-Matched inspection views use a uniform palette on surrounding terrain. Tests cover individual closed meshes, rooted bases, old-object clearance at planting centers and the empty central ribbon. Recover from S398 with restore.py or rebuild in Blender 5.2.3.
+The paired cutaway displays one dressed side with the adjacent doorway and landing. Wall and path checks are local model samples, not structural or accessibility certification. Restore from S399 with restore.py or rebuild from the same checkpoint in Blender 5.2.3.
