@@ -1,5 +1,5 @@
-# S405 | A sheltered waiting bay in the guest crosshall
+# S406 | Flowering hawthorn edge before the western overlook
 
-The existing S361 bench now reads as a wall bay instead of a lone seat on a long travelled wall. A shallow curved shellstone hood, held by two modeled wall-seat corbels without floor posts, frames the waiting space. A laid glazed wall field relates it to the sea-green crosshall threshold. The old bench, floor, doorway and S130 main ceiling remain in the model.
+Two short groups of wind-trained hawthorn now mark the meadow edge on the approach to the existing covered rest point. Different-aged trees with rooted branching, low foliage and spring blossoms form a discontinuous band. The break between the two groups remains open rather than turning the approach into an unbroken hedge. The existing trail, tall trees, firs, terrain and shelter are unchanged.
 
-Matched cutaways document the alcove in the context of the crosshall. Validation samples the old wall, new facing, unobstructed circulation and the hood underside. These are geometry and configuration checks, not a structural or code claim. Rebuild in Blender 5.2.3 or recover from S404 using the enclosed scripts.
+The cutaway views use identical cameras and styling. Checks cover root embedment, older-object clearance at planting centers, view break and trail-side samples; they are not a wind or planting simulation. Rebuild in Blender 5.2.3 or restore the verified increment from S405.
