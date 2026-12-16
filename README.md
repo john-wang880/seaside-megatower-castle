@@ -1,5 +1,5 @@
-# S408: West breaker cliff, exposed slate ribs
+# S409: Weatherhoods for the north sea gallery
 
-Five blueslate spur bodies rise out of the lower western cliff across roughly 28 metres. Their angled quartz seams and darker wave-washed toes connect the existing boulder line to the upper headland without filling the gullies. This is static visual geology, not simulated wave flow. Original terrain, boulders, routes and ocean are untouched.
+Three projecting limestone hoods with an open underside break the broad exterior wall just above the actual upper sea-gallery windows. All three bays share a low curved crest; their dressed seats follow the existing stagger in the facade. Cut backs, returning corbels and a dark recess make a legible drip detail. The original glazing, inside rails, floor and route remain unchanged. This is architectural modeling, not an engineered flashing or weatherproofing specification.
 
-Restore against the exact S407 native model, as described in the transport manifest. The staged build and matched before/after camera are in the standalone package. Cold verification reopens the .blend, checks manifold terrain-seated solids and sampled crests and gully/boulder lanes, and compares pixels.
+The matched exterior view is a controlled inspection palette. The previous and restored files use the exact same camera. Restore against verified S408 with restore.py.
