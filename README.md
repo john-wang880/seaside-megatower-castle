@@ -1,5 +1,5 @@
-# S417 | Copper rain catch behind the west pavilion
+# S418 | A fitted apron at the foot of the South Return
 
-A continuous, open copper gutter sits below the long west eave of the old S142 shelter. Its fall leads to a double-bent conductor and a carved stone bowl just behind the south end, with a short overflow beak above a fan of splash pebbles. The east approach and quarry steps, slab, original roof and dry bench remain as before. The arrangement depicts a water collection path; it is not a weatherproofing or hydraulic performance claim.
+Five bands of tapered, staggered limestone meet the five old pavilion steps. Blue-gray headers follow the flare back into the older path. The shallow stone bed follows the old hillside crossfall and builds up slightly as it approaches the first riser. It reduces the abruptness of the lower transition without adding a sixth step or widening into the handgrip bases. All five treads, rails, pavilion floor and the older foundation remain.
 
-The matched views use a fixed local palette and lens. Geometry checks cover closed solids, open bowl and gutter, founded contact, and the unoccupied earlier route and pavilion. Restore from S416 with the enclosed scripts, or rebuild with Blender 5.2.3.
+Matched cutaways and sampled cross-sections check the approach, preserved step geometry and foundation overlap. This does not claim compliance with any ramp, structural or accessibility standard. Restore from S417 using the enclosed scripts or rebuild using Blender 5.2.3.
