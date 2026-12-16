@@ -1,5 +1,5 @@
-# S419 | Broken wetland fringe below the southwest runoff hollows
+# S420 | Receiving shelves in the pantry load pocket
 
-Three broadleaf pockets with grey-green rushes trace the bank outside the old runoff hollows. Low silt shelves and flowering banks occupy the space between the shale ribs and the pre-existing pool plants. The gaps between pockets are deliberately left bare. The three water surfaces, spillways, existing sedges and rocks remain unchanged. These are modeled plants and bare-earth textures, not a study of drainage or species suitability.
+Small measuring jars and weights sit on one wall bay and open order-slip channels on the other. The paired oak and blue-glazed hoods frame the existing lantern without covering it. Both bay feet sit on the wall, not on the folding ledge, and both are above its modeled fold envelope. The loading deck, its hinges and supports, the pocket paving and the clear passage are unchanged.
 
-Matched local views show the old pools and new vegetation from the same angle. Validation checks rooted geometry, exposed silt, unchanged pool centers and open water and separation strips. Restore from S418 with the enclosed scripts or rebuild in Blender 5.2.3.
+The matched cutaways use the same lens and inspection palette. Geometry checks sample existing wall contact and preserve access to the lantern, worktop and clear approach. The earlier folding ledge is not newly animated or certified here. Restore from S419 with the enclosed scripts, or rebuild in Blender 5.2.3.
