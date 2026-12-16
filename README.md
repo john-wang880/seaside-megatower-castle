@@ -1,5 +1,5 @@
-# S406 | Flowering hawthorn edge before the western overlook
+# S407 | A pierced oak screen between the dining table and warm prep
 
-Two short groups of wind-trained hawthorn now mark the meadow edge on the approach to the existing covered rest point. Different-aged trees with rooted branching, low foliage and spring blossoms form a discontinuous band. The break between the two groups remains open rather than turning the approach into an unbroken hedge. The existing trail, tall trees, firs, terrain and shelter are unchanged.
+A short screen extending from an existing roof column hides the prep surfaces at seated eye level and lets light pass through six upper arches. It does not close the room or span doorway to doorway. The west approach and east service aisle remain open; tables, benches, prep fixtures and overhead beams are unchanged. The two matched cutaways show this relationship.
 
-The cutaway views use identical cameras and styling. Checks cover root embedment, older-object clearance at planting centers, view break and trail-side samples; they are not a wind or planting simulation. Rebuild in Blender 5.2.3 or restore the verified increment from S405.
+Verification samples the grounded footstones, two modeled column joins, open light slots and the protected aisle strips. This is arranged for household use in the model; it is not a building-regulation or structural certification. Recover from S406 or rebuild in Blender 5.2.3.
