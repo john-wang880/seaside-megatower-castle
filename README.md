@@ -1,5 +1,5 @@
-# S402 | Close the kitchen passage reveal
+# S403 | Forest floor beneath the western firs
 
-The old kitchen-to-crosshall doorway already had dressed arches at both faces but an unfinished gap between them. Fitted limestone returns now carry those faces through the existing opening, and a recessed oak-lined underside with dark green glazed insets ties in the crosshall ceiling. Nothing is added at foot or shoulder height across the walking band; the old route does not change. The detail is decorative and architectural, not a structural intervention, a lockable door or a fire rating.
+Two separate drifts of rooted moss-covered erratics and sword ferns give the existing tall fir stand a layered lower canopy. The rocks follow the original surveyed slope, with the central opening kept clear rather than bridged with props. The old trees and slopes are unchanged. This is modeled ground cover, not planting simulation or a newly built path.
 
-The matched low-eye views use an inspection palette. Local ray checks sample both previous stone faces, the head, and the passage band before and after. Restore from S401 with restore.py or rebuild from S401 using Blender 5.2.3.
+The matched inspection views isolate the affected woodland. Verification checks that the erratics are closed and seated below grade, fern bases touch the forest floor, the gap remains open, and previous mesh data is unchanged. The increment can be rebuilt in Blender 5.2.3 or recovered from S402 using restore.py.
