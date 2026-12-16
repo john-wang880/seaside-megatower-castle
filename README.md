@@ -1,5 +1,5 @@
-# S416 | Copper beech stands around the north shoulder clearing
+# S417 | Copper rain catch behind the west pavilion
 
-Three pockets of different-height beech now soften the transition from tall pines to the alder draw. Their branched trunks and layered, irregular copper-and-olive crowns grow around, rather than over, the shallow grass hollow. Most crowns sit below the older pines. Existing trees, terrain, and the central opening remain; the open ground is not a newly constructed path.
+A continuous, open copper gutter sits below the long west eave of the old S142 shelter. Its fall leads to a double-bent conductor and a carved stone bowl just behind the south end, with a short overflow beak above a fan of splash pebbles. The east approach and quarry steps, slab, original roof and dry bench remain as before. The arrangement depicts a water collection path; it is not a weatherproofing or hydraulic performance claim.
 
-Matched local views use the same camera and inspection palette. Verification samples grounded roots, exposed crowns, nearby older geometry and the open central strip. Restore from the exact S415 native model with restore.py or rebuild using Blender 5.2.3.
+The matched views use a fixed local palette and lens. Geometry checks cover closed solids, open bowl and gutter, founded contact, and the unoccupied earlier route and pavilion. Restore from S416 with the enclosed scripts, or rebuild with Blender 5.2.3.
