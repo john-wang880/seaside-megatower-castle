@@ -1,5 +1,5 @@
-# S414 | Two split gravel banks on the south backshore
+# S415 | A stone-backed dressing settle at the private chamber entry
 
-Four storm-washed lobes shape the bare slope behind the old slate shore. The lower pair has darker, larger tumbled cobbles; the upper pair has thinner gravel, with traces of fine sand. Low crests run across the slope, broken by two staggered gaps and a broad unfilled swale. This is visual coastal geology, not a simulation, a new path or an engineered drain. The earlier exposed slate, dressed channel farther east, sea and routes remain unchanged.
+The wall just inside the existing private door now carries a two-person dressing settle with three clear boot spaces below it. A shallow shellstone arch, staggered lime-washed backing, blue-green tile lozenges and paired wool seats make the spare wall an identifiable changing place. The fitted wood and stone work stays entirely to the west of the original doorway, outside the modeled entry route and parked door leaf. The old floor, doorway, wardrobe, desk and bed are retained. No closet, circulation route or lighting performance is claimed.
 
-The matched local views use one fixed camera and simplified inspection palette. Verification samples closed forms, grade and cobble contact, open gaps, exposed bank crests and unchanged old geometry. Restore from the exact S413 native model with restore.py, or rebuild using Blender 5.2.3.
+The matched cutaways use one fixed inspection lens and palette. Samples test ground and wall backing, usable seat area, open boot spaces and no new geometry in the sampled doorway zone. Restore from the exact S414 native file with restore.py or rebuild using Blender 5.2.3.
