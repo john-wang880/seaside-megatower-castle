@@ -160,6 +160,15 @@
   "raw_sha256": "18dc4a5da87b0dcd81a66166813149c4d3e8596502c0978cd3fc2666fe3a00a6",
   "stage": "S412",
   "standalone_sha256": "ba29adc40bae7e753070165eab9e6d1f6c1e66ab21a791d348af53dc6a097271",
-  "status": "INCOMPLETE",
-  "transport": "canonical_zstd_delta_v1_zip"
+  "status": "COMPLETE",
+  "transport": "canonical_zstd_delta_v1_zip",
+  "verification": {
+    "cold_blender_geometry_verified": true,
+    "cold_native_and_standalone_exact": true,
+    "cold_preview_pixel_exact": true,
+    "old_geometry_unchanged": true,
+    "privacy_and_matched_previews_passed": true,
+    "staging_commit": "777ff414c3898b672e0dc037a12d0b82f3cc6c59",
+    "staging_paths_byte_exact": true
+  }
 }
