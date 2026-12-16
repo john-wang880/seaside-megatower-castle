@@ -1,5 +1,5 @@
-# S418 | A fitted apron at the foot of the South Return
+# S419 | Broken wetland fringe below the southwest runoff hollows
 
-Five bands of tapered, staggered limestone meet the five old pavilion steps. Blue-gray headers follow the flare back into the older path. The shallow stone bed follows the old hillside crossfall and builds up slightly as it approaches the first riser. It reduces the abruptness of the lower transition without adding a sixth step or widening into the handgrip bases. All five treads, rails, pavilion floor and the older foundation remain.
+Three broadleaf pockets with grey-green rushes trace the bank outside the old runoff hollows. Low silt shelves and flowering banks occupy the space between the shale ribs and the pre-existing pool plants. The gaps between pockets are deliberately left bare. The three water surfaces, spillways, existing sedges and rocks remain unchanged. These are modeled plants and bare-earth textures, not a study of drainage or species suitability.
 
-Matched cutaways and sampled cross-sections check the approach, preserved step geometry and foundation overlap. This does not claim compliance with any ramp, structural or accessibility standard. Restore from S417 using the enclosed scripts or rebuild using Blender 5.2.3.
+Matched local views show the old pools and new vegetation from the same angle. Validation checks rooted geometry, exposed silt, unchanged pool centers and open water and separation strips. Restore from S418 with the enclosed scripts or rebuild in Blender 5.2.3.
