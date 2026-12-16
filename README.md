@@ -1,5 +1,5 @@
-# S413 | Recessed chart bays at the central sea-gallery map ledge
+# S414 | Two split gravel banks on the south backshore
 
-The central standing bay already had a map ledge between the existing window seats. Four fitted folio slots now use the wall recess under the ledge, with finger cutouts in the oak lips, two example flat folios, and a shallow sea-glazed stone plinth. The new front faces sit behind the map ledge's old front edge, leaving the approach, worktop, glazing, rails and side seats in place. The two empty slots make the intended use visible without filling the working surface. The folios and storage are static model geometry.
+Four storm-washed lobes shape the bare slope behind the old slate shore. The lower pair has darker, larger tumbled cobbles; the upper pair has thinner gravel, with traces of fine sand. Low crests run across the slope, broken by two staggered gaps and a broad unfilled swale. This is visual coastal geology, not a simulation, a new path or an engineered drain. The earlier exposed slate, dressed channel farther east, sea and routes remain unchanged.
 
-The paired cutaways use a fixed local lens and inspection palette. Tests sample the backed join, clear foot and approach zones, open upper portions of each slot, map surface and sightlines to the existing clear panes. Rebuild in Blender 5.2.3 or restore from the exact S412 native file.
+The matched local views use one fixed camera and simplified inspection palette. Verification samples closed forms, grade and cobble contact, open gaps, exposed bank crests and unchanged old geometry. Restore from the exact S413 native model with restore.py, or rebuild using Blender 5.2.3.
