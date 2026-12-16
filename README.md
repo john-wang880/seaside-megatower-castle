@@ -1,5 +1,5 @@
-# S420 | Receiving shelves in the pantry load pocket
+# S421 | Broken shell and wrack bands on the southwest slate pools
 
-Small measuring jars and weights sit on one wall bay and open order-slip channels on the other. The paired oak and blue-glazed hoods frame the existing lantern without covering it. Both bay feet sit on the wall, not on the folding ledge, and both are above its modeled fold envelope. The loading deck, its hinges and supports, the pocket paving and the clear passage are unchanged.
+Four stretches of dark mussels, pale limpets, amber-green wrack and low splash crust follow exposed rock rather than closing around the two existing basins. The rocky gaps, both water surfaces and the original basin and shoreline geometry remain. This is visual intertidal detailing, not a tide or population simulation.
 
-The matched cutaways use the same lens and inspection palette. Geometry checks sample existing wall contact and preserve access to the lantern, worktop and clear approach. The earlier folding ledge is not newly animated or certified here. Restore from S419 with the enclosed scripts, or rebuild in Blender 5.2.3.
+Matched overhead oblique views use a fixed lens and inspection palette. Checks cover closed forms, rooted contact, open sampled water, and unchanged older geometry. Restore from S420 using the enclosed scripts, or rebuild in Blender 5.2.3.
