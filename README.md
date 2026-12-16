@@ -1,5 +1,5 @@
-# S403 | Forest floor beneath the western firs
+# S404 | East inlet wave-sorted deposition fans
 
-Two separate drifts of rooted moss-covered erratics and sword ferns give the existing tall fir stand a layered lower canopy. The rocks follow the original surveyed slope, with the central opening kept clear rather than bridged with props. The old trees and slopes are unchanged. This is modeled ground cover, not planting simulation or a newly built path.
+The old east inlet storm ridge had a continuous smooth slope toward the sea. Six tapered lobes add a broken band of coarse shingle, shell sand and thinner wet sand below it. They follow the existing coastal grade and leave five breaks rather than building a uniform embankment. The foothill trail, laid stone shoulder, existing ridge and water surfaces are untouched.
 
-The matched inspection views isolate the affected woodland. Verification checks that the erratics are closed and seated below grade, fern bases touch the forest floor, the gap remains open, and previous mesh data is unchanged. The increment can be rebuilt in Blender 5.2.3 or recovered from S402 using restore.py.
+The add-on landform is not a hydrological simulation or erosion-control certification. Validation checks seated substrates, the exposed surface and unmodified shoulder, path and intervening break zones. Matched views isolate the relevant inlet. Rebuild in Blender 5.2.3 or apply the independent remote delta to S403.
