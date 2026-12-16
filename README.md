@@ -1,5 +1,5 @@
-# S409: Weatherhoods for the north sea gallery
+# S410: Two wind-combed spruce stands below the western oaks
 
-Three projecting limestone hoods with an open underside break the broad exterior wall just above the actual upper sea-gallery windows. All three bays share a low curved crest; their dressed seats follow the existing stagger in the facade. Cut backs, returning corbels and a dark recess make a legible drip detail. The original glazing, inside rails, floor and route remain unchanged. This is architectural modeling, not an engineered flashing or weatherproofing specification.
+Thirteen spruce trees form two irregular stands between the upper oak wood and the old wave-cut basalt. Swept trunks, exposed roots and sparse windward boughs make a darker, thinner woodland edge without extending the canopy over the bare slope. A broad fall-line gap remains open between the stands. The original oaks, basalt and terrain are unchanged. The gap is visual and not a new footpath.
 
-The matched exterior view is a controlled inspection palette. The previous and restored files use the exact same camera. Restore against verified S408 with restore.py.
+The paired view uses a fixed local camera and inspection palette. Restore from the exact S409 native file with restore.py; cold verification checks the exact model, geometry and paired pixels.
