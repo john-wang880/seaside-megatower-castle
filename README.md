@@ -1,5 +1,5 @@
-# S404 | East inlet wave-sorted deposition fans
+# S405 | A sheltered waiting bay in the guest crosshall
 
-The old east inlet storm ridge had a continuous smooth slope toward the sea. Six tapered lobes add a broken band of coarse shingle, shell sand and thinner wet sand below it. They follow the existing coastal grade and leave five breaks rather than building a uniform embankment. The foothill trail, laid stone shoulder, existing ridge and water surfaces are untouched.
+The existing S361 bench now reads as a wall bay instead of a lone seat on a long travelled wall. A shallow curved shellstone hood, held by two modeled wall-seat corbels without floor posts, frames the waiting space. A laid glazed wall field relates it to the sea-green crosshall threshold. The old bench, floor, doorway and S130 main ceiling remain in the model.
 
-The add-on landform is not a hydrological simulation or erosion-control certification. Validation checks seated substrates, the exposed surface and unmodified shoulder, path and intervening break zones. Matched views isolate the relevant inlet. Rebuild in Blender 5.2.3 or apply the independent remote delta to S403.
+Matched cutaways document the alcove in the context of the crosshall. Validation samples the old wall, new facing, unobstructed circulation and the hood underside. These are geometry and configuration checks, not a structural or code claim. Rebuild in Blender 5.2.3 or recover from S404 using the enclosed scripts.

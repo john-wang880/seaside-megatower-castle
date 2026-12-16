@@ -20,6 +20,7 @@ with tempfile.TemporaryDirectory(dir=out) as d:
  assert sha(b)==m['raw_sha256']
  subprocess.run([sys.executable,str(root/'frame_tool.py'),'canonical',str(root),str(b),str(c)],check=True)
  assert sha(c)==m['native_sha256']
+ a.unlink();b.unlink() # release temporary raw buffers before writing the standalone archive
  c.replace(out/'candidate.blend')
  with zipfile.ZipFile(out/'standalone.zip','w') as q:
   names=sorted(['candidate.blend','README.md','build.py','preview.py','qa.json','before.png','after.png'])
