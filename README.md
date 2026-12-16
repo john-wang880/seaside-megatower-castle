@@ -1,5 +1,5 @@
-# S423 | Silver whitebeam on the northeast cliff brow
+# S424 | Filling mouth below the bath mosaic
 
-Three loose drifts of low, salt-bent whitebeam occupy the upper slope above the existing ribbed cliff. Crooked trunks, widely split branches and pale upturned leaves distinguish them from the older pine. The shorter lee group connects the exposed stand to the heath without closing the bare break. All previous trees, shale ribs, terrain and paths remain.
+A broad open bronze mouth seats in a shellstone band below the existing mosaic. Two porcelain-faced leaf handles flank it. A small bronze overflow grille sits against the rear pool wall at the old waterline. The bath steps, pool volume, water surface, mosaic and both privacy barriers remain; no new sightline or passage is opened.
 
-The matched local views use the same lens and inspection palette. Checks sample root placement, low crown groups and the open rib break; no vegetation or wind simulation is implied. Restore from S422 with the enclosed scripts or rebuild in Blender 5.2.3.
+This models the visible fittings, not a connected supply or overflow system. Matched views and geometry checks verify the open local mouth, fixed backing, unchanged mosaic clearance and unaltered water and treads. Restore from S423 using the enclosed scripts or rebuild in Blender 5.2.3.
