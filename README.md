@@ -1,5 +1,5 @@
-# S412 | Gorse and juniper on the southwest woodland edge
+# S413 | Recessed chart bays at the central sea-gallery map ledge
 
-Three irregular scrubs cover roughly forty metres of previously bare slope below the older pines, with low golden gorse on the exposed side and taller, swept juniper above it. Two breaks retain the view of the old meadow through the low growth. Existing soil, trees and circulation are not replaced. The breaks are landscape openings, not new paths.
+The central standing bay already had a map ledge between the existing window seats. Four fitted folio slots now use the wall recess under the ledge, with finger cutouts in the oak lips, two example flat folios, and a shallow sea-glazed stone plinth. The new front faces sit behind the map ledge's old front edge, leaving the approach, worktop, glazing, rails and side seats in place. The two empty slots make the intended use visible without filling the working surface. The folios and storage are static model geometry.
 
-Matched views use one fixed local camera and inspection palette. Geometry checks closed branch and crown meshes, grounded roots, exposed crowns, no sampled contacts with older solid features, and the two open bands. Restore from the exact S411 native model with restore.py, or rebuild using build.py in Blender 5.2.3.
+The paired cutaways use a fixed local lens and inspection palette. Tests sample the backed join, clear foot and approach zones, open upper portions of each slot, map surface and sightlines to the existing clear panes. Rebuild in Blender 5.2.3 or restore from the exact S412 native file.
