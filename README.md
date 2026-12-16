@@ -1,5 +1,5 @@
-# S407 | A pierced oak screen between the dining table and warm prep
+# S408: West breaker cliff, exposed slate ribs
 
-A short screen extending from an existing roof column hides the prep surfaces at seated eye level and lets light pass through six upper arches. It does not close the room or span doorway to doorway. The west approach and east service aisle remain open; tables, benches, prep fixtures and overhead beams are unchanged. The two matched cutaways show this relationship.
+Five blueslate spur bodies rise out of the lower western cliff across roughly 28 metres. Their angled quartz seams and darker wave-washed toes connect the existing boulder line to the upper headland without filling the gullies. This is static visual geology, not simulated wave flow. Original terrain, boulders, routes and ocean are untouched.
 
-Verification samples the grounded footstones, two modeled column joins, open light slots and the protected aisle strips. This is arranged for household use in the model; it is not a building-regulation or structural certification. Recover from S406 or rebuild in Blender 5.2.3.
+Restore against the exact S407 native model, as described in the transport manifest. The staged build and matched before/after camera are in the standalone package. Cold verification reopens the .blend, checks manifold terrain-seated solids and sampled crests and gully/boulder lanes, and compares pixels.
