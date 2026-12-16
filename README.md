@@ -1,5 +1,5 @@
-# S400 | The banquet tower stair
+# S401 | Split basalt bands below the north rim
 
-The first flight above the banquet gallery's east entrance now has continuous raking stone courses and three shallow, blue-glazed architectural bays on each wall. The relief rises with the existing stair. It continues the marine palette and stone trim of the S391 doorway and S392 lower landing. These are blind wall fields, not windows or new passages. The stonework stays behind the rails; treads, rails and existing landings remain unchanged.
+The lower north cliff now shows two fans of folded rock layers, with darker broken faces and faint mineral bands on their outer skins. Each fan has three irregular ribs seated in the existing terrain; a broad bare break between them keeps the old silhouette legible. They sit below the north shoulder's woodland and above the shingle patch. No trail, stair or drainage is added, and no existing geometry is replaced.
 
-The paired cutaway displays one dressed side with the adjacent doorway and landing. Wall and path checks are local model samples, not structural or accessibility certification. Restore from S399 with restore.py or rebuild from the same checkpoint in Blender 5.2.3.
+The matched views use a simplified inspection palette. Geometry tests cover closed meshes, overlap with the underlying rock, visible faces, and a sampled empty break. Recover from S400 with restore.py or rebuild in Blender 5.2.3.
