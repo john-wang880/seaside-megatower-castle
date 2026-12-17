@@ -1,5 +1,5 @@
-# S427 | Four rising coffers above the atlas wall
+# S428 | A stone runnel below the southwest rest stoop
 
-A shallow cantilevered oak canopy now ties together the note desk, the main relief and the reading bench beside the banquet hall. Four recessed sea-green coffer panels rise toward a beaded edge, with five wall-backed oak corbels and no floor posts. The old carved atlas, shelf, bench, desk, main stone vault and walking lane remain. This is static model work, not a structural or lighting performance claim.
+A narrow open limestone trough now follows the natural falling slope below the older stone rest stoop. Its base is continuous and drops toward a ragged splash apron, away from the working approach. Low, staggered coping caps and a darker channel distinguish the drain from paving. The original track, steps, stoop, earth and grove stay in place.
 
-Matched cutaways compare the same view of the wall. The sample planes test backing and the canopy surface, unobstructed headroom at the approach, and the retained atlas sightline. Recover from the exact S426 Blender model using the enclosed scripts.
+This is static geometry, not a drainage-capacity calculation and not an active water connection. Matched cutaway images use one lens and palette. Checks sample the open channel, monotonic floor, seating against the previous terrain and preserved access near the stoop. Recover the native Blender model from S427 with the enclosed scripts.
