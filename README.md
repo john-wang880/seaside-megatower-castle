@@ -1,5 +1,5 @@
-# S424 | Filling mouth below the bath mosaic
+# S425 | Split cedar covers for the harvest cistern
 
-A broad open bronze mouth seats in a shellstone band below the existing mosaic. Two porcelain-faced leaf handles flank it. A small bronze overflow grille sits against the rear pool wall at the old waterline. The bath steps, pool volume, water surface, mosaic and both privacy barriers remain; no new sightline or passage is opened.
+Two lift-out framed cedar covers shelter the middle of the old open garden rain tank. The west dipping bay stays open alongside the existing five stone standing pads. The east roof-water drop and the low spill notch stay open. The two covers bear on the existing stone coping and have modeled bronze carry loops and separate under-braces.
 
-This models the visible fittings, not a connected supply or overflow system. Matched views and geometry checks verify the open local mouth, fixed backing, unchanged mosaic clearance and unaltered water and treads. Restore from S423 using the enclosed scripts or rebuild in Blender 5.2.3.
+The roof, deck, gutter, stonework, water and surrounding approach were not edited. These are static, separate meshes, not animated covers or a water simulation. Restore the verified Blender model from S424 with the enclosed scripts.
