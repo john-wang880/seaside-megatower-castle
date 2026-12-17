@@ -1,4 +1,5 @@
-# S438 · Three separate southeast tidal shelves
-Three low, layered slabs surround original coastal rock tips in the southeast shallows without joining them into a dam. Their blue-grey wet steps and grey-green exposed crowns give the scattered outcrops a geological base. The original taller stone tips remain visible in sampled places, and open-water gaps separate the outcrops. The water surface and old cliffs are unchanged. The new rock bodies extend under the existing surface; their closed geometry represents rock, not a simulation of tides or sediment.
+# S439 · North wing reading hearth seats and stone apron
 
-Use the bundled build script in the verified S437 .blend, or restore the archive from exact S437. Before and after previews use the same camera. Reopening checks the old mesh digest, rock closedness, tops, separation and preservation of existing outcrop tips.
+The two chestnut seats at the original S346 hearth now have separately fitted low backs, solid uprights, shaped crest rails and inset russet leather. A narrow three-course stone apron with four lagoon-glaze lozenges sits immediately outside the original raised slate lip. It marks the hearth without projecting into the route past it towards the writing desk.
+
+The matching evidence renders are temporary cutaways, not native scene changes. Ray checks compare the old floor and seats with the new bearings, test the open hearth mouth and confirm that the clear floor route remains free. The retained objects are hashed before and after. The native project remains editable.
