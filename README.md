@@ -1,5 +1,5 @@
-# S431 | Guard-room handover cabinet
+# S432 | Heather drifts at the western saddle
 
-The existing map desk now has one fitted oak cabinet beneath the chart bay. Nine open cubbies separate folded duty slips and small log folios; curved finger scoops leave them accessible from the existing standing side. The other writing bay, writing surface, chart, floor paving, berth approach and duty figure are unchanged. The cabinet is fixed model geometry, not an inventory system or animated joinery.
+Three unequal springy shoulders carry wind-bent fescue and low flowering heather between the old trees and a more open slope. Moss follows the grade and the pale seed tips pick out the edges; narrow clear spaces remain between the drifts. The original trees, outlook turnout, seat, deck and wider landscape remain in place. This is static terrain and vegetation, not a growth or weather simulation.
 
-A single matched cutaway camera shows the cabinet and adjacent writing bay together; the original room shell stays in the full model. Verification samples the open fronts, foundations, preserved approach, chart sightlines and old desk. The previous mesh digest must stay unchanged. Restore exactly from S430.
+Matched local views use the same inspection lens and preserve the surrounding woodland for context. Checks sample the terrain-bedded drift profiles, all 246 vegetation roots and clear areas around the old turnout. Restore from the exact S431 native.
