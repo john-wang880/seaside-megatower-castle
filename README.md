@@ -1,5 +1,5 @@
-# S442 · Two bands of wind-pruned juniper on the north headland
+# S443 · Fan-laid paving in the western sea terrace
 
-Thirteen maritime evergreens grow on the surveyed shoulders of the north headland, with irregular exposed wood, swept forks and small blue-green pads. On the higher shoulder the plants are taller; those tending towards the outer cliff stay low. The broad erosion gully between the two groups and the frost-jointed rocks up-slope remain open.
+A narrow stone lead-in now fans out into the open center of the old cliff lookout between two existing benches. Staggered sandstone and weathered green-blue inserts follow the stepped radial joints. The new stone tops sit only millimeters above the previous surface; no threshold, railing, bench or growing bed was moved.
 
-Build and reopening checks confirm roots below the original walkable surface, canopy height, separable watertight wood and leaf geometry, clear gullies, and unchanged old geometry. The before-and-after camera is a temporary terrain cutaway only.
+The QA checks the original paving directly under each stone, verifies the new surfaces and the unaffected strolling corridor, and samples both old benches. Paired views use the same temporary cutaway settings without changing the native scene.
