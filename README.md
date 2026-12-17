@@ -1,4 +1,4 @@
-# S437 · Upper tower stair handhold
-The west stair handrail continues around the stone jamb onto the upper landing. A rounded oak grip with four bronze supports and flush wall returns follows the south wall instead of adding a guard at the stair opening. The stairway, floor compass, north-wall tilework and privacy doors remain unchanged. This is a static geometric design, not a safety-code or structural assessment.
+# S438 · Three separate southeast tidal shelves
+Three low, layered slabs surround original coastal rock tips in the southeast shallows without joining them into a dam. Their blue-grey wet steps and grey-green exposed crowns give the scattered outcrops a geological base. The original taller stone tips remain visible in sampled places, and open-water gaps separate the outcrops. The water surface and old cliffs are unchanged. The new rock bodies extend under the existing surface; their closed geometry represents rock, not a simulation of tides or sediment.
 
-Use the bundled build script in the exact S436 native project to reproduce S437. Use the fixed before/after cutaway to see the joint and approach. Reopening repeats tests for the old and new grip at the joint, wall-key positions, solids, floor and stair clearance and the unchanged original geometry digest.
+Use the bundled build script in the verified S437 .blend, or restore the archive from exact S437. Before and after previews use the same camera. Reopening checks the old mesh digest, rock closedness, tops, separation and preservation of existing outcrop tips.
