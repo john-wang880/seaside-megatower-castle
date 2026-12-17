@@ -1,5 +1,5 @@
-# S430 | Stepped retreat behind the west breaker spurs
+# S431 | Guard-room handover cabinet
 
-Three staggered terraces bring the exposed west-cliff buttresses into the rising shore. Each has short steep risers, rubbed blue-grey treads and alternating iron and quartz traces along its exposed face. The older plunging toes remain visible downshore, while the cuts between the new terraces remain open. No path, old rock or sea geometry is changed. This is a static interpretation of coastal erosion, not a wave model.
+The existing map desk now has one fitted oak cabinet beneath the chart bay. Nine open cubbies separate folded duty slips and small log folios; curved finger scoops leave them accessible from the existing standing side. The other writing bay, writing surface, chart, floor paving, berth approach and duty figure are unchanged. The cabinet is fixed model geometry, not an inventory system or animated joinery.
 
-The matched views retain the old buttresses and surrounding ground. Checks sample terrain embedding, the exposed treads, open cuts and undisturbed original toes. The original mesh digest must stay unchanged. Restore precisely from S429 using the manifest and package.
+A single matched cutaway camera shows the cabinet and adjacent writing bay together; the original room shell stays in the full model. Verification samples the open fronts, foundations, preserved approach, chart sightlines and old desk. The previous mesh digest must stay unchanged. Restore exactly from S430.
