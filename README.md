@@ -1,5 +1,5 @@
-# S426 | Turf slumps above the north strand
+# S427 | Four rising coffers above the atlas wall
 
-Three uneven rotational slump lobes give the bare north shoulder a visible transition from broken grass and earth to the strand. Each lobe has a cupped turf top above an exposed ochre split and a longer dark shale toe buried in the existing slope. The shapes are staggered with bare cuts in between, rather than laid as a continuous wall. The old S296 shingle and S280 slate fingers below remain exposed.
+A shallow cantilevered oak canopy now ties together the note desk, the main relief and the reading bench beside the banquet hall. Four recessed sea-green coffer panels rise toward a beaded edge, with five wall-backed oak corbels and no floor posts. The old carved atlas, shelf, bench, desk, main stone vault and walking lane remain. This is static model work, not a structural or lighting performance claim.
 
-This is static landform geometry. No new road, terrain cut, or water simulation was added. Matched render views use the same temporary inspection palette. Checks cover closed solids, height over the evaluated substrate, embedded toes, untouched off-scope geometry, and clear samples between the lobes and on the strand. Recover the native model from S425 using the enclosed scripts.
+Matched cutaways compare the same view of the wall. The sample planes test backing and the canopy surface, unobstructed headroom at the approach, and the retained atlas sightline. Recover from the exact S426 Blender model using the enclosed scripts.
