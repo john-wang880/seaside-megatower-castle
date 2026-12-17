@@ -1,5 +1,5 @@
-# S425 | Split cedar covers for the harvest cistern
+# S426 | Turf slumps above the north strand
 
-Two lift-out framed cedar covers shelter the middle of the old open garden rain tank. The west dipping bay stays open alongside the existing five stone standing pads. The east roof-water drop and the low spill notch stay open. The two covers bear on the existing stone coping and have modeled bronze carry loops and separate under-braces.
+Three uneven rotational slump lobes give the bare north shoulder a visible transition from broken grass and earth to the strand. Each lobe has a cupped turf top above an exposed ochre split and a longer dark shale toe buried in the existing slope. The shapes are staggered with bare cuts in between, rather than laid as a continuous wall. The old S296 shingle and S280 slate fingers below remain exposed.
 
-The roof, deck, gutter, stonework, water and surrounding approach were not edited. These are static, separate meshes, not animated covers or a water simulation. Restore the verified Blender model from S424 with the enclosed scripts.
+This is static landform geometry. No new road, terrain cut, or water simulation was added. Matched render views use the same temporary inspection palette. Checks cover closed solids, height over the evaluated substrate, embedded toes, untouched off-scope geometry, and clear samples between the lobes and on the strand. Recover the native model from S425 using the enclosed scripts.
