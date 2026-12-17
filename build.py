@@ -1,9 +1,9 @@
-"""S447 meadow contour tools."""
+"""S448 meadow contour tools."""
 import bpy,bmesh,sys,math,array,struct,hashlib,json
 from pathlib import Path
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-S=bpy.context.scene;P='S447 | '
+S=bpy.context.scene;P='S448 | '
 
 def digest():
  h=hashlib.sha256()
@@ -34,117 +34,109 @@ def bvh(objs,bounds):
   q,_,i,_=T.ray_cast(Vector(p),Vector(d),s)
   return (tuple(round(v,6) for v in q),n[i]) if q else None
  return hit
-from random import Random
-from math import sin,cos,tau,pi,hypot,sqrt
+from math import sin,cos,pi,tau
 out=Path(sys.argv[sys.argv.index('--')+1]);verify=sys.argv[-1]=='verify'
-R=((-128,-88),(-95,-61),(11,30));E=[o for o in S.objects if not o.name.startswith(P)]
-G=bvh([o for o in E if o.name.startswith('V002 | western headland')],R)
-O=bvh([o for o in E if o.name.startswith(('S226 |','S104 | exact retained','Loose limestone','V008 |','S113 |'))],R)
-patches=[(-121.05,-70.18,4.3,2.10,.41),(-111.7,-85.35,5.3,2.01,-.13),(-98.3,-69.05,4.45,2.11,-.46)]
-def ground(x,y):
- q=G((x,y,29),(0,0,-1),18);assert q,(x,y);return q[0][2]
-def xy(i,u,v):
- x,y,a,b,t=patches[i];U=a*u;V=b*(v+.18*sin(2.9*u+i*.6))
- return x+U*cos(t)-V*sin(t),y+U*sin(t)+V*cos(t)
-def clear(x,y,z,r=.14):
- for dx,dy in ((0,0),(r,0),(-r,0),(0,r),(0,-r)):
-  q=O((x+dx,y+dy,z+1.05),(0,0,-1),1.12)
-  if q:return False
- return True
-def roots(i):
- rg=Random(447818+i);P0=[]
- for ix in range(35):
-  for iy in range(14):
-   u=-.94+1.88*(ix+rg.random())/35;v=-.92+1.84*(iy+rg.random())/14
-   edge=1+.11*cos(u*7.5+i)-.12*sin(v*6.1+i)
-   if u*u+v*v>edge or (sin(10*u+3*v+i)*cos(3*u-8*v)+rg.uniform(-.59,.59)<-.68):continue
-   x,y=xy(i,u,v);z=ground(x,y)
-   if clear(x,y,z):P0.append((x,y,z,u,v))
- return P0
+R=((11.3,22.8),(53.72,56.61),(28.95,31.28))
+E=[o for o in S.objects if not o.name.startswith(P)]
+O=bvh([o for o in E if o.name.startswith(('S89 |','S157 |','S326 |','S281 |'))],R)
 def build():
- C=bpy.data.collections.new(P+'Copper oak glade | Three bluebell and fern drifts');S.collection.children.link(C)
- pal=(('Fern central rib',(.227,.340,.107)),('Glossy bluebell blade',(.153,.273,.147)),('Spring fern green',(.340,.473,.161)),('Fern shadow',(.199,.316,.109)),('Fern lime tips',(.459,.554,.220)),('Deep violet flower throat',(.190,.225,.440)),('Cobalt blue violet petal',(.232,.290,.638)),('Lilac folded lip',(.431,.400,.719)),('Cool periwinkle blue',(.307,.414,.683)),('Weathered bronze fern',(.427,.375,.145)))
+ C=bpy.data.collections.new(P+'North domestic crosshall | built-in limestone and oak pause seat');S.collection.children.link(C)
  M=[]
- for n,k in pal:
-  m=bpy.data.materials.new(P+n);m.diffuse_color=(*k,1);m.use_nodes=True;m.node_tree.nodes.get('Principled BSDF').inputs['Base Color'].default_value=(*k,1);M.append(m)
- def save(n,A):
-  V,F,K=A;me=bpy.data.meshes.new(P+n);me.from_pydata(V,[],F);me.update()
+ for n,c,r,metal in (('Warm shell limestone',(.583,.509,.407),.77,0),('Polished stone arris',(.684,.617,.489),.63,0),('Deep shaded limestone',(.417,.365,.300),.85,0),('Honey-oak slats',(.425,.278,.145),.57,0),('Oak end grain',(.568,.384,.211),.69,0),('Blue-green fired tile',(.167,.379,.357),.42,0),('Glazed celadon slip',(.304,.526,.466),.37,0),('Dulled bronze',(.491,.354,.192),.43,.55)):
+  m=bpy.data.materials.new(P+n);m.diffuse_color=(*c,1);m.use_nodes=True;p=m.node_tree.nodes.get('Principled BSDF');p.inputs['Base Color'].default_value=(*c,1);p.inputs['Roughness'].default_value=r;p.inputs['Metallic'].default_value=metal;M.append(m)
+ def add(n,V,F,K):
+  me=bpy.data.meshes.new(P+n);me.from_pydata(V,[],F);me.update()
   for m in M:me.materials.append(m)
   for p,k in zip(me.polygons,K):p.material_index=k
   bm=bmesh.new();bm.from_mesh(me);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(me);bm.free()
-  obj=bpy.data.objects.new(P+n,me);C.objects.link(obj)
- def loft(A,rings,ks):
-  V,F,K=A;N=len(rings[0]);c=len(V);V.extend(tuple(p) for R0 in rings for p in R0);F.append(tuple(range(c,c+N)));K.append(ks[0])
-  for j in range(len(rings)-1):
-   for k in range(N):
-    a=c+j*N+k;b=c+j*N+(k+1)%N;F.append((a,b,b+N,a+N));K.append(ks[j])
-  c+=N*(len(rings)-1);F.append(tuple(range(c,c+N)));K.append(ks[-1])
- def stem(A,P0,rs,key,shape=0):
-  rr=[]
-  for j,(p,r) in enumerate(zip(P0,rs)):
-   T=(P0[min(j+1,len(P0)-1)]-P0[max(j-1,0)]).normalized();U=T.cross(Vector((.4,.8,.037))).normalized();V=T.cross(U)
-   rr.append([p+r*(cos(tau*k/6)*U+sin(tau*k/6)*(shape or 1)*V) for k in range(6)])
-  loft(A,rr,[key]*len(P0))
- def blade(A,o,a,d,h,w,k):
-  U=Vector((cos(a),sin(a),0));L=Vector((-sin(a),cos(a),0));Z=Vector((0,0,1));r=[]
-  for j in range(6):
-   t=j/5;t0=max(.043,sin(pi*t)**.72);p=o+U*(d*t)+Z*(h*(1.67*t-.67*t*t)+.037*sin(t*pi))
-   r.append([p+L*w*t0*cos(k*tau/6)+Z*w*.16*t0*sin(k*tau/6) for k in range(6)])
-  loft(A,r,[k]*6)
- def bell(A,p,a,h,r,k):
-  U=Vector((cos(a),sin(a),0));L=Vector((-sin(a),cos(a),0));Z=Vector((0,0,1));rr=[]
-  # Outer wall curls at its lip then returns to a recessed, closed inner throat.
-  for j,(d,w) in enumerate(((0,.32),(.31,.64),(.69,.76),(1,1),(.985,.78),(.42,.43),(.27,.18))):
-   C0=p+U*(d*.024)-Z*(h*d)
-   rr.append([C0+r*w*(1+.15*cos(tau*m/2))* (U*cos(tau*m/10)+L*sin(tau*m/10))+Z*(h*.10*cos(tau*m/2) if j in (3,4) else 0) for m in range(10)])
-  loft(A,rr,[k,k,k,7,5,5,5])
- for i in range(3):
-  Q=roots(i)
-  for group in range(3):
-   A=([],[],[]);B=([],[],[]);rg=Random(44729+i*11+group)
-   for j,(x,y,z,u,v) in enumerate(Q):
-    if j%3!=group:continue
-    o=Vector((x,y,z-.064))
-    if (j+2*i)%6==0:
-     for a0 in range(6):
-      a=a0*2.399963+rg.uniform(-.28,.28);d=rg.uniform(.23,.47);h=rg.uniform(.22,.44)
-      U=Vector((cos(a),sin(a),0));Z=Vector((0,0,1));N=9
-      pp=[o+U*d*(q/(N-1))**1.3+Z*h*sin(q/(N-1)*1.83) for q in range(N)]
-      stem(A,pp,[.012*(1-q/(N-1))+.002 for q in range(N)],0)
-      for e in range(1,8):
-       l=.136*(sin(pi*e/9)**.79); w=l*.28
-       for sign in (-1,1):blade(A,pp[e],a+sign*(.99+e*.037),l,.016,w,(2,3,4,2,9)[(a0+i+e)%5])
-    else:
-     for l in range(3):blade(A,o,l*2.399963+rg.random(),rg.uniform(.10,.23),rg.uniform(.17,.31),rg.uniform(.013,.026),1)
-     a=rg.uniform(0,tau);h=rg.uniform(.29,.55);U=Vector((cos(a),sin(a),0));Z=Vector((0,0,1))
-     pp=[o+Z*h*t+U*(.105*t**2.65) for t in [0,.21,.42,.62,.8,1]]
-     stem(B,pp,[.009,.008,.007,.005,.004,.003],0)
-     for e in range(1,5):
-      p=pp[e+1];aa=a+(-1 if e%2 else 1)*(.20+e*.11);D=Vector((cos(aa),sin(aa),0));r=rg.uniform(.030,.046)*(1-e*.067)
-      q=p+D*(.030+e*.009)+Z*.012
-      stem(B,[p,p.lerp(q,.58)+Z*.012,q],[.005,.004,.003],0)
-      bell(B,q,aa,rg.uniform(.056,.077),r,(6,8,6,7)[(j+e+i)%4])
-   save(f'{i+1}.{group+1} | oak-floor fern and strap leaves',A)
-   save(f'{i+1}.{group+1} | arched bluebell stems and recessed bells',B)
+  ob=bpy.data.objects.new(P+n,me);C.objects.link(ob)
+ def loft(n,S,K):
+  L=len(S[0]);V=sum(S,[]);F=[tuple(range(L))];mat=[K[0]]
+  for j in range(len(S)-1):
+   for k in range(L):
+    a=j*L+k;b=j*L+(k+1)%L
+    F.append((a,b,b+L,a+L));mat.append(K[min(j+1,len(K)-1)])
+  F.append(tuple(range(len(V)-L,len(V))));mat.append(K[-1]);add(n,V,F,mat)
+ def ring(a,b,c,d,e):return [(a+e,c),(b-e,c),(b,c+e),(b,d-e),(b-e,d),(a+e,d),(a,d-e),(a,c+e)]
+ def slab(n,a,b,c,d,z,Z,k,bevel=.012,al=None):
+  H=ring(a,b,c,d,bevel);loft(n,[[(x,y,v) for x,y in H] for v in (z,Z)],[k,k if al is None else al,k])
+ def face(n,a,b,z,Z,y,Y,k,e=.009):
+  H=ring(a,b,z,Z,e);loft(n,[[(x,q,z0) for x,z0 in H] for q in (y,Y)],[k,k,k])
+ for j,x in enumerate((15.41,16.27,17.13),1):
+  S0=[]
+  for z,ry,f in [(28.982,56.142,.131),(29.043,56.142,.131),(29.072,56.166,.115),(29.234,56.159,.102),(29.326,56.100,.116),(29.410,56.004,.137),(29.453,55.947,.153),(29.487,55.947,.153)]:
+   S0.append([(u,v,z) for u,v in ring(x-f,x+f,ry,56.316,.024)])
+  loft(f'Carved floor-to-wall corbel {j}',S0,[2,1,0,0,0,1,0,1])
+  slab(f'Dressed upper capital {j}',x-.16,x+.16,55.939,56.31,29.482,29.526,1,.021,0)
+  slab(f'Shaded seat bearing {j}',x-.178,x+.178,55.922,56.313,29.523,29.555,2,.021)
+ # Seat planks run continuously across the three bonded supports.
+ for j in range(4):
+  y=55.907+j*.098
+  H=ring(15.178,17.369,y,y+.094,.033)
+  I=ring(15.188,17.359,y+.008,y+.086,.028)
+  loft(f'Continuous eased oak seating course {j+1}',[[(x,y,z) for x,y in A] for A,z in ((I,29.548),(H,29.565),(H,29.608),(I,29.621))],[3,4,3,4])
+ slab('Continuous rounded oak front nose',15.194,17.353,55.890,55.922,29.548,29.612,3,.013,4)
+ # Thin glazed back and stone kick rails replace protruding furniture at the passage margin.
+ face('Limestone rear shield bedding',15.149,17.398,29.617,30.478,56.247,56.316,0,.034)
+ face('Lower oak bolster rail',15.170,17.376,29.641,29.717,56.199,56.271,3,.025)
+ face('Upper continuous dressed shellstone coping',15.127,17.417,30.439,30.494,56.218,56.319,1,.020)
+ for k,x in enumerate((15.157,17.327)):
+  face(f'Carved side border {k+1}',x,x+.066,29.700,30.447,56.227,56.306,1,.011)
+ for row in range(4):
+  z0=29.747+row*.167
+  for j in range(14):
+   x=15.224+j*.15
+   face(f'Glazed field {row+1}.{j+1:02d}',x,x+.139,z0,z0+.150,56.221,56.254,5,.013)
+   if (j+row)%2==0:
+    x0=x+.07;zc=z0+.075;w=.039 if row in (1,2) else .030
+    D=[(x0-w,zc),(x0,zc-.043),(x0+w,zc),(x0,zc+.043)]
+    loft(f'Raised celadon lozenge {row+1}.{j+1:02d}',[[(u,y,z) for u,z in D] for y in (56.216,56.225)],[6,6])
+ for x in (15.209,17.34):
+  for z in (29.674,30.458):
+   D=[(x+.014*cos(k*tau/16),z+.014*sin(k*tau/16)) for k in range(16)]
+   loft(f'Bronze dowel cap {x:.3f} {z:.3f}',[[(u,y,z) for u,z in D] for y in (56.19 if z<30 else 56.21,56.225)],[7,7])
 def qa():
- V=[o for o in S.objects if o.name.startswith(P)];assert len(V)==18
- T=bvh(V,R);survey=[];dry=0
+ V=[o for o in S.objects if o.name.startswith(P)]
+ assert len(V)==107,len(V)
  for ob in V:
-  bm=bmesh.new();bm.from_mesh(ob.data);assert len(bm.faces)>200 and all(e.is_manifold for e in bm.edges) and bm.calc_volume(signed=True)>1e-4,ob.name;bm.free()
- for i in range(3):
-  Q=roots(i);assert len(Q)>160,(i,len(Q));anchored=0
-  for x,y,z,u,v in Q[::7]:
-   q=T((x,y,z-.13),(0,0,1),.13);assert q and abs(q[0][2]-(z-.064))<.025,(i,z,q);anchored+=1
-  lo=min(z for x,y,z,u,v in Q);hi=max(z for x,y,z,u,v in Q)
-  survey.append(dict(patch=i+1,root_positions=len(Q),reopened_anchorage_samples=anchored,elevation_span=round(hi-lo,5)))
- for x in range(-124,-94,2):
-  for y in (-81.6,-80.8,-79.9,-79.0,-78.1,-77.3,-76.3,-75.4):
-   q=T((x,y,29),(0,0,-1),18);assert not q,(x,y,q);dry+=1
- return dict(stage='S447',closed_botanical_groups=len(V),rooted_drift_surveys=survey,open_middle_glade_samples=dry,old_mesh_digest=digest())
+  bm=bmesh.new();bm.from_mesh(ob.data);assert all(e.is_manifold for e in bm.edges) and bm.calc_volume(signed=True)>5e-7,ob.name;bm.free()
+ T=bvh(V,R)
+ feet=bear=seating=corridor=doors=rail=0
+ for x in (15.41,16.27,17.13):
+  for dx in (-.065,0,.065):
+   for y in (56.188,56.226,56.274):
+    g=O((x+dx,y,29.019),(0,0,-1),.030)
+    assert g and 'continuous floor' in g[1],g
+    p=T((x+dx,y,28.976),(0,0,1),.04)
+    assert p and 'floor-to-wall' in p[1],p;feet+=1
+ for x in (15.20,15.45,15.78,16.13,16.57,16.93,17.13,17.34):
+  for h in (29.727,29.901,30.096,30.275,30.431):
+   o=O((x,56.162,h),(0,1,0),.19);p=T((x,56.166,h),(0,1,0),.16)
+   assert o and 'crosshall wall pier' in o[1] and abs(o[0][1]-56.30)<.003,o
+   assert p and 'bedding' in p[1] or p and ('glazed' in p[1].lower() or 'rail' in p[1] or 'lozenge' in p[1] or 'border' in p[1]),p
+   bear+=1
+ for j in range(4):
+  y=55.947+j*.098+(.041 if j==3 else 0)
+  for x in (15.23,15.45,15.72,16.11,16.43,16.71,17.02,17.30):
+   p=T((x,y,29.70),(0,0,-1),.10);q=O((x,y,29.64),(0,0,-1),.66)
+   assert p and abs(p[0][2]-29.621)<.003,(x,y,p)
+   assert q and abs(q[0][2]-29)<.011,q;seating+=1
+ for y in (54.25,54.41,54.58,54.81,55.01,55.21,55.43,55.61,55.78,55.875):
+  for z in (29.06,29.22,29.46,29.65,29.86,30.05,30.34,30.62,30.92,31.14):
+   assert not T((14.7,y,z),(1,0,0),3.01),(y,z);corridor+=1
+ for x in (12.12,12.39,12.63,12.88,13.11,13.28,13.48,22.11,22.26,22.49,22.67):
+  for z in (29.16,29.58,29.92,30.24,30.70,31.11):
+   assert not T((x,54.06,z),(0,1,0),2.53),(x,z);doors+=1
+ for x in (14.60,15.20,15.65,16.04,16.42,16.77,17.15,17.70,18.25):
+  q=O((x,54.296,30.065),(0,-1,0),.24)
+  assert q and q[1].startswith('S326 | Continuous'),q
+  assert not T((x,54.58,30.065),(0,-1,0),.28)
+  rail+=1
+ return dict(stage='S448',closed_ashlar_oak_glaze_parts=len(V),existing_floor_bearings=feet,existing_wall_bearings=bear,seat_surface_samples=seating,unobstructed_corridor_samples=corridor,unchanged_door_approaches=doors,original_easy_grip_rail_samples=rail,old_mesh_digest=digest())
 d=digest()
 if not verify:build();bpy.context.view_layer.update()
 w=qa();assert w['old_mesh_digest']==d
 if not verify:
- S['S447 copper oak glade floor']='Three low irregular, terrain-rooted bluebell and fern drifts frame the existing mature copper oaks; the open middle, existing stems, terrain and access are left unchanged.'
+ S['S448 domestic crosshall pause seat']='Wall-keyed two-place oak pause bench with stone shoes and a shallow glazed back fitted along north crosshall between private doors, preserving opposite continuous rail and the central route.'
  bpy.context.preferences.filepaths.save_version=0;bpy.ops.wm.save_as_mainfile(filepath=str(out),compress=True)
 out.with_suffix('.json').write_text(json.dumps(w,indent=2)+'\n')

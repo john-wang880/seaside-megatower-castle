@@ -1,4 +1,4 @@
-# S447 | Bluebell and fern drifts beneath the southern copper oaks
-Three dense, irregular spring understory bands frame the existing copper-oak glade. Each repeats feathery fern fans and arched bluebell stalks with modeled recessed corollas, arranged as natural margins rather than uniform planting beds. Every root was sampled against the existing terrain and screened for nearby existing geometry. The middle clearing, mature oak stems and crowns, ground, boulders, and old paths are unchanged. Preview views isolate the work and its immediate landscape.
+# S448 | A built-in seat on the domestic crosshall
+An oak pause seat in the long wall between the family and guest doorways, over three dressed and wall-keyed limestone shoes. Its shallow glazed back uses the same sea-green palette as the neighboring hall. The opposite handhold, both room approaches, and the clear central strip remain in place. The bench sits entirely on the crosshall side without taking floor space from either private room.
 
-The attached Blender scripts record how the addition and matched views are reproduced. The native S447 file can be reconstructed byte-for-byte with the verified S446 native model, manifest, and delta parts.
+Matched views isolate the addition. Included Blender scripts rebuild the fit and preview. The native S448 model can be reconstructed byte-for-byte from the verified S447 native model and these delta parts.
