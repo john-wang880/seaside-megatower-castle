@@ -1,5 +1,5 @@
-# S428 | A stone runnel below the southwest rest stoop
+# S429 | Tidal vault of the tower bath vestibule
 
-A narrow open limestone trough now follows the natural falling slope below the older stone rest stoop. Its base is continuous and drops toward a ragged splash apron, away from the working approach. Low, staggered coping caps and a darker channel distinguish the drain from paving. The original track, steps, stoop, earth and grove stay in place.
+A ceiling-keyed stone and faience lining beyond the S229 arch shapes the flat upper part of the bath vestibule and marks the turn into the existing chamber. Salt-ivory cove webs carry two waves of glazed voussoirs, with a genuine open well around the old overhead light. The old footway, arched entrance, light and west/east privacy leaves are preserved. The lining is model geometry only, not a structural or lighting simulation.
 
-This is static geometry, not a drainage-capacity calculation and not an active water connection. Matched cutaway images use one lens and palette. Checks sample the open channel, monotonic floor, seating against the previous terrain and preserved access near the stoop. Recover the native Blender model from S427 with the enclosed scripts.
+The two images use the same temporary cutaway camera and lighting. The native model keeps the complete castle. The included geometry script rebuilds this stage from S428; the older geometry digest, clear light well, connected original landing and ceiling bearings are checked again after a fresh open.
