@@ -1,5 +1,4 @@
-# S445 · Paired grazing lanterns in the Atlas Hall
+# S446 | Draw-pegged oak wind knees at the kitchen garden harvest shelter
+Four curved timber braces meet the original columns and eave beams of the S111 shelter. Eased edges and paired iron draw pins under aged bronze cheeks distinguish the joinery without extra supports standing on the deck. The old approach, sorting surface, gutters, rainwater cistern and neighboring plantings remain exactly as before. The attached matched workbench views isolate the alteration for review. This is modeled architectural joinery, not an engineering load rating.
 
-Two small chased-bronze and enamel hoods hang from existing carved oak ribs. Warm, aimable Blender spot emitters sit under their open rims and aim across the raised map. The mount positions belong to the old ribs; the map, scale shelf, and walking height are unmodified.
-
-The paired cutaway verifies the assembly footprint and does not show a light simulation. Native QA verifies the timber sockets, lamp clearance, spot directions and unaltered open viewing corridor.
+Reconstruct with the verified S445 native file, manifest, delta parts and included restore tools.
