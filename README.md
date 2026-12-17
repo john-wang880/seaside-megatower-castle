@@ -1,5 +1,5 @@
-# S441 · Working ledge and rest bay in the covered east court
+# S442 · Two bands of wind-pruned juniper on the north headland
 
-The southern bay now has a stone-founded chestnut deck with a shallow rear stop and open rack for bundles. The northern bay has a separate low seat with a smooth face and fired-blue inset. Both live between existing piers; the two middle bays remain open for crossing. The existing court paving, timber store doors and north bypass are retained.
+Thirteen maritime evergreens grow on the surveyed shoulders of the north headland, with irregular exposed wood, swept forks and small blue-green pads. On the higher shoulder the plants are taller; those tending towards the outer cliff stay low. The broad erosion gully between the two groups and the frost-jointed rocks up-slope remain open.
 
-Matched evidence views are temporary cutaways: the native roof, columns and roof of the timber store all stay in place. Verification tests the original paving at the feet, continuity of both deck surfaces, the long clear aisle, intermediate lateral crossings and the timber-store approach, and confirms identity of all old objects.
+Build and reopening checks confirm roots below the original walkable surface, canopy height, separable watertight wood and leaf geometry, clear gullies, and unchanged old geometry. The before-and-after camera is a temporary terrain cutaway only.
