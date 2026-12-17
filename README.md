@@ -1,5 +1,5 @@
-# S443 · Fan-laid paving in the western sea terrace
+# S444 · Marram shoulders behind the southern gravel banks
 
-A narrow stone lead-in now fans out into the open center of the old cliff lookout between two existing benches. Staggered sandstone and weathered green-blue inserts follow the stepped radial joints. The new stone tops sit only millimeters above the previous surface; no threshold, railing, bench or growing bed was moved.
+Three discontinuous sand shoulders sit on the dry side of the four older gravel ridges. Bent green blades, dry leaves and pale seed stalks lead toward the existing pine fringe without filling the rain channels. The old gravel, slate paths, trees and fern fields stay in place.
 
-The QA checks the original paving directly under each stone, verifies the new surfaces and the unaffected strolling corridor, and samples both old benches. Paired views use the same temporary cutaway settings without changing the native scene.
+Native geometry checks compare embedded sand to the old terrain, measure the crown relief, test open channels and check identity of pre-existing objects. The matched comparison view is a temporary inspection camera only.
