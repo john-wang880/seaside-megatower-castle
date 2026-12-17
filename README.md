@@ -1,5 +1,5 @@
-# S444 · Marram shoulders behind the southern gravel banks
+# S445 · Paired grazing lanterns in the Atlas Hall
 
-Three discontinuous sand shoulders sit on the dry side of the four older gravel ridges. Bent green blades, dry leaves and pale seed stalks lead toward the existing pine fringe without filling the rain channels. The old gravel, slate paths, trees and fern fields stay in place.
+Two small chased-bronze and enamel hoods hang from existing carved oak ribs. Warm, aimable Blender spot emitters sit under their open rims and aim across the raised map. The mount positions belong to the old ribs; the map, scale shelf, and walking height are unmodified.
 
-Native geometry checks compare embedded sand to the old terrain, measure the crown relief, test open channels and check identity of pre-existing objects. The matched comparison view is a temporary inspection camera only.
+The paired cutaway verifies the assembly footprint and does not show a light simulation. Native QA verifies the timber sockets, lamp clearance, spot directions and unaltered open viewing corridor.
