@@ -1,4 +1,4 @@
-# S436 · Alder and silver-birch edge on the west rise
-Twelve mature trees in two separated groups fill some of the open slope between the old woodland and the low wind scrub. Dark forked alder and paler, more open birch trunks lead into staggered wind-leaning crowns. The original trees, shrubs and headland remain untouched, and the middle meadow stays open. These are static model trees, not a growth simulation.
+# S437 · Upper tower stair handhold
+The west stair handrail continues around the stone jamb onto the upper landing. A rounded oak grip with four bronze supports and flush wall returns follows the south wall instead of adding a guard at the stair opening. The stairway, floor compass, north-wall tilework and privacy doors remain unchanged. This is a static geometric design, not a safety-code or structural assessment.
 
-Open the exact S435 native project to reproduce this version with the bundled Blender script. Matched views use the same camera and workbench settings. A restored file is checked for closed meshes, terrain embed, crown heights, old vegetation clearance, meadow gaps and the unchanged original geometry digest.
+Use the bundled build script in the exact S436 native project to reproduce S437. Use the fixed before/after cutaway to see the joint and approach. Reopening repeats tests for the old and new grip at the joint, wall-key positions, solids, floor and stair clearance and the unchanged original geometry digest.
