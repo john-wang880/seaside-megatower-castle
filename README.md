@@ -1,5 +1,5 @@
-# S429 | Tidal vault of the tower bath vestibule
+# S430 | Stepped retreat behind the west breaker spurs
 
-A ceiling-keyed stone and faience lining beyond the S229 arch shapes the flat upper part of the bath vestibule and marks the turn into the existing chamber. Salt-ivory cove webs carry two waves of glazed voussoirs, with a genuine open well around the old overhead light. The old footway, arched entrance, light and west/east privacy leaves are preserved. The lining is model geometry only, not a structural or lighting simulation.
+Three staggered terraces bring the exposed west-cliff buttresses into the rising shore. Each has short steep risers, rubbed blue-grey treads and alternating iron and quartz traces along its exposed face. The older plunging toes remain visible downshore, while the cuts between the new terraces remain open. No path, old rock or sea geometry is changed. This is a static interpretation of coastal erosion, not a wave model.
 
-The two images use the same temporary cutaway camera and lighting. The native model keeps the complete castle. The included geometry script rebuilds this stage from S428; the older geometry digest, clear light well, connected original landing and ceiling bearings are checked again after a fresh open.
+The matched views retain the old buttresses and surrounding ground. Checks sample terrain embedding, the exposed treads, open cuts and undisturbed original toes. The original mesh digest must stay unchanged. Restore precisely from S429 using the manifest and package.
