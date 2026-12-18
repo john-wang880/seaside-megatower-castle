@@ -1,12 +1,12 @@
-# S469 · Low-profile slate floor field in the private crosshall
+# S470 · A lee terrace on the west broadleaf margin
 
-Five tidal-bearing panels form a continuous 5.56 m floor field in the
-quiet corridor beside the guest room. Smoke-blue slate, sea-green wedges,
-shellstone margins and narrow bronze seams are set on one modeled bed.
-The original quarry-stone floor remains intact beneath it. The physical
-addition is no more than 10 mm above the floor; it does not alter either
-doorway, existing skirting, bench or ceiling. No interaction is assumed.
+An 18.19 m strip of rain-dark loam and mottled moss follows the contours
+behind the old S129 broadleaf line, extending the woods into the empty
+change in slope. It tapers back beneath the old ground. Five loose groups
+of short woodrush follow the crest rather than filling the meadow; the
+lower original apron and existing trees remain. This is a static terrain
+addition, not a drainage or growth simulation.
 
-Starts from verified S468. Reopened QA checks all closed cells, true floor
-bearing, visual bed continuity, unchanged threshold approaches and air
-above the walking path. Both images use the same documentation cutaway.
+Reopened geometry checks the closed bed, its buried contact with original
+V002, rooted grass, clear meadow apron, and the unchanged original mesh
+digest. The pair uses the same documentation crop and palette.

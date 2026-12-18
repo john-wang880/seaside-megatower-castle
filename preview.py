@@ -1,18 +1,17 @@
 import bpy,sys
 from mathutils import Vector
-S=bpy.context.scene;C=bpy.data.cameras.new('Matched crosshall compass floor');c=bpy.data.objects.new('Temporary private crosshall cutaway camera',C);S.collection.objects.link(c);S.camera=c
-c.location=(18.5,49.0,35.0);c.rotation_euler=(Vector((21.15,55.42,29.78))-c.location).to_track_quat('-Z','Y').to_euler();C.type='ORTHO';C.ortho_scale=7.8;C.clip_end=12.5
-keep=('S89 | north wing continuous floor','S89 | north rooms crosshall wall','S89 | guest door','S359 |','S448 |','S469 |')
+S=bpy.context.scene;C=bpy.data.cameras.new('Matched lee terrace documentation');c=bpy.data.objects.new('Temporary west woodland lee camera',C);S.collection.objects.link(c);S.camera=c
+c.location=(-165.9,-45.6,31.7);c.rotation_euler=(Vector((-172.35,-61.28,18.18))-c.location).to_track_quat('-Z','Y').to_euler();C.type='ORTHO';C.ortho_scale=22.0;C.clip_end=35
+keep=('V002 | western headland','S129 | 08','S129 | 09','S129 | 10','S129 | 11','S129 | 12','S450 | 01','S432 | Drift 3','S470 |')
 for o in S.objects:
  if o.type!='MESH' or o.hide_render:continue
  if not o.name.startswith(keep):o.hide_render=True;continue
- if o.name.startswith('S469 |'):continue
+ if o.name.startswith('S470 |'):continue
  for slot in o.material_slots:
   if not slot.material:continue
   m=slot.material.copy()
-  if 'continuous floor' in o.name:t=(.435,.424,.367)
-  elif 'crosshall wall' in o.name:t=(.500,.464,.381)
-  else:t=tuple(.74*v+.05 for v in m.diffuse_color[:3])
+  if o.name.startswith('V002 |'):t=(.324,.362,.269)
+  else:t=tuple(.77*v+.042 for v in m.diffuse_color[:3])
   m.diffuse_color=(*t,1);slot.link='OBJECT';slot.material=m
 S.render.engine='BLENDER_WORKBENCH';q=S.display.shading
 q.light='STUDIO';q.studio_light='paint.sl';q.color_type='MATERIAL';q.show_shadows=False;q.show_cavity=True;q.cavity_type='BOTH';q.show_object_outline=False
