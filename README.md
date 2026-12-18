@@ -1,10 +1,10 @@
-# S467 · Two wicker return baskets under the crock cradle
+# S468 · Split stonefall at the east tidal cleft
 
-The small void below the S261 crock cradle now stores two lift-out return
-baskets. They have genuine hollow interiors, rounded ash bottoms on skids,
-alternating willow courses, green bands and solid arched grips. They sort empty
-jars from small trays without occupying the worktop, crock rack or aisle.
+Two tongues of broken slate sit on existing bedding on either side of the
+S363 east coast cleft. The low inclined slabs have split, iron-marked sections
+and rounded splinter tails that stop short of the open tidal water. Neither
+the bedrock nor the nearby S250 retained pools was replaced or resized.
 
-The build starts from S466. Reopened QA checks closed parts, floor bearing,
-empty basket wells, free original cradle volume and the path in front. The pair
-of cutaway documentation frames uses the same camera and material palette.
+The stage starts from S467. Checks reopen the saved scene and test closed
+solids, existing-ledge bearings and the clear water gap between the tongues.
+The detail pair is a matched orthographic view, not a new water simulation.
