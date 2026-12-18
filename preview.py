@@ -1,19 +1,16 @@
 import bpy,sys
 from mathutils import Vector
-S=bpy.context.scene;C=bpy.data.cameras.new('Matched runoff alder detail');c=bpy.data.objects.new('Temporary headland runoff camera',C);S.collection.objects.link(c);S.camera=c
-c.location=(-247.24,-109.55,24.4);c.rotation_euler=(Vector((-241.45,-113.2,14.93))-c.location).to_track_quat('-Z','Y').to_euler();C.type='ORTHO';C.ortho_scale=11.3;C.clip_end=28
-keep=('V002 | western','S185 |','S206 |','S419 |','S466 |')
+S=bpy.context.scene;C=bpy.data.cameras.new('Matched crock cradle detail');c=bpy.data.objects.new('Temporary kitchen return bay camera',C);S.collection.objects.link(c);S.camera=c
+c.location=(28.40,46.46,30.06);c.rotation_euler=(Vector((30.98,47.95,29.548))-c.location).to_track_quat('-Z','Y').to_euler();C.type='ORTHO';C.ortho_scale=2.55;C.clip_end=10
+keep=('S89 | kitchen and dining floor','S89 | north wing continuous floor','S89 | east domestic','S261 |','S467 |')
 for o in S.objects:
  if o.type!='MESH' or o.hide_render:continue
  if not o.name.startswith(keep):o.hide_render=True;continue
- if o.name.startswith('S466 |'):continue
+ if o.name.startswith('S467 |'):continue
  for slot in o.material_slots:
   if not slot.material:continue
   m=slot.material.copy()
-  if o.name.startswith('V002 |'):t=(.377,.417,.286)
-  elif 'water snapshot' in o.name:t=(.159,.307,.28)
-  elif 'bank, bed' in o.name:t=(.34,.334,.233)
-  else:t=tuple(.75*a+.055 for a in m.diffuse_color[:3])
+  t=(.417,.396,.354) if 'floor' in o.name else tuple(.78*a+.055 for a in m.diffuse_color[:3])
   m.diffuse_color=(*t,1);slot.link='OBJECT';slot.material=m
 S.render.engine='BLENDER_WORKBENCH';q=S.display.shading
 q.light='STUDIO';q.studio_light='paint.sl';q.color_type='MATERIAL';q.show_shadows=False;q.show_cavity=True;q.cavity_type='BOTH';q.show_object_outline=False

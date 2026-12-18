@@ -1,10 +1,10 @@
-# S466 · Alder deadwood at the runoff hollows
+# S467 · Two wicker return baskets under the crock cradle
 
-Two remnants of fallen alder follow the dry upper side of the S206 runoff pools.
-Bark plates, worn limbs, moss shoulders and recessed broken ends give the bank
-wood the look of several wet seasons. The lower timber is longer and coarser;
-the smaller fragment sits upslope. Neither timber bridges or masks open water.
+The small void below the S261 crock cradle now stores two lift-out return
+baskets. They have genuine hollow interiors, rounded ash bottoms on skids,
+alternating willow courses, green bands and solid arched grips. They sort empty
+jars from small trays without occupying the worktop, crock rack or aisle.
 
-The build starts from the verified S465 scene. Reopened checks cover the closed
-solids, actual bank bearing, preserved water and open upper bank. The pair of
-documentation images share the same camera, mask and palette.
+The build starts from S466. Reopened QA checks closed parts, floor bearing,
+empty basket wells, free original cradle volume and the path in front. The pair
+of cutaway documentation frames uses the same camera and material palette.
