@@ -1,18 +1,21 @@
 import bpy,sys
 from mathutils import Vector
 S=bpy.context.scene
-c=bpy.data.objects.new('Temporary prep shelf inspection',bpy.data.cameras.new('Matched cool-end shelf lens'));S.collection.objects.link(c);S.camera=c
-c.location=(29.49,45.31,31.43);c.rotation_euler=(Vector((28.16,42.42,30.64))-c.location).to_track_quat('-Z','Y').to_euler();c.data.type='ORTHO';c.data.ortho_scale=2.10;c.data.clip_end=4.04
+c=bpy.data.objects.new('Temporary north terrace inspection',bpy.data.cameras.new('Matched north spray terrace lens'));S.collection.objects.link(c);S.camera=c
+c.location=(-27,115,30);c.rotation_euler=(Vector((-53,109.8,3.2))-c.location).to_track_quat('-Z','Y').to_euler();c.data.type='ORTHO';c.data.ortho_scale=33;c.data.clip_end=50
 for o in S.objects:
  if o.type!='MESH' or o.hide_render:continue
  n=o.name
- if n.startswith('S459 |'):continue
- if not n.startswith(('S101 | prep wall built-in','S101 | shelf stone wall','S101 | staggered dressed rear','S101 | bonded rear wall','S101 | jade cornice','S101 | stone crown','S101 | grounded wide store jar','S101 | prep full stone','S94 | prep cutting')):o.hide_render=True;continue
+ if n.startswith('S460 |'):continue
+ if not n.startswith(('S347 |','S348 |','V002 | western headland','V010 | headland','Open sea |','S197 |','Coastal foam')):o.hide_render=True;continue
  for s in o.material_slots:
   if not s.material:continue
   m=s.material.copy()
-  if 'dressed rear' in n or 'wall core' in n:t=(.52,.491,.400)
-  elif 'built-in' in n or 'full stone' in n or 'wall corbel' in n:t=(.626,.591,.488)
+  if n.startswith('Open sea |'):t=(.206,.420,.453)
+  elif n.startswith('S347 |'):
+   a=m.diffuse_color; t=(.20+.34*a[0],.24+.36*a[1],.232+.43*a[2])
+  elif n.startswith('V002 |'):t=(.32,.387,.309)
+  elif n.startswith('S197 |'):t=(.34,.384,.379)
   else:t=m.diffuse_color[:3]
   m.diffuse_color=(*t,1);s.link='OBJECT';s.material=m
 S.render.engine='BLENDER_WORKBENCH';q=S.display.shading

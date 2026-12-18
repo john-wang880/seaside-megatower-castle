@@ -1,2 +1,2 @@
-# S459 — Upper prep-shelf condiment cabinet
-A small footed oak insert fits at the cool end of the original kitchen prep shelf, beyond the existing stoneware. Three pull-out compartments use fired-clay markers. The open well carries two lidded jars and a hollow jar for bay and thyme; a low rail keeps the jars back from the shelf edge. The original stone, counter, cutting surface and corridor remain unchanged.
+# S460 — Calcite cross-veins on the north spray terraces
+Five broken pale calcite crossings interrupt the dark layered stone. Warm iron-stained edges and finer branches follow the existing shelf faces, going missing at abrupt breaks rather than connecting across air or open water. The original terrace silhouette, outer reef, headland and sea remain unchanged. Matched views use the same coastal inspection camera.
