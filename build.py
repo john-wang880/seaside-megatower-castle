@@ -1,9 +1,9 @@
-"""S456 meadow contour tools."""
+"""S457 meadow contour tools."""
 import bpy,bmesh,sys,math,array,struct,hashlib,json
 from pathlib import Path
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-S=bpy.context.scene;P='S456 | '
+S=bpy.context.scene;P='S457 | '
 
 def digest():
  h=hashlib.sha256()
@@ -34,91 +34,95 @@ def bvh(objs,bounds):
   q,_,i,_=T.ray_cast(Vector(p),Vector(d),s)
   return (tuple(round(v,6) for v in q),n[i]) if q else None
  return hit
-from math import sin,cos,tau,sqrt
-from random import Random
+from math import sin,cos,tau,pi
 out=Path(sys.argv[sys.argv.index('--')+1]);verify='verify' in sys.argv
-R=((57,74),(-67,-54),(-4,4))
+R=((47.8,49.61),(55.19,57.30),(45.74,48.40))
 old=[o for o in S.objects if not o.name.startswith(P)]
-rock=bvh([o for o in old if o.name.startswith(('S438 |','V008 | coastal rock','S300 |','V010 | headland'))],R)
-water=bvh([o for o in old if o.name.startswith('Open sea |')],R)
-site=((59.01,-65.30,1.23,.29,-.19),(62.07,-63.91,1.32,.52,.22),(68.16,-60.28,.47,.68,.24),(71.92,-60.41,.62,.46,.51),(62.92,-57.56,.94,.41,-.12),(65.75,-55.22,1.48,.30,.07))
-def pick():
- L=[]
- for j,(cx,cy,a,b,w) in enumerate(site):
-  r=Random(84061+j*215);A=[]
-  for n in range(870):
-   if len(A)>=92:break
-   t=r.uniform(0,tau);z=sqrt(r.random());u=a*z*cos(t)*(1+.13*cos(3*t+j));v=b*z*sin(t)+.093*sin(3*u+j)
-   x=cx+u*cos(w)-v*sin(w);y=cy+u*sin(w)+v*cos(w)
-   q=rock((x,y,3),(0,0,-1),6);h=water((x,y,3),(0,0,-1),6)
-   if not q or not h or not q[1].startswith('S438 |') or not (.025<q[0][2]<.49) or not (q[0][2]-h[0][2]>.24):continue
-   rx=.068;near=[rock((x+dx,y+dy,3),(0,0,-1),6) for dx,dy in ((rx,0),(-rx,0),(0,rx),(0,-rx))]
-   if any(not z or not z[1].startswith('S438 |') or abs(z[0][2]-q[0][2])>.065 for z in near):continue
-   if any((x-u)**2+(y-v)**2<.0043 for u,v,*_ in A):continue
-   dzx=(near[0][0][2]-near[1][0][2])/(2*rx);dzy=(near[2][0][2]-near[3][0][2])/(2*rx)
-   A.append((x,y,q[0][2],dzx,dzy))
-  assert len(A)>=(42 if j<5 else 30),(j,len(A));L.append(A)
- return L
-placed=pick()
+O=bvh(old,R)
+Y,Z=56.25,47.584
 def build():
- C=bpy.data.collections.new(P+'Southeast shelves | six mussel and limpet tide bands');S.collection.children.link(C)
- palette=(('Indigo mussel rim',(.102,.181,.232)),('Lapis wet blue',(.159,.251,.298)),('Graphite hinge',(.083,.132,.154)),('Cold rib sheen',(.269,.347,.366)),('Teal scoured ridge',(.190,.304,.305)),('Bleached limpet edge',(.575,.576,.463)),('Limpet shadow union',(.333,.380,.326)),('Pale eroded radial ridges',(.666,.641,.499)),('Warm ivory worn crest',(.699,.666,.544)))
+ C=bpy.data.collections.new(P+'Upper suite | low-window basin alcove');S.collection.children.link(C)
+ palette=(('Damp limestone backing',(.457,.426,.365)),('Eased shellstone shoulder',(.586,.537,.443)),('Dark glazed sea-green',(.228,.390,.349)),('Mist blue fired surface',(.356,.499,.475)),('Ivory hand-fired field',(.594,.548,.443)),('Bronze liner and pegs',(.579,.424,.222)),('Green patinated lip',(.236,.342,.273)),('Polished pale speculum bronze',(.541,.539,.474)),('Shadow-jointed grout',(.327,.345,.293)),('Oxblood accent',(.413,.240,.176)))
  M=[]
- for n,c in palette:
+ for i,(n,c) in enumerate(palette):
   m=bpy.data.materials.new(P+n);m.diffuse_color=(*c,1);m.use_nodes=True
-  q=m.node_tree.nodes.get('Principled BSDF');q.inputs['Base Color'].default_value=(*c,1);q.inputs['Roughness'].default_value=.56 if len(M)<5 else .8;M.append(m)
- def add(n,D):
-  V,F,K=D;me=bpy.data.meshes.new(P+n);me.from_pydata(V,[],F);me.update()
+  q=m.node_tree.nodes.get('Principled BSDF');q.inputs['Base Color'].default_value=(*c,1);q.inputs['Metallic'].default_value=.96 if i==7 else .55 if i in (5,6) else .04;q.inputs['Roughness'].default_value=.105 if i==7 else .34 if i in (2,3,4,6) else .63;M.append(m)
+ def solid(n,V,F,K):
+  me=bpy.data.meshes.new(P+n);me.from_pydata(V,[],F);me.update()
   for m in M:me.materials.append(m)
-  for f,k in zip(me.polygons,K):f.material_index=k
-  bm=bmesh.new();bm.from_mesh(me);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(me);bm.free()
+  for f,i in zip(me.polygons,K):f.material_index=i
+  b=bmesh.new();b.from_mesh(me);bmesh.ops.recalc_face_normals(b,faces=list(b.faces));b.to_mesh(me);b.free()
   o=bpy.data.objects.new(P+n,me);C.objects.link(o)
- def shell(D,S,m,pattern):
-  V,F,K=D;start=len(V);N=len(S[0]);V.extend(sum(S,[]))
-  F.append(tuple(start+i for i in range(N)));K.append(m[0])
-  for j in range(len(S)-1):
+ def frame(n,L,K,close=False):
+  V=sum(L,[]);N=len(L[0]);F=[];m=[]
+  if not close:F.append(tuple(range(N)));m.append(K[0])
+  for j in range(len(L) if close else len(L)-1):
+   jj=(j+1)%len(L)
    for i in range(N):
-    a=start+j*N+i;b=start+j*N+(i+1)%N;F.append((a,b,b+N,a+N));K.append(pattern(i,j,m))
-  F.append(tuple(start+(len(S)-1)*N+i for i in range(N)));K.append(m[-1])
- for j,L in enumerate(placed):
-  pools=[([],[],[]),([],[],[])];r=Random(67153+j*9)
-  for i,(x,y,z,dx,dy) in enumerate(L):
-   typ=1 if (i*7+j*4)%17 in (2,5,12,16) else 0
-   w=r.uniform(.025,.045);l=r.uniform(.048,.081) if typ==0 else r.uniform(.034,.061);h=r.uniform(.031,.069) if typ==0 else r.uniform(.022,.048)
-   angle=.46*j+r.uniform(-.86,1.07);c=cos(angle);s=sin(angle);N=14 if typ==0 else 16;v0=r.uniform(0,tau)
-   L0=[]
-   for k,(rad,rise,xc) in enumerate(((.78,-.023,0),(1,.011,0),(.88,.47,.045),(.61,.83,.11),(.27,.99,.16),(.084,1.018,.18)) if typ==0 else ((.73,-.021,0),(1,.008,0),(.81,.27,.04),(.55,.56,.08),(.30,.87,.15),(.083,.97,.20))):
-    A=[]
-    for n in range(N):
-     t=tau*n/N;f=rad*(1+(.060 if typ==0 else .12)*cos((4 if typ==0 else 8)*t+v0))
-     u=l*(f*cos(t)+xc);v=w*f*sin(t)*(1+(0 if typ else .28*cos(t)))
-     X=c*u-s*v;Y=s*u+c*v;H=rise if k==0 else h*rise*(1+.056*sin(t+v0))
-     A.append((x+X,y+Y,z+dx*X+dy*Y+H))
-    L0.append(A)
-   if typ:
-    shell(pools[typ],L0,[6,5,8],lambda i,j,m: 6 if j==0 else 7 if i%2==0 else 5 if j<3 else 8)
-   else:
-    shell(pools[typ],L0,[2,1 if j%2 else 4,1],lambda i,j,m: 2 if j==0 else (0 if j==1 else 3) if i in (1,2,8,9) else m[1] if j!=3 else 4)
-  add(f'{j+1} contoured dark mussel colony',pools[0]);add(f'{j+1} pale limpet ribs beside colony',pools[1])
+    a=j*N+i;b=j*N+(i+1)%N;c=jj*N+(i+1)%N;d=jj*N+i;F.append((a,b,c,d));m.append(K[j%len(K)])
+  if not close:F.append(tuple(range(len(V)-N,len(V))));m.append(K[-1])
+  solid(n,V,F,m)
+ def rect(a,b,c,d,e):return [(a+e,c),(b-e,c),(b,c+e),(b,d-e),(b-e,d),(a+e,d),(a,d-e),(a,c+e)]
+ def tile(n,y,yy,z,zz,x,X,m,bevel=.006):
+  A=rect(y,yy,z,zz,bevel);B=rect(y+.002,yy-.002,z+.002,zz-.002,bevel*.84)
+  frame(n,[[(q,u,v) for u,v in H] for q,H in ((x,B),(x+.004,A),(X,A))],[m,m,m])
+ def ell(X,y,z,a,b,t=0,N=100):
+  return [(X,y+a*cos((i+t)*tau/N),z+b*sin((i+t)*tau/N)) for i in range(N)]
+ tile('Continuous bonded splash bed',55.54,56.963,46.669,47.125,49.397,49.431,8,.020)
+ tile('Lower wash shoulder',55.54,56.962,46.658,46.710,49.359,49.430,1,.012)
+ tile('Eased drip cornice',55.532,56.968,47.117,47.166,49.342,49.431,1,.012)
+ for j in range(5):
+  h=46.711+j*.079
+  for k in range(16):
+   y=55.556+k*.087
+   n=f'Splash tile {j+1}.{k+1:02d}'
+   color=(2 if (k+j)%4<2 else 3) if j in (0,4) else (4 if j in (1,3) else 3 if k%2 else 2)
+   tile(n,y,y+.083,h,h+.075,49.376 if j%2==0 else 49.378,49.422,color)
+   if j==2:
+    yc=y+.0415;zc=h+.0375;H=[(yc-.021,zc),(yc,zc-.026),(yc+.021,zc),(yc,zc+.026)]
+    frame(f'Relieved glaze lozenge {k+1:02d}',[[(x,u,v) for u,v in H] for x in (49.370,49.379)],[7 if k%4==0 else 4,4])
+ # Wall-keyed oval moldings are real open rings around an independently enclosed polished piece.
+ frame('Oval carved shellstone shell',[ell(x,Y,Z,r,h) for x,r,h in ((49.425,.454,.397),(49.407,.462,.407),(49.366,.462,.407),(49.337,.435,.383),(49.335,.391,.346),(49.387,.388,.342),(49.425,.391,.345))],[0,0,1,1,1,0,0],True)
+ frame('Patinated bronze inner liner',[ell(x,Y,Z,r,h) for x,r,h in ((49.350,.400,.356),(49.324,.402,.359),(49.318,.372,.333),(49.334,.363,.324),(49.377,.364,.326),(49.377,.396,.353))],[6,5,5,5,6,6],True)
+ frame('Inset polished bronze looking surface',[ell(x,Y,Z,r,h) for x,r,h in ((49.365,.379,.333),(49.340,.379,.333),(49.336,.366,.324))],[6,7,7])
+ # Recessed enamel petals follow the stone band, with an unbroken looking surface inside.
+ for j in range(22):
+  t=j*tau/22+.074;r=.423;h=.377;yc=Y+r*cos(t);zc=Z+h*sin(t)
+  H=[]
+  for k in range(8):
+   a=k*tau/8;u=.024*cos(a);v=.016*sin(a)
+   H.append((yc-u*sin(t)+v*cos(t),zc+u*cos(t)+v*sin(t)))
+  frame(f'Glazed oval bezel petal {j+1:02d}',[[(q,u,v) for u,v in H] for q in (49.329,49.343)],[3 if j%4 else 2,3])
+ for s in (-1,1):
+  y=Y+s*.425;z=Z-.024
+  H=rect(y-.026,y+.026,z-.040,z+.04,.014)
+  frame('Side bronze locator boss',[[(x,u,v) for u,v in H] for x in (49.310,49.352)],[5,5])
 def qa():
- V=[o for o in S.objects if o.name.startswith(P)];assert len(V)==12
+ V=[o for o in S.objects if o.name.startswith(P)];assert len(V)==126,len(V)
  for o in V:
-  bm=bmesh.new();bm.from_mesh(o.data);assert all(e.is_manifold for e in bm.edges) and bm.calc_volume(signed=True)>1e-6,o.name;bm.free()
- N=bvh(V,R);roots=clear=bare=0
- for L in placed:
-  for x,y,z,_,_ in L:
-   q=N((x,y,z-.033),(0,0,1),.034);assert q and abs(q[0][2]-z)<.04,(x,y,z,q);roots+=1
- for y in (-66.56,-62.53,-61.93,-58.53,-54.64):
-  for x in (58.0,59.6,61.2,62.8,64.4,66,67.6,69.2,70.8,72.4):
-   assert not N((x,y,3),(0,0,-1),6),(x,y);clear+=1
- for x,y in ((61,-65.15),(61.6,-65.12),(70.3,-60.40),(70.09,-59.84),(65.77,-56.54),(66.33,-56.37)):
-  q=rock((x,y,3),(0,0,-1),6)
-  assert q and not N((x,y,3),(0,0,-1),6),(x,y,q);bare+=1
- return dict(stage='S456',closed_colony_assemblies=len(V),shells_bedded_against_original_slate=roots,water_and_shelf_gaps_open=clear,old_exposed_rock_points_bare=bare,colony_counts=[len(x) for x in placed],old_mesh_digest=digest())
+  b=bmesh.new();b.from_mesh(o.data);assert all(e.is_manifold for e in b.edges) and b.calc_volume(signed=True)>2e-7,o.name;b.free()
+ T=bvh(V,R);edge=board=face=opening=front=0
+ for y in (55.63,55.76,55.90,56.04,56.18,56.32,56.46,56.60,56.74,56.88):
+  for z in (46.735,46.81,46.89,46.96,47.049,47.103):
+   q=T((49.305,y,z),(1,0,0),.18);assert q and ('Splash tile' in q[1] or 'glaze lozenge' in q[1] or 'splash bed' in q[1]),q;board+=1
+ for dy in (-.25,-.16,-.08,0,.08,.16,.25):
+  for dz in (-.20,-.10,0,.10,.20):
+   q=T((49.16,Y+dy,Z+dz),(1,0,0),.20);assert q and q[1].endswith('looking surface'),q;face+=1
+ for j in range(12):
+  a=tau*j/12;y=Y+.436*cos(a);z=Z+.382*sin(a)
+  q=O((49.39,y,z),(1,0,0),.11);b=T((49.39,y,z),(1,0,0),.11)
+  assert q and 'low window wall' in q[1] and b and 'shellstone' in b[1],(q,b);edge+=1
+ for y in (55.92,56.08,56.24,56.40,56.56,56.72,56.90):
+  for z in (48.16,48.22,48.31):
+   assert not T((48.9,y,z),(1,0,0),.66),(y,z);opening+=1
+ for y in (55.72,55.88,56.01,56.20,56.29,56.44,56.56,56.69,56.88):
+  for z in (46.15,46.46,46.63,46.81,46.97,47.095):
+   assert not T((48.25,y,z),(1,0,0),1.079),(y,z);front+=1
+ return dict(stage='S457',closed_parts=len(V),wall_attachment_samples=edge,splash_samples=board,continuous_reflective_surface_samples=face,unchanged_window_section_probes=opening,unobstructed_basin_and_approach=front,old_mesh_digest=digest())
 d=digest()
 if not verify:build();bpy.context.view_layer.update()
 q=qa();assert d==q['old_mesh_digest']
 if not verify:
- S['S456 southeast tide shelf shell bands']='Six low bands of blue mussel shells and pale ribbed limpets bed into the outer old slate shelves. No new rock, sediment or change to water level.'
+ S['S457 upper washroom mirror']='Oval bronze looking glass in shellstone/enamel surround and a fired tile splashback fitted beneath the original high east light.'
  bpy.context.preferences.filepaths.save_version=0;bpy.ops.wm.save_as_mainfile(filepath=str(out),compress=True)
 out.with_suffix('.json').write_text(json.dumps(q,indent=2)+'\n')
