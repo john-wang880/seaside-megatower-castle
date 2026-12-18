@@ -1,2 +1,2 @@
-# S458 — Slate rain verge on the lower approach
-A dressed slate verge follows the downhill edge of the lower approach. The shallow central scoop and three open spills give the rain a way off the old road, while a lightly raised shellstone margin separates the lane from the scoop. Each block fits the existing slope; the old road and surrounding terrain are unmodified and the center stays clear.
+# S459 — Upper prep-shelf condiment cabinet
+A small footed oak insert fits at the cool end of the original kitchen prep shelf, beyond the existing stoneware. Three pull-out compartments use fired-clay markers. The open well carries two lidded jars and a hollow jar for bay and thyme; a low rail keeps the jars back from the shelf edge. The original stone, counter, cutting surface and corridor remain unchanged.
