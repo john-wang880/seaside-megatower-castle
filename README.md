@@ -1,12 +1,12 @@
-# S470 · A lee terrace on the west broadleaf margin
+# S471 · Continuous glazed cove on the kitchen prep wall
 
-An 18.19 m strip of rain-dark loam and mottled moss follows the contours
-behind the old S129 broadleaf line, extending the woods into the empty
-change in slope. It tapers back beneath the old ground. Five loose groups
-of short woodrush follow the crest rather than filling the meadow; the
-lower original apron and existing trees remain. This is a static terrain
-addition, not a drainage or growth simulation.
+A 3.21 m green-glazed quarter-round cove covers the hard corner where the
+S101 worktop meets the masonry. The accessible prep surface stays clear.
+Tide-patterned enamel panels fit into the two open fields between the
+original stone corbels, with a lower glaze course bridging them. The shelf,
+board, hearth and wash basin were not moved or resized. This is a modeled
+finish, not a simulation of cleaning, drainage or kitchen ventilation.
 
-Reopened geometry checks the closed bed, its buried contact with original
-V002, rooted grass, clear meadow apron, and the unchanged original mesh
-digest. The pair uses the same documentation crop and palette.
+Build starts from verified S470. Reopened QA checks closed solids, worktop
+and masonry bearing, intact corbels and free working surface. Both images
+use the same documentation cutaway and material palette.
