@@ -1,9 +1,9 @@
-"""S463 meadow contour tools."""
+"""S464 meadow contour tools."""
 import bpy,bmesh,sys,math,array,struct,hashlib,json
 from pathlib import Path
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-S=bpy.context.scene;P='S463 | '
+S=bpy.context.scene;P='S464 | '
 
 def digest():
  h=hashlib.sha256()
@@ -34,110 +34,115 @@ def bvh(objs,bounds):
   q,_,i,_=T.ray_cast(Vector(p),Vector(d),s)
   return (tuple(round(v,6) for v in q),n[i]) if q else None
  return hit
-from math import pi,sin,cos,copysign
+from math import sin,cos,pi,tau,sqrt
 from random import Random
 out=Path(sys.argv[sys.argv.index('--')+1]);verify='verify' in sys.argv
-C=None;M=[]
-def material(n,rgb,rough=.88):
- m=bpy.data.materials.new(P+n);m.diffuse_color=(*rgb,1);m.use_nodes=True;p=m.node_tree.nodes.get('Principled BSDF');p.inputs['Base Color'].default_value=(*rgb,1);p.inputs['Roughness'].default_value=rough
- if rough>.6:
-  p.inputs['Sheen Weight'].default_value=.31
-  no=m.node_tree.nodes.new('ShaderNodeTexNoise');no.inputs['Scale'].default_value=170;no.inputs['Detail'].default_value=2
-  bp=m.node_tree.nodes.new('ShaderNodeBump');bp.inputs['Strength'].default_value=.13;bp.inputs['Distance'].default_value=.008
-  m.node_tree.links.new(no.outputs['Fac'],bp.inputs['Height']);m.node_tree.links.new(bp.outputs['Normal'],p.inputs['Normal'])
+M=[];C=None
+def mat(n,c,r=.85):
+ m=bpy.data.materials.new(P+n);m.diffuse_color=(*c,1);m.use_nodes=True;p=m.node_tree.nodes.get('Principled BSDF');p.inputs['Base Color'].default_value=(*c,1);p.inputs['Roughness'].default_value=r
  return m
-def mesh(n,V,F,K,smooth=False):
+def obj(n,V,F,K,smooth=False):
  m=bpy.data.meshes.new(P+n);m.from_pydata(V,[],F)
- for mat in M:m.materials.append(mat)
- for p,k in zip(m.polygons,K):p.material_index=k;p.use_smooth=smooth and len(p.vertices)==4
- bm=bmesh.new();bm.from_mesh(m);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(m);bm.free()
+ for a in M:m.materials.append(a)
+ for p,k in zip(m.polygons,K):p.material_index=k;p.use_smooth=smooth
+ z=bmesh.new();z.from_mesh(m);bmesh.ops.recalc_face_normals(z,faces=list(z.faces));z.to_mesh(m);z.free()
  o=bpy.data.objects.new(P+n,m);C.objects.link(o);return o
-def profile(x,y,rx,ry,a,p=.43):
- c,s=cos(a),sin(a);return x+rx*copysign(abs(c)**p,c),y+ry*copysign(abs(s)**p,s)
-def rings(n,V,K,smooth=True):
- N=len(V[0]);L=len(V);F=[tuple(range(N-1,-1,-1))];J=[K[0]]
- for i in range(L-1):
-  for j in range(N):a=i*N+j;b=i*N+(j+1)%N;F.append((a,b,b+N,a+N));J.append(K[i])
- F.append(tuple(range((L-1)*N,L*N)));J.append(K[-1])
- return mesh(n,[v for R in V for v in R],F,J,smooth)
-def braid(n,center,rx,ry,z,rad,k):
- N=128;Q=8;V=[];F=[]
- for i in range(N):
-  a=i*2*pi/N;x,y=profile(*center,rx,ry,a);u,v=profile(*center,rx,ry,a+0.001);w,j=profile(*center,rx,ry,a-0.001)
-  norm=Vector((v-j,w-u,0)).normalized()
-  for b in range(Q):
-   q=b*2*pi/Q;V.append((x+rad*cos(q)*norm.x,y+rad*cos(q)*norm.y,z+rad*sin(q)))
- for i in range(N):
-  for j in range(Q):
-   a=i*Q+j;b=i*Q+(j+1)%Q;c=(i+1)%N*Q+(j+1)%Q;d=(i+1)%N*Q+j;F.append((a,b,c,d))
- return mesh(n,V,F,[k]*len(F),True)
-def tile(n,cx,cy,l,w,a,z,k):
- P0=[(l/2,0),(0,w/2),(-l/2,0),(0,-w/2)]
- P1=[(cx+x*cos(a)-y*sin(a),cy+x*sin(a)+y*cos(a)) for x,y in P0]
- return rings(n,[[(x,y,z+h) for x,y in P1] for h in (0,.0018)],[k,k],False)
-B=[('reading',18.24,45.3,47.7,.271,1),('window',43.60,14.8,17.8,.314,0)]
-Z=29.52
-def dimensions(which,c,d,rx,swap):
- q=(d-c)/4
- for i,s in enumerate((-1,1)):
-  a=(c+d)/2+s*q
-  yield i,(d-c)/4-.036,((which,a) if swap else (a,which))
+class Batch:
+ def __init__(self):self.V=[];self.F=[];self.K=[]
+ def sweep(self,V,k):
+  N=len(V[0]);i0=len(self.V)
+  self.V.extend(v for L in V for v in L)
+  self.F.append(tuple(i0+i for i in range(N-1,-1,-1)));self.K.append(k)
+  for i in range(len(V)-1):
+   for j in range(N):
+    a=i0+i*N+j;b=i0+i*N+(j+1)%N;self.F.append((a,b,b+N,a+N));self.K.append(k)
+  r=i0+N*(len(V)-1);self.F.append(tuple(r+i for i in range(N)));self.K.append(k)
+ def shaft(self,points,r,k,N=6):
+  a=Vector(points[-1])-Vector(points[0]);a.normalize();u=a.cross(Vector((0,1,0))).normalized();v=a.cross(u)
+  self.sweep([[Vector(p)+d*(u*cos(tau*i/N)+v*sin(tau*i/N)) for i in range(N)] for p,d in zip(points,r)],k)
+ def ell(self,x,y,z,a,b,c,k,theta=0,N=8):
+  self.sweep([[(x+a*f*cos(tau*j/N)*cos(theta)-b*f*sin(tau*j/N)*sin(theta),
+                y+a*f*cos(tau*j/N)*sin(theta)+b*f*sin(tau*j/N)*cos(theta),z+h*c) for j in range(N)]
+                for h,f in ((-.96,.17),(-.59,.8),(0,1),(.59,.8),(.96,.17))],k)
+ def leaf(self,x,y,z,L,w,a):
+  u=(cos(a),sin(a));v=(-u[1],u[0]);V=[]
+  for t,d,h in ((0,.19,-.005),(.27,1,.060),(.58,.66,.086),(.98,.1,.103)):
+   q=x+L*t*u[0];r=y+L*t*u[1];V.append([(q+w*d*cos(tau*i/6)*v[0],r+w*d*cos(tau*i/6)*v[1],z+h+.0035*sin(tau*i/6)) for i in range(6)])
+  self.sweep(V,1 if L>.21 else 0)
+R=((-247,-226),(-71,-60),(17,25))
+old=[o for o in S.objects if not o.name.startswith(P)]
+host=[o for o in old if o.name.startswith(('V002 | western','S278 |','S185 |','S357 |'))]
+G=bvh(host,R)
+def land(x,y):return G((x,y,25),(0,0,-1),9)
+beds=((-243.35,-68.9,2.18,.86,.24),(-236.26,-64.9,2.26,.94,-.36),(-229.02,-68.35,1.93,.91,.28))
+def layout():
+ res=[]
+ for i,(cx,cy,ax,ay,a) in enumerate(beds):
+  u=Random(90171+i);Q=[]
+  for tries in range(2000):
+   theta=u.uniform(0,tau);f=sqrt(u.random());dx=ax*f*cos(theta);dy=ay*f*sin(theta)
+   x=cx+dx*cos(a)-dy*sin(a);y=cy+dx*sin(a)+dy*cos(a)
+   # Leave the existing stones and any woody stems entirely unobscured at their surface.
+   if any((x-xx)**2+(y-yy)**2<.168**2 for xx,yy,*_ in Q):continue
+   p=land(x,y)
+   if not p or not p[1].startswith('V002 | western'):continue
+   z=p[0][2]
+   probes=[land(x+dx,y+dy) for dx,dy in ((.23,0),(-.23,0),(0,.23),(0,-.23))]
+   if any(not t or not t[1].startswith('V002 | western') or abs(t[0][2]-z)>.17 for t in probes):continue
+   Q.append((x,y,z,u.uniform(.76,1.29),u.randrange(4)))
+   if len(Q)>=46:break
+  assert len(Q)>=32,(i,len(Q));res.append(Q)
+ return res
+Q=layout()
 def build():
  global C,M
- C=bpy.data.collections.new(P+'S89 family room | fitted winter seat covers');S.collection.children.link(C)
- M=[material('Madder-dyed broadcloth',(.27,.085,.069)),material('Juniper-blue wool',(.062,.235,.229)),material('Warm flax facing',(.58,.373,.201)),material('Braided dark hems',(.095,.050,.035)),material('Old-gold linen stitch',(.73,.501,.254)),material('Pale oatmeal stitch',(.69,.567,.404))]
- for name,c,d,e,rx,swap in B:
-  for i,ry,(x,y) in dimensions(c,d,e,rx,swap):
-   A,B0=(rx,ry) if swap else (ry,rx)
-   n=name+' cover '+str(i+1)+' '
-   wool=1 if swap else 0
-   levels=[(.86,-.001),(.945,.006),(.991,.021),(1,.036),(.992,.060),(.956,.082),(.880,.094),(.74,.097)]
-   L=[[(u,v,Z+h) for u,v in (profile(x,y,A*f,B0*f,2*pi*j/96) for j in range(96))] for f,h in levels]
-   rings(n+'fitted wool pad',L,[wool]*8)
-   braid(n+'lower flax welt',(x,y),A*.993,B0*.993,Z+.024,.0044,2)
-   braid(n+'dark piping at turnover',(x,y),A*.983,B0*.983,Z+.070,.0045,3)
-   for sign in (-1,1):
-    for j in range(7):
-     l=(j-3)*.024;w=sign*rx*.49
-     u,v=(x+w,y+l) if swap else (x+l,y+w)
-     tile(n+'border cross stitch '+str(sign)+' '+str(j),u,v,.012,.007,pi/2 if swap else 0,Z+.0965,5)
-   for j in range(-3,4):
-    u,v=(x,y+j*.077) if swap else (x+j*.091,y)
-    tile(n+'woven tally lozenge '+str(j),u,v,.046 if swap else .07,.07 if swap else .046,0,Z+.0965,4 if j%2 else 5)
+ C=bpy.data.collections.new(P+'West salt garden | thrift drifts and silver rosettes');S.collection.children.link(C)
+ M=[mat('Thrift windward dark blades',(.102,.217,.118)),mat('Upturned silvery thrift blades',(.283,.416,.227)),mat('Thrift slender bending scapes',(.202,.289,.139)),mat('Dry maroon outer calyces',(.278,.101,.099)),mat('Petal rose coral',(.724,.174,.255)),mat('Petal pale blush',(.848,.374,.418)),mat('Petal soft cream',(.875,.641,.499)),mat('Honey yellow centers',(.777,.511,.106))]
+ for i,row in enumerate(Q):
+  b=Batch();u=Random(47291+i)
+  for j,(x,y,z,s,typ) in enumerate(row):
+   b.ell(x,y,z+.011,.051*s,.045*s,.040*s,0)
+   a=u.random()*tau
+   for k in range(9):
+    L=u.uniform(.105,.228)*s;w=u.uniform(.010,.018)*s
+    b.leaf(x+u.uniform(-.02,.02),y+u.uniform(-.02,.02),z-.003,L,w,a+tau*k/9+u.uniform(-.32,.32))
+   if typ==0:continue
+   for k in range(2+int(typ==3)):
+    a=u.random()*tau;r=u.uniform(.014,.064)*s
+    ox=x+r*cos(a);oy=y+r*sin(a);h=u.uniform(.171,.302)*s
+    sx=u.uniform(.018,.055)*s;sy=u.uniform(-.039,-.010)*s
+    X,Y,Z=ox+sx,oy+sy,z+h
+    b.shaft([(ox,oy,z-.020),(ox+sx*.23,oy+sy*.28,z+h*.48),(X,Y,Z)],[.008*s,.005*s,.0034*s],2)
+    b.ell(X,Y,Z,.027*s,.026*s,.021*s,3)
+    a=u.random()*tau
+    for w in range(8):
+     d=a+tau*w/8;lo=(.019 if w%2 else .028)*s
+     b.ell(X+lo*cos(d),Y+lo*sin(d),Z+(.015 if w%2 else .010)*s,.018*s,.012*s,.010*s,4+(k+j+w)%3,d)
+    b.ell(X,Y,Z+.021*s,.012*s,.011*s,.009*s,7)
+  obj('Salt pocket %d | rooted rosettes and wind-leaning flower heads'%(i+1),b.V,b.F,b.K,True)
 def qa():
- old=[o for o in S.objects if not o.name.startswith(P)]
- obj=[o for o in S.objects if o.name.startswith(P)]
- assert len(obj)==96,len(obj)
- for o in obj:
-  b=bmesh.new();b.from_mesh(o.data);assert all(e.is_manifold for e in b.edges) and b.calc_volume(signed=True)>1e-10,o.name;b.free()
-  name=o.name.split(' | ')[1].split()[0];n,c,d,e,rx,swap=next(v for v in B if v[0]==name)
-  for v in o.data.vertices:
-   x,y,z=v.co;u,a=(x,y) if swap else (y,x)
-   assert abs(u-c)<rx+.008 and d<a<e and Z-.002<=z<Z+.101,o.name
- R=((14.7,18.7),(43.1,47.85),(29.41,30.30));F=bvh(old,R);N=bvh(obj,R);bearing=walk=0
- for name,c,d,e,rx,swap in B:
-  for i,ry,(x,y) in dimensions(c,d,e,rx,swap):
-   for j in range(-3,4):
-    for k in range(-3,4):
-     u,v=(x+j*rx/4,y+k*ry/4) if swap else (x+k*ry/4,y+j*rx/4)
-     q=F((u,v,30.25),(0,0,-1),.84)
-     t=N((u,v,30.25),(0,0,-1),.84)
-     assert q and q[1].startswith('S89 | '+('reading seat' if swap else 'window side settee')) and abs(q[0][2]-Z)<.001 and t and t[0][2]>Z+.075,(q,t)
-     bearing+=1
- for i in range(25):
-  y=44.09+i*.048
-  for j in range(21):
-   x=14.78+j*.147
-   assert not N((x,y,30.25),(0,0,-1),1);walk+=1
- for i in range(27):
-  y=45.23+i*.098
-  for x in (17.36,17.53,17.72,17.83):
-   assert not N((x,y,30.25),(0,0,-1),1);walk+=1
- return dict(stage='S463',upholstered_original_benches=2,removable_covers=4,closed_mesh_components=len(obj),bearing_probes=bearing,unchanged_access_and_table_clearance_probes=walk,old_mesh_digest=digest())
+ V=[o for o in S.objects if o.name.startswith(P)];assert len(V)==3
+ N=bvh(V,R);open_probes=0;lay=0;anchors=0
+ for i,(o,row) in enumerate(zip(sorted(V,key=lambda x:x.name),Q)):
+  z=bmesh.new();z.from_mesh(o.data)
+  assert all(e.is_manifold for e in z.edges) and z.calc_volume(signed=True)>0,o.name
+  z.free()
+  for x,y,h,s,typ in row:
+   g=land(x,y);p=N((x,y,h+.65),(0,0,-1),.68);q=N((x,y,h-.12),(0,0,1),.14)
+   assert g and g[1].startswith('V002 |') and p and h<=p[0][2]<h+.49 and q and q[0][2]<h,(p,q)
+   anchors+=1;lay+=int(typ!=0)
+ for i in range(44):
+  x=-246.7+i*.452
+  for y in (-70.55,-70.25,-66.93,-66.54,-62.11,-61.79,-61.39):
+   if any((x-xx)**2+(y-yy)**2<.40**2 for row in Q for xx,yy,*_ in row):continue
+   assert not N((x,y,25),(0,0,-1),9),(x,y)
+   open_probes+=1
+ assert anchors>=100 and lay>=65 and open_probes>200
+ return dict(stage='S464',salt_garden_pockets=3,rooted_rosettes=anchors,flowering_plants=lay,dry_open_ground_probes=open_probes,old_mesh_digest=digest())
 d=digest()
 if not verify:build();bpy.context.view_layer.update()
 q=qa();assert d==q['old_mesh_digest']
 if not verify:
- S['S463 Family reading upholstery']='Removable dyed wool sitting pads with cord piping and woven lozenges are borne by the S89 window and reading seats. Original seating, table access and overhead light remain.'
+ S['S464 Salt garden thrift']='Wind-leaning thrift rosettes trace three shallow pockets at the west garden bank, retaining stone exposures and unplanted gaps.'
  bpy.context.preferences.filepaths.save_version=0;bpy.ops.wm.save_as_mainfile(filepath=str(out),compress=True)
 out.with_suffix('.json').write_text(json.dumps(q,indent=2)+'\n')
