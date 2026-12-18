@@ -1,9 +1,9 @@
-"""S455 meadow contour tools."""
+"""S456 meadow contour tools."""
 import bpy,bmesh,sys,math,array,struct,hashlib,json
 from pathlib import Path
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-S=bpy.context.scene;P='S455 | '
+S=bpy.context.scene;P='S456 | '
 
 def digest():
  h=hashlib.sha256()
@@ -34,118 +34,91 @@ def bvh(objs,bounds):
   q,_,i,_=T.ray_cast(Vector(p),Vector(d),s)
   return (tuple(round(v,6) for v in q),n[i]) if q else None
  return hit
-from math import sin,cos,pi,tau,sqrt
+from math import sin,cos,tau,sqrt
+from random import Random
 out=Path(sys.argv[sys.argv.index('--')+1]);verify='verify' in sys.argv
-R=((20.2,26.1),(64.7,69.30),(28.90,31.60))
+R=((57,74),(-67,-54),(-4,4))
 old=[o for o in S.objects if not o.name.startswith(P)]
-O=bvh(old,R)
-points=[(22.755,65.59),(22.974,66.43),(22.833,67.30),(23.018,68.12)]
+rock=bvh([o for o in old if o.name.startswith(('S438 |','V008 | coastal rock','S300 |','V010 | headland'))],R)
+water=bvh([o for o in old if o.name.startswith('Open sea |')],R)
+site=((59.01,-65.30,1.23,.29,-.19),(62.07,-63.91,1.32,.52,.22),(68.16,-60.28,.47,.68,.24),(71.92,-60.41,.62,.46,.51),(62.92,-57.56,.94,.41,-.12),(65.75,-55.22,1.48,.30,.07))
+def pick():
+ L=[]
+ for j,(cx,cy,a,b,w) in enumerate(site):
+  r=Random(84061+j*215);A=[]
+  for n in range(870):
+   if len(A)>=92:break
+   t=r.uniform(0,tau);z=sqrt(r.random());u=a*z*cos(t)*(1+.13*cos(3*t+j));v=b*z*sin(t)+.093*sin(3*u+j)
+   x=cx+u*cos(w)-v*sin(w);y=cy+u*sin(w)+v*cos(w)
+   q=rock((x,y,3),(0,0,-1),6);h=water((x,y,3),(0,0,-1),6)
+   if not q or not h or not q[1].startswith('S438 |') or not (.025<q[0][2]<.49) or not (q[0][2]-h[0][2]>.24):continue
+   rx=.068;near=[rock((x+dx,y+dy,3),(0,0,-1),6) for dx,dy in ((rx,0),(-rx,0),(0,rx),(0,-rx))]
+   if any(not z or not z[1].startswith('S438 |') or abs(z[0][2]-q[0][2])>.065 for z in near):continue
+   if any((x-u)**2+(y-v)**2<.0043 for u,v,*_ in A):continue
+   dzx=(near[0][0][2]-near[1][0][2])/(2*rx);dzy=(near[2][0][2]-near[3][0][2])/(2*rx)
+   A.append((x,y,q[0][2],dzx,dzy))
+  assert len(A)>=(42 if j<5 else 30),(j,len(A));L.append(A)
+ return L
+placed=pick()
 def build():
- C=bpy.data.collections.new(P+'Guest study divider | folded oak and flax');S.collection.children.link(C)
- colors=(('Fumed oak',(.292,.172,.086)),('Waxed oak chamfer',(.502,.321,.159)),('Ochre aged bronze',(.497,.362,.181)),('Plain ecru linen',(.565,.459,.318)),('Warm sand threads',(.616,.503,.365)),('Muted tidal blue',(.248,.397,.376)),('Twilight blue inner thread',(.176,.294,.297)),('Pale linen insert',(.703,.599,.432)),('Honeyed edge yarn',(.649,.420,.202)),('Recessed teak color',(.209,.119,.069)))
+ C=bpy.data.collections.new(P+'Southeast shelves | six mussel and limpet tide bands');S.collection.children.link(C)
+ palette=(('Indigo mussel rim',(.102,.181,.232)),('Lapis wet blue',(.159,.251,.298)),('Graphite hinge',(.083,.132,.154)),('Cold rib sheen',(.269,.347,.366)),('Teal scoured ridge',(.190,.304,.305)),('Bleached limpet edge',(.575,.576,.463)),('Limpet shadow union',(.333,.380,.326)),('Pale eroded radial ridges',(.666,.641,.499)),('Warm ivory worn crest',(.699,.666,.544)))
  M=[]
- for nm,c in colors:
-  m=bpy.data.materials.new(P+nm);m.diffuse_color=(*c,1);m.use_nodes=True
-  q=m.node_tree.nodes.get('Principled BSDF');q.inputs['Base Color'].default_value=(*c,1);q.inputs['Roughness'].default_value=.74;M.append(m)
- def add(n,V,F,K):
-  me=bpy.data.meshes.new(P+n);me.from_pydata(V,[],F);me.update()
+ for n,c in palette:
+  m=bpy.data.materials.new(P+n);m.diffuse_color=(*c,1);m.use_nodes=True
+  q=m.node_tree.nodes.get('Principled BSDF');q.inputs['Base Color'].default_value=(*c,1);q.inputs['Roughness'].default_value=.56 if len(M)<5 else .8;M.append(m)
+ def add(n,D):
+  V,F,K=D;me=bpy.data.meshes.new(P+n);me.from_pydata(V,[],F);me.update()
   for m in M:me.materials.append(m)
-  for p,k in zip(me.polygons,K):p.material_index=k
+  for f,k in zip(me.polygons,K):f.material_index=k
   bm=bmesh.new();bm.from_mesh(me);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(me);bm.free()
   o=bpy.data.objects.new(P+n,me);C.objects.link(o)
- def loft(n,sections,mats):
-  N=len(sections[0]);V=sum(sections,[]);F=[tuple(range(N))];K=[mats[0]]
-  for r in range(len(sections)-1):
-   for k in range(N):
-    a=r*N+k;b=r*N+(k+1)%N;F.append((a,b,b+N,a+N));K.append(mats[min(r+1,len(mats)-1)])
-  F.append(tuple(range(len(V)-N,len(V))));K.append(mats[-1]);add(n,V,F,K)
- def ring(a,b,c,d,e):
-  return [(a+e,c),(b-e,c),(b,c+e),(b,d-e),(b-e,d),(a+e,d),(a,d-e),(a,c+e)]
- for j,(a,b) in enumerate(zip(points[:-1],points[1:]),1):
-  dx=b[0]-a[0];dy=b[1]-a[1];L=sqrt(dx*dx+dy*dy);dx/=L;dy/=L
-  def p(s,u,z,origin=a,follow=True):
-   y=origin[1]+dy*s-dx*u
-   return (origin[0]+dx*s+dy*u,y,z+(.018+.053*(y-65.59) if follow else 0))
-  def box(n,l,r,u,v,z,w,k,e=.009,follow=True):
-   H=ring(l,r,u,v,e);loft(f'{j} '+n,[[p(t,q,h,follow=follow) for t,q in H] for h in (z,w)],k)
-  for l,r in ((.008,.064),(L-.064,L-.008)):
-   box('taper eased standing frame stile',l,r,-.043,.043,29.078,30.740,[0,0,1])
-   for u in (-1,1):
-    box('shallow oak linen slip bead',l+.012,r-.012,min(u*.039,u*.051),max(u*.039,u*.051),29.30,30.65,[1,1,1],.004)
-  for low,high in ((29.220,29.276),(29.475,29.525),(30.660,30.724)):
-   box('beveled panel cross rail',.051,L-.051,-.047,.047,low,high,[0,0,1],.016)
-  box('dark field beneath upper cap',.066,L-.066,-.042,.042,30.710,30.751,[9,0,1])
-  box('shaped cap arris',.003,L-.003,-.058,.058,30.737,30.776,[1,1,1],.022)
-  box('solid lower kickfield',.053,L-.053,-.029,.029,29.267,29.487,[0,9,1])
-  for u in (-1,1):
-   box('lower oak kickfield lift',.074,L-.074,min(u*.024,u*.037),max(u*.024,u*.037),29.293,29.453,[9,0,1],.005)
-  # Two sagged faces that follow a tight, repeated handloom diamond and a woven perimeter.
-  A,B=56,79;J=A+1;N=J*(B+1);V=[];F=[];K=[]
-  for side in (-1,1):
-   for h in range(B+1):
-    t=h/B
-    for k in range(A+1):
-     f=k/A;u=.023+(sin(pi*f)*sin(pi*t))*(.011+.004*sin(3*pi*t+j)*sin(pi*f)+.0015*sin(k*1.19+h*.43))
-     V.append(p(.057+(L-.114)*f,side*u,29.512+1.155*t))
-  for r in range(B):
-   for k in range(A):
-    u=(k+.5)/A;t=(r+.5)/B;d=abs((u*3)%1-.5)+abs((t*4)%1-.5)
-    m=3+(1 if (k+3*r)%7==0 else 0)
-    if min(u,1-u,t,1-t)<.026:m=5
-    elif min(u,1-u,t,1-t)<.044:m=8
-    elif .38<d<.47:m=5
-    elif .30<d<.38 and (r+k)%3:m=6
-    elif d<.115:m=7
-    elif .47<d<.53 and (r+k)%3==1:m=7
-    a=r*J+k;b=a+J
-    F.extend(((a,a+1,b+1,b),(N+a,N+b,N+b+1,N+a+1)));K.extend((m,m))
-  I=list(range(J))+[r*J+A for r in range(1,B+1)]+[B*J+k for k in range(A-1,-1,-1)]+[r*J for r in range(B-1,0,-1)]
-  for k,h in zip(I,I[1:]+I[:1]):F.append((k,h,h+N,k+N));K.append(8)
-  add(f'{j} continuous double-faced inlaid flax field',V,F,K)
-  for z in (29.35,30.43):
-   for s in (.069,L-.069):
-    for u in (-1,1):box('bronze knuckle leaf',s-.031,s+.031,min(u*.036,u*.056),max(u*.036,u*.056),z,z+.076,[2,2,2],.007)
-  # A crosswise bottom shoe gives each leaf a real floor bearing.
-  for i,s in enumerate((.152,L-.154)):
-   H=ring(s-.091,s+.091,-.169,.169,.034)
-   H1=ring(s-.059,s+.059,-.077,.077,.018)
-   xx,yy,_=p(s,0,0)
-   q=O((xx,yy,29.35),(0,0,-1),.46);assert q,(xx,yy)
-   g=q[0][2];assert 28.99<=g<=29.29,(g,q)
-   loft(f'{j}.{i+1} socket and splayed foot',[[p(t,v,z,follow=False) for t,v in K] for K,z in ((H,g-.025),(H,g+.024),(H1,max(g+.047,29.128)),(H1,max(g+.065,29.17)))],[9,0,1,0])
-   box('heel tenon',s-.036,s+.036,-.040,.040,max(g+.057,29.153),max(g+.093,p(s,0,29.236)[2]),[0,0,1],follow=False)
- for i,(x,y) in enumerate(points[1:-1],1):
-  for z in (29.371+.018+.053*(y-65.59),30.452+.018+.053*(y-65.59)):
-   sections=[[(x+.024*cos(n*tau/14),y+.024*sin(n*tau/14),a) for n in range(14)] for a in (z-.034,z+.043)]
-   loft(f'{i} fixed brass hinge barrel',sections,[2,2,2])
+ def shell(D,S,m,pattern):
+  V,F,K=D;start=len(V);N=len(S[0]);V.extend(sum(S,[]))
+  F.append(tuple(start+i for i in range(N)));K.append(m[0])
+  for j in range(len(S)-1):
+   for i in range(N):
+    a=start+j*N+i;b=start+j*N+(i+1)%N;F.append((a,b,b+N,a+N));K.append(pattern(i,j,m))
+  F.append(tuple(start+(len(S)-1)*N+i for i in range(N)));K.append(m[-1])
+ for j,L in enumerate(placed):
+  pools=[([],[],[]),([],[],[])];r=Random(67153+j*9)
+  for i,(x,y,z,dx,dy) in enumerate(L):
+   typ=1 if (i*7+j*4)%17 in (2,5,12,16) else 0
+   w=r.uniform(.025,.045);l=r.uniform(.048,.081) if typ==0 else r.uniform(.034,.061);h=r.uniform(.031,.069) if typ==0 else r.uniform(.022,.048)
+   angle=.46*j+r.uniform(-.86,1.07);c=cos(angle);s=sin(angle);N=14 if typ==0 else 16;v0=r.uniform(0,tau)
+   L0=[]
+   for k,(rad,rise,xc) in enumerate(((.78,-.023,0),(1,.011,0),(.88,.47,.045),(.61,.83,.11),(.27,.99,.16),(.084,1.018,.18)) if typ==0 else ((.73,-.021,0),(1,.008,0),(.81,.27,.04),(.55,.56,.08),(.30,.87,.15),(.083,.97,.20))):
+    A=[]
+    for n in range(N):
+     t=tau*n/N;f=rad*(1+(.060 if typ==0 else .12)*cos((4 if typ==0 else 8)*t+v0))
+     u=l*(f*cos(t)+xc);v=w*f*sin(t)*(1+(0 if typ else .28*cos(t)))
+     X=c*u-s*v;Y=s*u+c*v;H=rise if k==0 else h*rise*(1+.056*sin(t+v0))
+     A.append((x+X,y+Y,z+dx*X+dy*Y+H))
+    L0.append(A)
+   if typ:
+    shell(pools[typ],L0,[6,5,8],lambda i,j,m: 6 if j==0 else 7 if i%2==0 else 5 if j<3 else 8)
+   else:
+    shell(pools[typ],L0,[2,1 if j%2 else 4,1],lambda i,j,m: 2 if j==0 else (0 if j==1 else 3) if i in (1,2,8,9) else m[1] if j!=3 else 4)
+  add(f'{j+1} contoured dark mussel colony',pools[0]);add(f'{j+1} pale limpet ribs beside colony',pools[1])
 def qa():
- V=[o for o in S.objects if o.name.startswith(P)]
- assert len(V)==85,len(V)
+ V=[o for o in S.objects if o.name.startswith(P)];assert len(V)==12
  for o in V:
-  bm=bmesh.new();bm.from_mesh(o.data);assert all(e.is_manifold for e in bm.edges) and bm.calc_volume(signed=True)>1e-7,o.name;bm.free()
- T=bvh(V,R);bear=screen=clair=0
- for j,(a,b) in enumerate(zip(points[:-1],points[1:]),1):
-  dx=b[0]-a[0];dy=b[1]-a[1];L=sqrt(dx*dx+dy*dy);dx/=L;dy/=L
-  for s in (.152,L-.154):
-   x=a[0]+s*dx;y=a[1]+s*dy
-   p=O((x,y,29.35),(0,0,-1),.46);assert p,(x,y)
-   q=T((x,y,p[0][2]-.034),(0,0,1),.028)
-   assert q and 'splayed foot' in q[1] and abs(p[0][2]-q[0][2]-.025)<.002,(p,q);bear+=1
-  for v in (.17,.27,.41,.53,.69,.82):
-   x=a[0]+v*L*dx;y=a[1]+v*L*dy
-   for z in (29.73,29.91,30.09,30.29,30.55):
-    q=T((x-.20*dy,y+.20*dx,z),(dy,-dx,0),.41);assert q and 'flax field' in q[1],q;screen+=1
- for y in (64.95,65.12,65.34,68.40,68.62,68.83,69.06):
-  for z in (29.05,29.22,29.53,29.89,30.30,30.63):
-   assert not T((21.58,y,z),(1,0,0),3.92),(y,z);clair+=1
- for x in (22.31,22.43,23.30,23.43,23.65,23.88,24.03):
-  for z in (29.026,29.11,29.41,29.61,30.16):
-   assert not T((x,65.25,z),(0,1,0),3.05),(x,z);clair+=1
- return dict(stage='S455',closed_parts=len(V),grounded_shoes=bear,screen_samples=screen,unobstructed_end_and_side_checks=clair,old_mesh_digest=digest())
+  bm=bmesh.new();bm.from_mesh(o.data);assert all(e.is_manifold for e in bm.edges) and bm.calc_volume(signed=True)>1e-6,o.name;bm.free()
+ N=bvh(V,R);roots=clear=bare=0
+ for L in placed:
+  for x,y,z,_,_ in L:
+   q=N((x,y,z-.033),(0,0,1),.034);assert q and abs(q[0][2]-z)<.04,(x,y,z,q);roots+=1
+ for y in (-66.56,-62.53,-61.93,-58.53,-54.64):
+  for x in (58.0,59.6,61.2,62.8,64.4,66,67.6,69.2,70.8,72.4):
+   assert not N((x,y,3),(0,0,-1),6),(x,y);clear+=1
+ for x,y in ((61,-65.15),(61.6,-65.12),(70.3,-60.40),(70.09,-59.84),(65.77,-56.54),(66.33,-56.37)):
+  q=rock((x,y,3),(0,0,-1),6)
+  assert q and not N((x,y,3),(0,0,-1),6),(x,y,q);bare+=1
+ return dict(stage='S456',closed_colony_assemblies=len(V),shells_bedded_against_original_slate=roots,water_and_shelf_gaps_open=clear,old_exposed_rock_points_bare=bare,colony_counts=[len(x) for x in placed],old_mesh_digest=digest())
 d=digest()
 if not verify:build();bpy.context.view_layer.update()
 q=qa();assert d==q['old_mesh_digest']
 if not verify:
- S['S455 guest study fold']='Three low, patterned flax screens between study and guest bed in a gentle zigzag, set forward of the transom with the foot and head routes left open.'
+ S['S456 southeast tide shelf shell bands']='Six low bands of blue mussel shells and pale ribbed limpets bed into the outer old slate shelves. No new rock, sediment or change to water level.'
  bpy.context.preferences.filepaths.save_version=0;bpy.ops.wm.save_as_mainfile(filepath=str(out),compress=True)
-out.with_suffix('.json').write_text(json.dumps(q,ensure_ascii=True,indent=2)+'\n')
+out.with_suffix('.json').write_text(json.dumps(q,indent=2)+'\n')
