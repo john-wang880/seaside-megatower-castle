@@ -1,118 +1,117 @@
 {
-  "base_commit": "8667099501cd67aea32c5db463e1c5e8b96f0a5f",
-  "base_native_sha256": "6faee2b29d0abaa5aac7eb79ecbdc6faf8ed40c4074f9f8e37d9f14c7c50281e",
-  "base_raw_sha256": "4a9c8d5f630dcf749d90d1790d80cc46d2f7673c8fe034db1ef478b2141e2516",
-  "cold_blender_geometry_verified": true,
-  "cold_native_and_standalone_exact": true,
-  "cold_preview_pixel_exact": true,
-  "delta_archive_bytes": 4381188,
-  "delta_archive_sha256": "bb87adb3595cb70cf2de296b5efc65cdafbf8e46c67bc1c633c930e4f957db49",
-  "native_sha256": "60ba35fbf32f3dcfb0dbd74d20e07cb6f55b89e81cb29d5fb48f386e3d375e3a",
-  "old_geometry_unchanged": true,
+  "base_commit": "aa801ae8fceeac9f5d3694a6c091bde9b3fe0baa",
+  "base_native_sha256": "60ba35fbf32f3dcfb0dbd74d20e07cb6f55b89e81cb29d5fb48f386e3d375e3a",
+  "base_raw_sha256": "2196eaa3185a8d2109c22027773cd8bb4aa2223fdb041622d36ed997802948ff",
+  "delta_archive_bytes": 4449478,
+  "delta_archive_sha256": "28d4113095a2fa262be95fd22d7470eea95992dbd07d78c3874bb9138e6cfc07",
+  "native_sha256": "b1a15f29461b7e7916c9f912859897e5db9ebc310ab7dc989dd436857c2ba9ed",
   "parts": [
     {
       "bytes": 275000,
-      "git_blob_sha": "e3fba762417ce2801efa19ebe0e892d5f87e8683",
+      "git_blob_sha": "5675750582b967d5202510c5c3f2ed438a183435",
       "path": "parts/delta-001.bin",
-      "sha256": "e21a225b12f143b4760cf3d91121c958b70090c39e6e43f45130c56a0b5c5f1d"
+      "sha256": "4381d1d12c46dfa37b0c2adb0b6c06e93db41cdd54d2d4f951a38bb8ee73a3a5"
     },
     {
       "bytes": 275000,
-      "git_blob_sha": "357e28913ccdf6d0f4052851af4eeb9bd5d1f35f",
+      "git_blob_sha": "3c0ca4336e4ea98fda173cde54e38a74333352e2",
       "path": "parts/delta-002.bin",
-      "sha256": "92f782983c13941c2cd8b582dbe623ab6e4eab73ff7393a7b588135cb680c98e"
+      "sha256": "a77f6420a93a0d56b9503abdd87b5db5c82cf87d1594baa14cf64b5073c48acc"
     },
     {
       "bytes": 275000,
-      "git_blob_sha": "82f5d6ea5405ef6e083f37526dbc8dfbe008cba1",
+      "git_blob_sha": "d4752b48700f08998f0bb0b253a63909817aec21",
       "path": "parts/delta-003.bin",
-      "sha256": "14986d9064134c569395d15e8d5fcc22f22184724baf5266908b7745cf536cbb"
+      "sha256": "8342f9ab72c1914de82b3bf7876f54808d8221c3aabed38ce535f04d3234ecb1"
     },
     {
       "bytes": 275000,
-      "git_blob_sha": "96000f0c53fba79eeabac834ef97596bdc425e74",
+      "git_blob_sha": "fd166f8025c462af018016ad7c1955209a126515",
       "path": "parts/delta-004.bin",
-      "sha256": "2a49140a0117a47034387e6be3ab37314a6effc4ebe8c3d74cae0d21ec1b1b58"
+      "sha256": "0f5bc1fa43080466cae07f7745e2e944ec18e90d3b2e48ec0810436e04d97247"
     },
     {
       "bytes": 275000,
-      "git_blob_sha": "a8921a520254b95be36fb615b265e981c5ef13b1",
+      "git_blob_sha": "95229f9e151d98bd1fe8bcd47203d60096c7d0e4",
       "path": "parts/delta-005.bin",
-      "sha256": "206c702181acf669367c7400a231d9df00dd600ae2175bde915adf80d9bbefb9"
+      "sha256": "c72c30b58d5373dff85d88bdfa5f641f5d15f07890e527697264156586584b71"
     },
     {
       "bytes": 275000,
-      "git_blob_sha": "de237a4b74728de14f1738cdfacaa1df9a0da0b6",
+      "git_blob_sha": "9bf00a77891970d8df190fce90cb747863d3405e",
       "path": "parts/delta-006.bin",
-      "sha256": "4aaafa7ecb97c0be281feef9b40152f7732e86bba5cda8bc7058f3cb622c2f6e"
+      "sha256": "69ed297198fa29556229f80697807aebf010444f8cb8e761a0264e0dfd5f07e4"
     },
     {
       "bytes": 275000,
-      "git_blob_sha": "443447ce24502cc4ef099f966837dacda5706487",
+      "git_blob_sha": "ec5153aeec4e621a52e9c83bede2efb35ba716c2",
       "path": "parts/delta-007.bin",
-      "sha256": "a67709a0f84bf91fefa6d6a3a2b1e7732d88659484a0526e733882af2b4c7da6"
+      "sha256": "d1038c3cbe63d00be79eafff980fd3c00c345a06f3587d2aa42f31074c5f1f4e"
     },
     {
       "bytes": 275000,
-      "git_blob_sha": "083efd112a33fe92e04dfaf4d8452fddd1c9a92e",
+      "git_blob_sha": "75dce8bfac849d1570182441385fd9343d746cd2",
       "path": "parts/delta-008.bin",
-      "sha256": "c1bc572a880abbd406da993122f0597aeea356590c246da3baeac4265b7a6628"
+      "sha256": "97f175c4e3946cd5ff17a5753f4d2d221d85f76e7331a59ac73927060bea5c91"
     },
     {
       "bytes": 275000,
-      "git_blob_sha": "5d952d6b579b1ca25b49b2fb68399a0e7fff76a4",
+      "git_blob_sha": "f84670d36cf076aae194ad9d29194156ae600e0b",
       "path": "parts/delta-009.bin",
-      "sha256": "d647b85f3b222e07b52ab4d20b2d53103758f871e6c259c6ba1f01052f36d5e5"
+      "sha256": "65aaef74707ae4ed59bd1e2a05b12a22b1e0e5f116609a74f1b96f027ff189d6"
     },
     {
       "bytes": 275000,
-      "git_blob_sha": "01a0820355c1e2b991ecc5cc7e4263f13e27c18e",
+      "git_blob_sha": "5af126ba56b130bd356726edd3621bfc788af510",
       "path": "parts/delta-010.bin",
-      "sha256": "ed9053e072475fbee0ab6b403516d48747fa4e47e33e83ddc96790d50215b633"
+      "sha256": "cfc37bfe0f69e272f6e1b120997e63709939898486a1581be710f7a883194b8e"
     },
     {
       "bytes": 275000,
-      "git_blob_sha": "5971f401cc79d5bf68e5b91f6deb5b442f84b507",
+      "git_blob_sha": "545c1be41e4e5e401f1042377ffb9d4052af700d",
       "path": "parts/delta-011.bin",
-      "sha256": "9e775c1e19048f007f23b36b7eefd7ce081ad671b818c126e7bb3436975cf06a"
+      "sha256": "5cf4a0f1f45252d6e90c689a7fbf6cd8b306b61f959c169bfe4ee77944a42c80"
     },
     {
       "bytes": 275000,
-      "git_blob_sha": "a8bacef03ce41ed891482d796d33cfc7363991b7",
+      "git_blob_sha": "6d62bbfd8688f2d9022fe76238f7631f200e9175",
       "path": "parts/delta-012.bin",
-      "sha256": "d03f1727c645cc519dd6bc7d3c5092c004341406748844093792f204af862b8b"
+      "sha256": "7748b16ace10b5e5166bf1332df0a389daac64fd53aae46b961a61370f99ae3a"
     },
     {
       "bytes": 275000,
-      "git_blob_sha": "69d41307725398e907618a064ecfbd5a4e8eef9c",
+      "git_blob_sha": "9aedfd759480751406eebdafe3f959baf65ae294",
       "path": "parts/delta-013.bin",
-      "sha256": "1994d19e7cf4fefc68cf9f22edb72435a980bddec3983e6b0c26c289369497fc"
+      "sha256": "12a7f3aa8b36c5fb0e4d26a77ced8aa646b877ca4a1ffba413bc3896a0b317aa"
     },
     {
       "bytes": 275000,
-      "git_blob_sha": "b0b90057361b928a1b52baa0b4026166bc21bf71",
+      "git_blob_sha": "6c89b1d00881829c0ae9ddb1fe7c78fca1fa2124",
       "path": "parts/delta-014.bin",
-      "sha256": "f1e0db6ac1d9ca45cd9d718df8d0c905633b1f95fcfa869371c0644ecc5640c1"
+      "sha256": "e19617fc5d34f7876d41495cc8f9443e6de528f858d8009522552f9ba982fb24"
     },
     {
       "bytes": 275000,
-      "git_blob_sha": "f97aafa0559a199adefae7618118583828c7e76e",
+      "git_blob_sha": "d8af853e4d921fc5624903adc195ebd1ff9b8a49",
       "path": "parts/delta-015.bin",
-      "sha256": "75d64aa95d59db1245c21950946e80553ef480de6752b56a23a00c6f897cfd5c"
+      "sha256": "699896181fe2fae9cbf18e62e8bc22b1b2e2f352b6cfb6200166f578ce55ebab"
     },
     {
-      "bytes": 256188,
-      "git_blob_sha": "f885b822b6ba48d72e393446d8346749d6d4a005",
+      "bytes": 275000,
+      "git_blob_sha": "a5a56dc246e91e6714f633b9f48c9488d3c382ed",
       "path": "parts/delta-016.bin",
-      "sha256": "b21d8eeb6bc2215e7b6dddb9f372d6f3c6dd60e136564b31fc7d1c7875ab8347"
+      "sha256": "4cb474d61076918b690671c7efac424fdd3b0f38190aa19a715ffb32ce5a913b"
+    },
+    {
+      "bytes": 49478,
+      "git_blob_sha": "ddf3e81bce9db9ea178c25d4c822329e8258b3e8",
+      "path": "parts/delta-017.bin",
+      "sha256": "4d40b9861aab92e27e805069fc8be5b83bd18ab1e6ade98dd59528c6f60f3341"
     }
   ],
-  "privacy_and_matched_previews_passed": true,
-  "raw_sha256": "2196eaa3185a8d2109c22027773cd8bb4aa2223fdb041622d36ed997802948ff",
-  "stage": "S468",
-  "staging_commit": "20f8bd25d826f7627468c194e2c2e0476aa9f7e3",
-  "staging_paths_byte_exact": true,
-  "standalone_sha256": "6a9742912857c08c3f567d2225719fc31383037311d49c1cf2e078497886150d",
-  "status": "COMPLETE",
+  "raw_sha256": "fb9c3416dd3656d1e38c1f6f58644d3b7c530bd29983e9fe14c24725c0e8235b",
+  "stage": "S469",
+  "standalone_sha256": "5145780bdc998388eda2b9c2a25749f69796e803117e5c3523a24757fb7dfd19",
+  "status": "INCOMPLETE",
   "transport": "canonical_zstd_delta_v1_zip"
 }

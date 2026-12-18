@@ -1,9 +1,9 @@
-"""S468 east tidal cleft tools."""
+"""S469 meadow contour tools."""
 import bpy,bmesh,sys,math,array,struct,hashlib,json
 from pathlib import Path
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-S=bpy.context.scene;P='S468 | '
+S=bpy.context.scene;P='S469 | '
 
 def digest():
  h=hashlib.sha256()
@@ -34,125 +34,105 @@ def bvh(objs,bounds):
   q,_,i,_=T.ray_cast(Vector(p),Vector(d),s)
   return (tuple(round(v,6) for v in q),n[i]) if q else None
  return hit
-from random import Random
-from math import sin,cos,tau
+from math import sin,cos,pi
 out=Path(sys.argv[sys.argv.index('--')+1]);verify='verify' in sys.argv
-R=((94,116),(19,30),(-3,30))
 old=[o for o in S.objects if not o.name.startswith(P)]
-G=bvh([o for o in old if o.name.startswith(('S363 |','V008 |','V010 |','S449 |'))],R)
-def ground(x,y):
- q=G((x,y,29),(0,0,-1),31.8)
- return q[0][2] if q else None
-def material(n,a):
- m=bpy.data.materials.new(P+n);m.diffuse_color=(*a,1);m.use_nodes=True
- f=m.node_tree;shader=f.nodes.get('Principled BSDF');shader.inputs['Roughness'].default_value=.9
- noise=f.nodes.new('ShaderNodeTexNoise');noise.inputs['Scale'].default_value=12;noise.inputs['Detail'].default_value=4
- tex=f.nodes.new('ShaderNodeTexCoord');f.links.new(tex.outputs['Object'],noise.inputs['Vector'])
- ramp=f.nodes.new('ShaderNodeValToRGB')
- for e,k,t in zip(ramp.color_ramp.elements,(.73,1.18),(.15,.87)):
-  e.position=t;e.color=(*(c*k for c in a),1)
- f.links.new(noise.outputs['Fac'],ramp.inputs['Fac']);f.links.new(ramp.outputs[0],shader.inputs['Base Color'])
- b=f.nodes.new('ShaderNodeBump');b.inputs['Strength'].default_value=.14;b.inputs['Distance'].default_value=.03
- f.links.new(noise.outputs['Fac'],b.inputs['Height']);f.links.new(b.outputs['Normal'],shader.inputs['Normal'])
+R=((17.84,24.03),(54.3,56.),(28.76,30.9))
+G=bvh([o for o in old if o.name=='S89 | north wing continuous floor'],R)
+C=None;M=[]
+L=18.18;H=23.74;Y=55.15;W=.617
+def mat(n,c,rough=.72,metal=0):
+ m=bpy.data.materials.new(P+n);m.diffuse_color=(*c,1);m.use_nodes=True
+ f=m.node_tree;bs=f.nodes.get('Principled BSDF')
+ bs.inputs['Roughness'].default_value=rough;bs.inputs['Metallic'].default_value=metal
+ n=f.nodes.new('ShaderNodeTexNoise');n.inputs['Scale'].default_value=24;n.inputs['Detail'].default_value=2
+ tc=f.nodes.new('ShaderNodeTexCoord');f.links.new(tc.outputs['Object'],n.inputs['Vector'])
+ r=f.nodes.new('ShaderNodeValToRGB')
+ for a,k,t in zip(r.color_ramp.elements,(.82,1.12),(.12,.87)):a.position=t;a.color=(*(x*k for x in c),1)
+ f.links.new(n.outputs['Fac'],r.inputs['Fac']);f.links.new(r.outputs[0],bs.inputs['Base Color'])
  return m
-def slab(n,seed,x,y,l,w,h,ang,k=0,main=False):
- rng=Random(seed);N=12 if main else 7
- Q=[]
- for i in range(N):
-  a=tau*(i+rng.uniform(-.22,.22))/N
-  s=rng.uniform(.84,1.11);u=l*cos(a)*s;v=w*sin(a)*s
-  Q.append((u,v,rng.uniform(-.075,.085)))
- L=((.89,-.31),(1,.14),(.94,.25),(.98,.42),(.85,.77),(.74,1.0))
- pts=[];z=[]
- for j,(rho,t) in enumerate(L):
-  for u,v,jitter in Q:
-   aa=rho*u+(t-.3)*.13*l;bb=rho*v+t*.20*w
-   xx=x+aa*cos(ang)-bb*sin(ang);yy=y+aa*sin(ang)+bb*cos(ang)
-   gg=ground(xx,yy)
-   if not (96<xx<107 and (20.9<yy<22.53 or 26.55<yy<28.08)) or gg is None or not (.42<gg<4.72):return
-   z.append(gg);pts.append((xx,yy,gg+(t+jitter)*h))
- if max(z)-min(z)>max(.15,h*1.38):
-  return
- cz=ground(x,y)
- if cz is None or not (.42<cz<4.72) or abs(cz-sum(z)/len(z))>max(.34,h*.68):return
- bot=len(pts);pts.append((x,y,cz-h*.30))
- F=[(bot,(i+1)%N,i) for i in range(N)];I=[0]*N
- for j in range(len(L)-1):
-  for i in range(N):
-   F.append((j*N+i,j*N+(i+1)%N,(j+1)*N+(i+1)%N,(j+1)*N+i))
-   I.append((0,1,2,3,4)[j] if (i+k)%5 else (1,2,2,4,3)[j])
- for i in range(N): 
-  if i==0:pts.append((x+.07*l,y+.06*w,ground(x+.07*l,y+.06*w)+h*1.06))
-  F.append(((len(L)-1)*N+i,(len(L)-1)*N+(i+1)%N,len(pts)-1));I.append(4 if (i+k)%5 else 3)
- m=bpy.data.meshes.new(P+n);m.from_pydata(pts,[],F)
- for a in M:m.materials.append(a)
- for p,i in zip(m.polygons,I):p.material_index=i
- b=bmesh.new();b.from_mesh(m);bmesh.ops.recalc_face_normals(b,faces=list(b.faces))
- okay=all(e.is_manifold and e.is_contiguous for e in b.edges) and b.calc_volume(signed=True)>1e-6
- if not okay:
-  b.free();bpy.data.meshes.remove(m);return
- b.to_mesh(m);b.free()
- o=bpy.data.objects.new(P+n,m);C.objects.link(o);o['bearing_center']=[x,y];o['reference_size']=[l,w,h];return o
-groups=(
- ('South',((100.80,22.15,.62,.24,.32,.09),(102.18,22.15,.81,.30,.47,-.08),(103.65,22.14,.76,.28,.40,.15))),
- ('North',((100.20,27.11,.73,.26,.28,.07),(102.47,27.13,1.02,.28,.48,.18),(104.31,27.22,.93,.38,.39,-.09))))
+def assembled(n,polys,top=29.010,bottom=28.979,shrink=.995):
+ v=[];f=[];inds=[]
+ for q,k in polys:
+  N=len(q);i=len(v)
+  mx=sum(x for x,y in q)/N;my=sum(y for x,y in q)/N
+  w=[(mx+(x-mx)*shrink,my+(y-my)*shrink) for x,y in q]
+  v.extend([(x,y,z) for z in (bottom,top) for x,y in w])
+  f.extend([tuple(range(i+N-1,i-1,-1)),tuple(range(i+N,i+2*N))])
+  f.extend((i+j,i+(j+1)%N,i+N+(j+1)%N,i+N+j) for j in range(N))
+  inds.extend([k]*(N+2))
+ m=bpy.data.meshes.new(P+n);m.from_pydata(v,[],f)
+ for q in M:m.materials.append(q)
+ for p,k in zip(m.polygons,inds):p.material_index=k
+ b=bmesh.new();b.from_mesh(m);bmesh.ops.recalc_face_normals(b,faces=list(b.faces));b.to_mesh(m);b.free()
+ o=bpy.data.objects.new(P+n,m);C.objects.link(o);o['closed_cells']=len(polys);return o
+def rect(x0,x1,y0,y1):return [(x0,y0),(x1,y0),(x1,y1),(x0,y1)]
+def clip(x0,x1,y0,y1,c):return [(x0+c,y0),(x1-c,y0),(x1,y0+c),(x1,y1-c),(x1-c,y1),(x0+c,y1),(x0,y1-c),(x0,y0+c)]
+def bands(inner,outer,keys):
+ N=len(inner);return [([outer[i],outer[(i+1)%N],inner[(i+1)%N],inner[i]],keys[i%len(keys)]) for i in range(N)]
 def build():
  global C,M
- C=bpy.data.collections.new(P+'East cleft | split stonefall on two existing banks');S.collection.children.link(C)
- M=[material('Damp shale foot',(.154,.163,.151)),material('Cold blue cleavage',(.214,.245,.249)),material('Honey-brown split band',(.352,.253,.157)),material('Older rusted face',(.287,.251,.199)),material('Pale weathered crown',(.348,.345,.288))]
- for i,(name,large) in enumerate(groups):
-  rng=Random(468170+i)
-  served=[]
-  for j,(x,y,l,w,h,a) in enumerate(large):
-   for f,dx,dy in sorted(((f,dx,dy) for f in (1,.92,.84,.76) for dx in (0,.20,-.20,.40,-.40,.64,-.64) for dy in (0,.10,-.10,.20,-.20,.29,-.29)),key=lambda p:2.8*(1-p[0])+abs(p[1])+abs(p[2])):
-    X,Y=x+dx,y+dy
-    if any(((u-X)/(.87*(r+l*f)))**2+((v-Y)/(.91*(d+w*f)))**2<1 for u,v,r,d in served):continue
-    if slab('%s stonefall main slab %02d'%(name,j+1),970+i*30+j,X,Y,l*f,w*f,h*f,a,k=j,main=True):
-     served.append((X,Y,l*f,w*f));break
-   else:raise RuntimeError(('No sufficiently clear bearing for main slab',name,j,x,y))
-  large=served
-  dots=[]
-  for j in range(460):
-   p=rng.choice(large);xx=p[0]+rng.uniform(-1.27,1.26);yy=p[1]+rng.uniform(-.43,.52)
-   if any(((q[0]-xx)/(q[2]*.90))**2+((q[1]-yy)/(q[3]*.92))**2<1 for q in large):continue
-   r=rng.uniform(.061,.19);w=r*rng.uniform(.40,.75)
-   if any((x-xx)**2+(y-yy)**2<(r*.76+h*.77)**2 for x,y,h in dots):continue
-   gg=ground(xx,yy)
-   if gg is None:continue
-   obj=slab('%s splinter %03d'%(name,len(dots)+1),7000+i*500+j,xx,yy,r,w,r*rng.uniform(.40,.74),rng.uniform(-.55,.55),j)
-   if obj:dots.append((xx,yy,r))
-   if len(dots)==27:break
+ C=bpy.data.collections.new(P+'Private crosshall | bedding and tidal bearings');S.collection.children.link(C)
+ M=[mat('Dark mortar beneath the joints',(.159,.169,.155)),
+    mat('Muted ocean slate',(.233,.305,.308)),mat('Darker smoke slate',(.167,.220,.233)),
+    mat('Sea-green inlay',(.111,.333,.316),.58),mat('Pale shellstone',(.624,.546,.398),.72),
+    mat('Ironwashed limestone',(.390,.378,.298)),mat('Satin bronze line',(.462,.274,.093),.43,.52)]
+ outer=clip(L,H,Y-W,Y+W,.115);sill=clip(L+.087,H-.087,Y-W+.087,Y+W-.087,.076)
+ field=clip(L+.125,H-.125,Y-W+.125,Y+W-.125,.059)
+ assembled('Continuous low-profile floor bed',[(outer,0)],29.002,28.971,1)
+ assembled('Cut-back beveled-edge border stone',bands(sill,outer,(5,4,5,4)),29.008)
+ assembled('Dark inner rim and continuous soft bronze seam',bands(field,sill,(2,6,2,6)),29.009)
+ a,b=L+.125,H-.125;v=.492
+ # Terminal shoulders follow the actual clipped field boundary.
+ F=[([(a,Y-v+.059),(a+.059,Y-v),(a+.15,Y-v),(a+.15,Y+v),(a+.059,Y+v),(a,Y+v-.059)],2),
+    ([(b-.15,Y-v),(b-.059,Y-v),(b,Y-v+.059),(b,Y+v-.059),(b-.059,Y+v),(b-.15,Y+v)],2)]
+ assembled('Stone end shoulders',F)
+ step=(b-a-.30)/5
+ for i in range(5):
+  x=a+.15+i*step;X=x+step/2;l=step/2
+  # Eight sectors resolve into a centered tidal-lozenge, not raised hardware.
+  outer=[(x,Y),(x,Y-v),(X,Y-v),(x+step,Y-v),(x+step,Y),(x+step,Y+v),(X,Y+v),(x,Y+v)]
+  def diamond(s):
+   return [(X-l*s,Y),(X-l*.42*s,Y-v*.58*s),(X,Y-v*s),(X+l*.42*s,Y-v*.58*s),
+           (X+l*s,Y),(X+l*.42*s,Y+v*.58*s),(X,Y+v*s),(X-l*.42*s,Y+v*.58*s)]
+  d=diamond(.91 if i%2==0 else .82);e=diamond(.72 if i%2==0 else .66);g=diamond(.55 if i%2==0 else .5)
+  panel=bands(d,outer,(1,2,1,2,1,2,1,2))+bands(e,d,(4,5,4,5,4,5,4,5))+bands(g,e,(3,3,3,3,3,3,3,3))
+  panel.extend(([(X,Y),g[j],g[(j+1)%8]],(6 if i==2 and j in (1,2,5,6) else (1 if j%2 else 2))) for j in range(8))
+  assembled('Tessellated tidal compass panel %02d'%(i+1),panel)
 def qa():
- obj=[o for o in S.objects if o.name.startswith(P)]
- assert len(obj)>=50 and sum('main slab' in o.name for o in obj)==6,len(obj)
- g=bvh(obj,R);bear=0
- for o in obj:
-  b=bmesh.new();b.from_mesh(o.data);assert all(e.is_manifold and e.is_contiguous for e in b.edges) and b.calc_volume(signed=True)>1e-6,o.name;b.free()
-  x,y=o['bearing_center'];z=ground(x,y);q=bvh([o],R)((x,y,z-.26),(0,0,1),.30)
-  assert q and q[0][2]<z+.028,(o.name,q,z);bear+=1
+ objs=[o for o in S.objects if o.name.startswith(P)];assert len(objs)==9,len(objs)
+ n=bvh(objs,R);contacts=0
+ for o in objs:
+  b=bmesh.new();b.from_mesh(o.data)
+  assert all(e.is_manifold and e.is_contiguous for e in b.edges) and b.calc_volume(signed=True)>1e-6,o.name
+  for p in b.faces:
+   if p.normal.z<-.95:
+    x,y,z=p.calc_center_median()
+    q=G((x,y,29.1),(0,0,-1),.18)
+    assert q and abs(q[0][2]-29)<.0001 and z<29,o.name;contacts+=1
+  b.free()
   for v in o.data.vertices:
-   a,b,c=v.co
-   assert 96<a<107 and (20.9<b<22.53 or 26.55<b<28.08) and c>=.3,(o.name,tuple(v.co))
- preserve=0
- for i in range(113):
-  x=95+i*.2
-  for j in range(32):
-   y=22.6+j*.125
-   assert not g((x,y,10),(0,0,-1),13),(x,y);preserve+=1
- pool=bvh([o for o in old if o.name.startswith('S250 |') and 'retained water' in o.name],((106,113),(15,19),(2,4)))
- untouched=0
- for i in range(54):
-  for j in range(27):
-   x,y=107+i*.1,15.92+j*.102
-   if pool((x,y,6),(0,0,-1),4):
-    assert not g((x,y,10),(0,0,-1),13)
-    untouched+=1
- assert untouched>500
- return dict(stage='S468',main_fractured_slabs=6,compact_halo_splinters=len(obj)-6,closed_meshes=len(obj),ledge_bearings=bear,unchanged_open_cleft_probes=preserve,retained_tidepool_probes=untouched,old_mesh_digest=digest())
+   x,y,z=v.co
+   assert L-.00005<=x<=H+.00005 and Y-W-.00005<=y<=Y+W+.00005 and 28.9709<=z<=29.0101,(o.name,tuple(v.co))
+ route=0;entries=0;floor=0
+ for i in range(117):
+  x=17.79+i*.054
+  for j in range(26):
+   y=54.36+j*.063
+   assert not n((x,y,30.9),(0,0,-1),1.88),(x,y);route+=1
+   if L+.14<x<H-.14 and abs(y-Y)<W-.13:
+    q=n((x,y,29.1),(0,0,-1),.103)
+    assert q and 29.001<q[0][2]<29.0101,(x,y,q);floor+=1
+ for i in range(126):
+  x=18.0+i*.049
+  for y in (54.0,54.12,54.24,54.43,55.87,56.02,56.17,56.3):
+   assert not n((x,y,29.3),(0,0,-1),.4),(x,y);entries+=1
+ return dict(stage='S469',length_m=5.56,width_m=1.234,top_above_unchanged_floor_mm=10,compass_panels=5,closed_tessera_and_border_cells=contacts,
+  unchanged_walking_clearance_samples=route,unchanged_threshold_samples=entries,continuous_bedded_field_probes=floor,old_mesh_digest=digest())
 d=digest()
 if not verify:build();bpy.context.view_layer.update()
-q=qa();assert d==q['old_mesh_digest']
+q=qa();assert q['old_mesh_digest']==d
 if not verify:
- S['S468 East cleft stonefall']='Two irregular landward stonefall tongues follow the older S363 bedding, preserving the open tidal separation and S250 pools.'
+ S['S469 Private crosshall bedding']='A quiet slate and shell floor field sets five tidal bearings into the route beside the guest room, with a 10 mm maximum profile and no change to the door approaches.'
  bpy.context.preferences.filepaths.save_version=0;bpy.ops.wm.save_as_mainfile(filepath=str(out),compress=True)
 out.with_suffix('.json').write_text(json.dumps(q,indent=2)+'\n')
