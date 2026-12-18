@@ -1,4 +1,4 @@
-# S448 | A built-in seat on the domestic crosshall
-An oak pause seat in the long wall between the family and guest doorways, over three dressed and wall-keyed limestone shoes. Its shallow glazed back uses the same sea-green palette as the neighboring hall. The opposite handhold, both room approaches, and the clear central strip remain in place. The bench sits entirely on the crosshall side without taking floor space from either private room.
+# S449 | Wave-planed shoulders outside the eastern slate pools
+The exposed edges around the two slate pools step down through two low, dipping rock shoulders, with dark wet bedding and pale intermittent seams. The shoulders tie back into the existing rock and leave an open gutter between them; the existing pools, their water, headland, shoreline foam and water surface are unchanged. They are static coastline geometry, not a simulation of tides or drainage.
 
-Matched views isolate the addition. Included Blender scripts rebuild the fit and preview. The native S448 model can be reconstructed byte-for-byte from the verified S447 native model and these delta parts.
+Matched workbench previews isolate the affected coast. The attached Blender scripts record the construction and views. Native S449 can be restored from the verified S448 model and the included manifest and delta parts.
