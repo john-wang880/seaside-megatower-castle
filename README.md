@@ -1,2 +1,2 @@
-# S461 — Rain cloaks at the relief landing
-Two shaped, lined travelling cloaks occupy the outer fittings of the existing bronze rail, leaving the middle hook free. The indigo storm cloth and the lighter rose-brown cape have woven hems, gathered shoulders and leather hanging loops. The hems hang above the original draining boot grates and clear of the passage. The stone drying niche, rail, floor and grates are unchanged.
+# S462 — Dry-stone wind cheeks at the west saddle
+Two low, curved runs shelter a small fine-gravel turnout beside the older ridge walk. Their hand-set faces are battered toward the cap, with broken joints and differently weathered slate. A gap between the two ends opens out onto the downhill view. The old walk and native terrain are unchanged. The matched previews use the same inspection camera.

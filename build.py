@@ -1,9 +1,9 @@
-"""S461 meadow contour tools."""
+"""S462 meadow contour tools."""
 import bpy,bmesh,sys,math,array,struct,hashlib,json
 from pathlib import Path
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-S=bpy.context.scene;P='S461 | '
+S=bpy.context.scene;P='S462 | '
 
 def digest():
  h=hashlib.sha256()
@@ -34,116 +34,107 @@ def bvh(objs,bounds):
   q,_,i,_=T.ray_cast(Vector(p),Vector(d),s)
   return (tuple(round(v,6) for v in q),n[i]) if q else None
  return hit
-from math import sin,cos,tau,pi
+from math import sin,cos,tau,sqrt
+from random import Random
 out=Path(sys.argv[sys.argv.index('--')+1]);verify='verify' in sys.argv
-R=((32.34,33.51),(55.29,57.15),(46.085,48.228))
+R=((-211,-199),(-90,-74),(12,24))
 old=[o for o in S.objects if not o.name.startswith(P)]
-
-def cloth(u,v,cy,H,W,x0,j):
- # Full shoulder gathers, deep hanging pleats, a slightly sagged hem.
- f=.085 + (W-.085)*(.53*sin(pi*min(1,v/.82)*.5)+.47*(1-math.exp(-9*v)))
- y=cy+u*f + .036*sin(pi*v)*(-1 if j else 1)
- z=47.62-H*v-.075*abs(u)*(1-math.exp(-9*v))+.052*cos(7*u+j)*v**4+.042*u*v
- x=x0-.044*(1-math.exp(-v*10))-.012*u+.033*sin(3.4*pi*u+.5*v+j)*(v+.22)+.022*cos(4*pi*u-.6*v+j)
- return x,y,z
-
+land=bvh([o for o in old if o.name.startswith('V002 | western headland')],R)
+trail=bvh([o for o in old if o.name.startswith('S234 |')],R)
+def hit(F,x,y):return F((x,y,24),(0,0,-1),12)
+def z(x,y):
+ q=hit(land,x,y);assert q,(x,y);return q[0][2]
+runs=((-87.18,-82.86),(-81.03,-76.72))
+def wall_x(y):return -202.49-.027*(y+81.94)**2+.038*sin((y+81.94)*2.17)
 def build():
- C=bpy.data.collections.new(P+'North relief landing | rain cloaks over the existing drain grates');S.collection.children.link(C)
+ C=bpy.data.collections.new(P+'West saddle | dry stone wind cheeks and rough turnout');S.collection.children.link(C)
+ palette=[
+  ('Slate warm old core',(.351,.342,.286)),('Grey green weathered stone',(.400,.433,.380)),('Cool slate bedding',(.281,.348,.349)),('Old pale quartz sand',(.560,.535,.433)),
+  ('Baked tan cap',(.489,.452,.357)),('Lichen olive cap',(.430,.459,.306)),('Dark stone joint',(.302,.303,.239)),
+  ('Lighter dusty footing',(.474,.436,.326)),('Ochre inner shoulder',(.492,.399,.262)),('Moss near foot',(.364,.393,.255))]
  M=[]
- for label,col,metal in [
-  ('Indigo canvas',(.119,.216,.271),0),('Blue raised fold',(.154,.271,.324),0),('Deep blue facing',(.081,.164,.201),0),
-  ('Red ochre worsted',(.431,.192,.152),0),('Faded rose fold',(.512,.246,.195),0),('Ochre lining',(.290,.118,.099),0),
-  ('Grey ivory weft',(.666,.620,.457),0),('Amber diagonal thread',(.608,.424,.208),0),
-  ('Faded blue thread',(.311,.46,.47),0),('Brushed bronze',(.44,.29,.132),.58),('Old leather strip',(.298,.166,.095),0)]:
-  m=bpy.data.materials.new(P+label);m.diffuse_color=(*col,1);m.use_nodes=True
-  q=m.node_tree.nodes.get('Principled BSDF');q.inputs['Base Color'].default_value=(*col,1);q.inputs['Metallic'].default_value=metal;q.inputs['Roughness'].default_value=.55 if metal else .9;M.append(m)
- def add(name,V,F,K):
-  me=bpy.data.meshes.new(P+name);me.from_pydata(V,[],F)
+ for n,c in palette:
+  m=bpy.data.materials.new(P+n);m.diffuse_color=(*c,1);m.use_nodes=True
+  q=m.node_tree.nodes.get('Principled BSDF');q.inputs['Base Color'].default_value=(*c,1);q.inputs['Roughness'].default_value=.91;M.append(m)
+ def add(n,V,F,K):
+  me=bpy.data.meshes.new(P+n);me.from_pydata(V,[],F)
   for m in M:me.materials.append(m)
-  for f,k in zip(me.polygons,K):f.material_index=k;f.use_smooth=len(me.polygons)>600
+  for f,k in zip(me.polygons,K):f.material_index=k
   bm=bmesh.new();bm.from_mesh(me);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(me);bm.free()
-  o=bpy.data.objects.new(P+name,me);C.objects.link(o)
- def surfaces(name,FN,U,V,th,tex,inner,edge):
-  L=len(U)*len(V);N=len(U);verts=[];faces=[];keys=[]
-  for s in (-1,1):
-   for v in V:
-    for u in U:
-     x,y,z=FN(u,v);verts.append((x+th*s,y,z))
-  for a in range(len(V)-1):
-   for b in range(len(U)-1):
-    n=a*N+b
-    for off in (0,L):
-     faces.append(tuple(off+i for i in (n,n+1,n+N+1,n+N)))
-     keys.append(inner if off else tex(b,a))
-  loop=list(range(N))+[i*N+N-1 for i in range(1,len(V))]+[L-i for i in range(2,N+1)]+[i*N for i in range(len(V)-2,0,-1)]
-  for i,j in zip(loop,loop[1:]+loop[:1]):faces.append((i,j,j+L,i+L));keys.append(edge)
-  add(name,verts,faces,keys)
- def loop(name,x,y,z,wy,h,m):
-  # True curved leather loop with a bore and ends seated into the coat.
-  N=12;V=[];F=[];K=[]
-  for i in range(24):
-   a=tau*i/24
-   for j in range(N):
-    b=tau*j/N
-    V.append((x+.018*cos(a)+.006*cos(a)*cos(b),y+wy*sin(b),z+h*sin(a)+.006*sin(a)*cos(b)))
-  for i in range(24):
-   for j in range(N):
-    F.append((i*N+j,i*N+(j+1)%N,((i+1)%24)*N+(j+1)%N,((i+1)%24)*N+j));K.append(m)
-  add(name,V,F,K)
- for i,(cy,H,W,x0) in enumerate(COATS):
-  U=[-1+2*u/64 for u in range(65)];V=[v/104 for v in range(105)]
-  def tx(u,v):
-   key=3*i
-   if u in (0,1,62,63):return 6 if i else 8
-   if v in (94,95,100,101):return 6
-   if 84<=v<=91:
-    col=(u+(v-84 if u%10<5 else 91-v))%10
-    if col in (1,2,5):return 7 if i else 8
-    if v==84 or v==91:return 2+3*i
-   if (u//4 + (1 if v>43 else 0))%6==1:return key+1
-   return key
-  surfaces('Storm indigo half-cloak with woven herringbone' if not i else 'Rose-brown wool cape with border',lambda u,v:cloth(u,v,cy,H,W,x0,i),U,V,.006,tx,3*i+2,6 if i else 8)
-  loop(f'Leather hanger eye {i+1}',x0+.005,cy,47.653,.019,.043,10)
-  # Continuous heavy collar facing and lighter pale pick stitches near the hem.
-  def collar(u,v):
-   x,y,z=cloth(u,.042+.088*v,cy,H,W,x0,i)
-   return x-.008,y,z+.008*sin(tau*u)
-  surfaces(f'Worn shoulder facing {i+1}',collar,[k/12 for k in range(-12,13)],[k/7 for k in range(8)],.004,lambda u,v:2+3*i if v<5 else 6,3*i+2,6 if i else 8)
-COATS=((55.7475,1.095,.376,33.034),(56.740,1.015,.307,33.040))
-
+  o=bpy.data.objects.new(P+n,me);C.objects.link(o)
+ def stone(n,y0,y1,u0,u1,r0,r1,i,r):
+  V=[];F=[];K=[];radius=(y1-y0)
+  A=[(u0+.058,y0),(u1-.064,y0+.006),(u1,y0+.093*radius),(u1+.011,y1-.075*radius),(u1-.066,y1),(u0+.069,y1-.006),(u0,y1-.077*radius),(u0-.008,y0+.100*radius)]
+  u=(u0+u1)/2;y=(y0+y1)/2
+  dev=[r.uniform(-.023,.023) for p in A]
+  for t,h,k in ((.88,r0,.43),(1,r0+.044,0),(.94,r1-.040,.63),(.79,r1,1)):
+   for j,(a,b) in enumerate(A):
+    b=y+(b-y)*t;a=u+(a-u)*t;x=wall_x(b)+a
+    V.append((x,b,z(x,b)+h+k*dev[j]))
+  F.append(tuple(range(8)));K.append(6)
+  for q in range(3):
+   for j in range(8):
+    k=(j+1)%8;F.append((8*q+j,8*q+k,8*(q+1)+k,8*(q+1)+j))
+    K.append(r.choice((1,3,4,5)) if q==2 else i if q==1 else 6)
+  F.extend([(24,25,26,27),(24,27,28,29),(24,29,30,31)]);K.extend([i if r.random()<.52 else 5,4 if i!=2 else 1,3 if r.random()<.32 else i])
+  add(n,V,F,K)
+ for j,(ya,yb) in enumerate(runs):
+  r=Random(79920+52*j)
+  for course,(u0,u1,h0,h1) in enumerate(((-.39,.33,-.14,.215),(-.33,.27,.202,.420),(-.30,.24,.406,.595),(-.34,.29,.583,.755))):
+   a=ya+.13*course; b=yb-.12*course;n=(10,9,9,8)[course]
+   hs=[a]+[a+(b-a)*i/n+r.uniform(-.105,.105) for i in range(1,n)]+[b]
+   for i,(l,h) in enumerate(zip(hs,hs[1:])):
+    l+=r.uniform(.009,.017);h-=r.uniform(.009,.016)
+    f=.84+.16*sin((i+.3)*math.pi/n);d=r.uniform(-.028,.024);key=r.choice((0,0,1,2,4,7))
+    stone(f'Wind cheek {j+1}, course {course+1}, hand set {i+1:02d}',l,h,u0+d,u1+d,h0*f,h1*f,key,r)
+ # Irregular low gravel shoulder, kept outside the existing walking mesh.
+ r=Random(14537);X=-203.68;Y=-81.95
+ rings=[];N=96
+ for t,a in ((.13,.038),(.44,.057),(.73,.044),(1,.008),(1,-.092),(.62,-.11),(.13,-.107)):
+  A=[]
+  for j in range(N):
+   th=tau*j/N;y=Y+3.6*t*sin(th)*(1+.10*cos(th*3.0));x=X+1.06*t*cos(th)*(1+.14*sin(th*3.0))
+   if hit(trail,x,y):x=max(x,-204.52)
+   A.append((x,y,z(x,y)+a+.009*sin(8*th+t)))
+  rings.append(A)
+ V=sum(rings,[]);F=[tuple(range(N))];K=[7]
+ for i in range(len(rings)-1):
+  for j in range(N):
+   a=i*N+j;b=i*N+(j+1)%N;F.append((a,b,b+N,a+N));K.append(7 if i<3 else 6)
+ F.append(tuple(range((len(rings)-1)*N,len(rings)*N)));K.append(6)
+ add('Grounded feathered grit pocket beside the old walk',V,F,K)
 def qa():
- V=[o for o in S.objects if o.name.startswith(P)];assert len(V)==6
+ V=[o for o in S.objects if o.name.startswith(P)];assert len(V)==73,len(V)
  for o in V:
-  b=bmesh.new();b.from_mesh(o.data);assert all(e.is_manifold for e in b.edges) and b.calc_volume(signed=True)>5e-7,o.name;b.free()
+  b=bmesh.new();b.from_mesh(o.data);assert all(e.is_manifold for e in b.edges) and b.calc_volume(signed=True)>1e-6,o.name;b.free()
   for v in o.data.vertices:
-   x,y,z=v.co;assert 32.89<x<33.16 and 55.30<y<57.12 and 46.38<z<47.728,(o.name,tuple(v.co))
+   x,y,h=v.co;assert not hit(trail,x,y) and -.175<h-z(x,y)<.80,(o.name,tuple(v.co))
  T=bvh(V,R)
- A=bvh([o for o in old if o.name.startswith('S144 | bronze hanging')],R)
- boot=bvh([o for o in old if o.name.startswith('S144 | two open elevated oak')],R)
- hook=0;front=0;dry=0;sil=[]
- for i,(cy,H,W,x0) in enumerate(COATS):
-  for dy in (-.012,0,.012):
-   a=A((32.8,cy+dy,47.684),(1,0,0),.30)
-   n=T((32.8,cy+dy,47.684),(1,0,0),.30)
-   assert a and n and 'eye' in n[1] and abs(a[0][0]-n[0][0])<.06,(a,n);hook+=1
-  for delta in (-.14,-.08,0,.08,.14):
-   for z in (46.33,46.39,47.09):
-    assert not T((32.40,cy+delta,z),(1,0,0),.484),(i,delta,z);front+=1
-   for x in (32.947,32.984,33.024,33.067,33.119,33.182,33.229,33.284,33.321,33.362):
-    b=boot((x,cy+delta,46.366),(0,0,-1),.215)
-    if b:
-     assert not T((x,cy+delta,46.366),(0,0,-1),.215)
-     dry+=1
-  for z in (46.79,46.89,47.03,47.17,47.32,47.40):
-   q=T((32.58,cy,z),(1,0,0),.58);assert q and ('cloak' in q[1] or 'cape' in q[1]),q;sil.append(q[0][0])
- for z in (46.48,46.59,46.8,47.06,47.34,47.59):
-  assert not T((32.70,56.27,z),(1,0,0),.66),z
- assert dry>=30,dry
- return dict(stage='S461',closed_mounts_and_textiles=len(V),two_occupied_hanger_probes=hook,open_approach_probes=front,old_boot_grate_hits=dry,separated_cloak_front_rays=len(sil),gap_between_garments_probes=6,old_mesh_digest=digest())
+ passed=0;cap=0;seats=0;gap=0
+ for i in range(61):
+  y=-88.3+i*.209
+  for x in (-208.40,-208,-207.62,-207.11,-206.64,-206.24,-205.81,-205.36):
+   if hit(trail,x,y):
+    assert not hit(T,x,y)
+    passed+=1
+ assert passed>335,passed
+ for a,b in runs:
+  for i in range(16):
+   y=a+.48+(b-a-.96)*(i+.5)/16
+   for d in (-.16,0,.15):
+    x=wall_x(y)+d;q=hit(T,x,y)
+    if q and 'course 4' in q[1]:assert .54<q[0][2]-z(x,y)<.81,q;cap+=1
+    q0=T((x,y,z(x,y)-.17),(0,0,1),.27)
+    if q0 and 'course 1' in q0[1]:assert q0[0][2]<z(x,y);seats+=1
+ for y in (-82.68,-82.34,-81.99,-81.64,-81.31):
+  for x in (-202.03,-201.85,-201.7):
+   assert not hit(T,x,y);gap+=1
+ assert cap>65 and seats>65,(cap,seats)
+ return dict(stage='S462',closed_parts=len(V),wind_cheek_runs=2,old_walk_clearance_samples=passed,upper_coping_probes=cap,ground_bearings=seats,open_view_gap_probes=gap,old_mesh_digest=digest())
 d=digest()
 if not verify:build();bpy.context.view_layer.update()
 q=qa();assert d==q['old_mesh_digest']
 if not verify:
- S['S461 storm cloaks']='Two tailored lined cloth garments hang on the existing outer bronze fittings above S144 open boot grates; the middle fitting and approach are free.'
+ S['S462 West saddle turnout']='Short curved dry-stone cheeks shelter a small grit turnout beside S234; the main route and the opening toward the downslope view remain unchanged.'
  bpy.context.preferences.filepaths.save_version=0;bpy.ops.wm.save_as_mainfile(filepath=str(out),compress=True)
 out.with_suffix('.json').write_text(json.dumps(q,indent=2)+'\n')
