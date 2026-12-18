@@ -1,12 +1,11 @@
-# S471 · Continuous glazed cove on the kitchen prep wall
+# S472 · Broken shale crests on the windward north ridge
 
-A 3.21 m green-glazed quarter-round cove covers the hard corner where the
-S101 worktop meets the masonry. The accessible prep surface stays clear.
-Tide-patterned enamel panels fit into the two open fields between the
-original stone corbels, with a lower glaze course bridging them. The shelf,
-board, hearth and wash basin were not moved or resized. This is a modeled
-finish, not a simulation of cleaning, drainage or kitchen ventilation.
+Two continuous layered shale shoulders emerge below the pine and alder
+line, above the original tide-side rock ribs and inland of the old turf
+slump. The shoulders cover a span of 21.88 m with an open break between
+them. Hard cleavage bands give way to lichen color and buried feathers
+at the edge. Existing trees, slump blocks and shoreline are undisturbed.
 
-Build starts from verified S470. Reopened QA checks closed solids, worktop
-and masonry bearing, intact corbels and free working surface. Both images
-use the same documentation cutaway and material palette.
+Starts from exact S471. Reopened QA checks closed geometry, direct bearings
+on V002, buried blend edges and the unobstructed ridge break. The image
+pair uses the same orthographic scene crop. No erosion is simulated.
