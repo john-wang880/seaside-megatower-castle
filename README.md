@@ -1,13 +1,10 @@
-# S465 · Drip tray in the guest washroom robe bay
+# S466 · Alder deadwood at the runoff hollows
 
-The raised limestone sill below the existing S109 robe rail receives a shallow
-glazed catch tray with a truly recessed liner. Nine spaced oak slats make an
-airing deck for wet footwear. Two inset bronze loops allow the deck to be lifted
-clear for emptying and wiping down. Ivory tide marks along the front recall the
-washroom's green glazed work. The adjacent dry linen station, door clearance,
-robe rail and original sight baffles are not modified.
+Two remnants of fallen alder follow the dry upper side of the S206 runoff pools.
+Bark plates, worn limbs, moss shoulders and recessed broken ends give the bank
+wood the look of several wet seasons. The lower timber is longer and coarser;
+the smaller fragment sits upslope. Neither timber bridges or masks open water.
 
-The build starts from the independently restored S464 native. Reopened QA
-checks closed components, direct sill bearing, air and drain gaps between
-slats, and the open approach. Both previews use the same interior cutaway;
-masking affects the illustration only, never the saved model.
+The build starts from the verified S465 scene. Reopened checks cover the closed
+solids, actual bank bearing, preserved water and open upper bank. The pair of
+documentation images share the same camera, mask and palette.
