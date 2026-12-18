@@ -1,9 +1,9 @@
-"""S451 meadow contour tools."""
+"""S452 meadow contour tools."""
 import bpy,bmesh,sys,math,array,struct,hashlib,json
 from pathlib import Path
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-S=bpy.context.scene;P='S451 | '
+S=bpy.context.scene;P='S452 | '
 
 def digest():
  h=hashlib.sha256()
@@ -34,73 +34,98 @@ def bvh(objs,bounds):
   q,_,i,_=T.ray_cast(Vector(p),Vector(d),s)
   return (tuple(round(v,6) for v in q),n[i]) if q else None
  return hit
+from math import sin,cos,pi,tau
+from random import Random
 out=Path(sys.argv[sys.argv.index('--')+1]);verify='verify' in sys.argv
-R=((30.8,31.79),(51.47,53.16),(29.84,31.24))
+R=((-100,-91),(-147,-129),(6,14))
 old=[o for o in S.objects if not o.name.startswith(P)]
+T=bvh([o for o in old if o.name.startswith('V002 | western headland')],R)
+O=bvh([o for o in old if o.name.startswith(('S135 |','S222 |','S272 |','S284 |','S444 |','V008 | coastal rock'))],R)
+def g(x,y):
+ q=T((x,y,14),(0,0,-1),8);assert q,(x,y);return q[0][2]
+def loc(t,u):
+ x=-96.11-.26*t+.44*sin(1.72*pi*t);y=-132.70-11.0*t
+ w=(.39+.36*sin(pi*t)**.59+.24*t)*(.82+.18*cos(3*pi*t))
+ return x+u*w,y+.125*u*sin(tau*t)
+def bed(t,u):
+ a=sin(pi*t)**.42
+ return -.042+a*(.101*(1-abs(u)**2)+.161*sin(pi*abs(u))**2)*(1+.115*sin(32*t-2*u))
 def build():
- C=bpy.data.collections.new(P+'Refectorium hot-tray draining rack');S.collection.children.link(C)
- palette=[('Dark quarter-sawn oak',(.238,.126,.054)),('Oiled grain edge',(.445,.270,.118)),('Verdigris bronze',(.156,.293,.252)),('Warm copper rim',(.625,.305,.131)),('Brushed copper tray',(.348,.174,.094))]
+ C=bpy.data.collections.new(P+'South bracken edge | fine stormwash runnel');S.collection.children.link(C)
+ pal=(('Storm-sorted muted grit',(.352,.328,.263)),('Damp grey ochre center',(.289,.326,.312)),('Pale silt rib',(.462,.432,.343)),('Old slate gravel',(.333,.370,.346)),('Blue oblate shingle',(.278,.330,.336)),('Limonite stain on rounded stone',(.431,.337,.233)),('Silica fleck',(.548,.510,.414)))
  M=[]
- for name,col in palette:
-  m=bpy.data.materials.new(P+name);m.diffuse_color=(*col,1);m.use_nodes=True
-  n=m.node_tree.nodes.get('Principled BSDF');n.inputs['Base Color'].default_value=(*col,1);n.inputs['Roughness'].default_value=.44;n.inputs['Metallic'].default_value=.44 if len(M)>=2 else 0
-  M.append(m)
- def ring(a,b,c,d,e):return [(a+e,c),(b-e,c),(b,c+e),(b,d-e),(b-e,d),(a+e,d),(a,d-e),(a,c+e)]
- def loft(n,T,k):
-  L=len(T[0]);V=sum(T,[]);F=[tuple(range(L))]
-  for j in range(len(T)-1):
-   for i in range(L):
-    a=j*L+i;b=j*L+(i+1)%L;F.append((a,b,b+L,a+L))
-  F.append(tuple(range(len(V)-L,len(V))))
-  me=bpy.data.meshes.new(P+n);me.from_pydata(V,[],F);me.update();me.materials.append(M[k])
+ for n,c in pal:
+  m=bpy.data.materials.new(P+n);m.diffuse_color=(*c,1);m.use_nodes=True
+  q=m.node_tree.nodes.get('Principled BSDF');q.inputs['Base Color'].default_value=(*c,1);q.inputs['Roughness'].default_value=.88;M.append(m)
+ def add(n,V,F,K):
+  me=bpy.data.meshes.new(P+n);me.from_pydata(V,[],F);me.update()
+  for m in M:me.materials.append(m)
+  for f,k in zip(me.polygons,K):f.material_index=k
   bm=bmesh.new();bm.from_mesh(me);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(me);bm.free()
-  ob=bpy.data.objects.new(P+n,me);C.objects.link(ob)
- def slab(n,a,b,c,d,z,Z,k,e=.012):
-  T=ring(a,b,c,d,e);loft(n,[[(x,y,q) for x,y in T] for q in (z,Z)],k)
- for j,x in enumerate((31.485,31.645)):
-  slab(f'Notched longitudinal oak bearing {j+1}',x-.028,x+.028,51.747,52.891,30.472,30.529,0,.015)
-  slab(f'Copper wear facing {j+1}',x-.019,x+.019,51.770,52.867,30.522,30.532,3,.008)
- for y in (51.763,52.875):slab(f'Transverse oak tie {y}',31.455,31.676,y-.017,y+.017,30.473,30.533,1,.01)
- for j in range(7):
-  y=51.782+j*.179
-  L=[(.456,.535),(.456,.630),(.482,.715),(.525,.761),(.577,.784),(.632,.768),(.669,.721),(.674,.534)]
-  # U-shaped stave, with a real open middle between the front and rear supports.
-  T=[(31+x,30+z) for x,z in L]+[(31+x,30+z) for x,z in [( .650,.534),(.645,.714),(.619,.743),(.576,.757),(.537,.738),(.505,.704),(.483,.626),(.483,.535),(.481,.522),(.457,.522)]]
-  loft(f'Raised U divider {j+1}',[[(x,Y,z) for x,z in T] for Y in (y-.016,y+.016)],2)
- for j in (1,4):
-  y=51.782+j*.179+.0895
-  shift=.016 if j==1 else 0
-  # The face has a beveled turned-in rim and recessed center rather than a flat rectangle.
-  rings=[ring(31.468,31.674,30.532,30.907+shift,.033),ring(31.468,31.674,30.532,30.907+shift,.033),ring(31.481,31.660,30.553,30.892+shift,.030),ring(31.494,31.648,30.563,30.882+shift,.029)]
-  loft(f'Copper kitchen tray {j+1}',[[(x,Y+(z-30.54)*.095,z) for x,z in T] for Y,T in zip((y-.023,y-.004,y+.004,y-.007),rings)],3)
-  T=ring(31.500,31.643,30.570,30.872+shift,.027)
-  loft(f'Recessed tray insert {j+1}',[[(x,Y+(z-30.54)*.095,z) for x,z in T] for Y in (y-.008,y-.005)],4)
+  o=bpy.data.objects.new(P+n,me);C.objects.link(o)
+ A,B=111,36;J=B+1;N=(A+1)*J;V=[];F=[];K=[];r=Random(45129)
+ for layer in (0,1):
+  for i in range(A+1):
+   t=i/A
+   for j in range(B+1):
+    u=2*j/B-1;x,y=loc(t,u);z=g(x,y)+(bed(t,u) if layer else -.228)
+    V.append((x,y,z))
+ for i in range(A):
+  for j in range(B):
+   a=i*J+j;b=a+J;u=2*(j+.5)/B-1;t=(i+.5)/A
+   stain=r.random();k=1 if abs(u)<.33+.09*sin(31*t) else 2 if abs(u)>.56 and sin(25*t+3*u)>.47 else 0
+   k=k if stain>.09 else 3 if stain>.017 else 6
+   F.extend(((a,a+1,b+1,b),(N+a,N+b,N+b+1),(N+a,N+b+1,N+a+1)));K.extend((0,k,k))
+ L=list(range(J))+[i*J+B for i in range(1,A+1)]+[A*J+j for j in range(B-1,-1,-1)]+[i*J for i in range(A-1,0,-1)]
+ for a,b in zip(L,L[1:]+L[:1]):F.append((a,b,b+N,a+N));K.append(0)
+ add('Downslope storm grit and paired low silt banks',V,F,K)
+ for j in range(6):
+  V=[];F=[];K=[];rg=Random(45281+j*11);side=(-1,1)[j%2]
+  for i in range(27):
+   t=.10+(j//2)*.272+rg.uniform(.010,.189);sign=side
+   u=sign*rg.uniform(.53,.87);x,y=loc(t,u)
+   Z=g(x,y)+bed(t,u);a=rg.uniform(.039,.123);b=rg.uniform(.045,.164);h=rg.uniform(.027,.075);theta=rg.uniform(0,tau);sig=rg.uniform(0,tau);q=len(V);n=8
+   for s,rise in ((.73,-.054),(1,.011),(.70,h)):
+    for k in range(n):
+     p=tau*k/n;radius=s*(1+.12*sin(p*3+sig)+.06*cos(p*5))
+     X=x+radius*(a*cos(p)*cos(theta)-b*sin(p)*sin(theta))
+     Y=y+radius*(a*cos(p)*sin(theta)+b*sin(p)*cos(theta))
+     V.append((X,Y,Z+rise*(1+.125*cos(p+sig))))
+   F.append(tuple(q+k for k in range(n)));K.append(3)
+   m=rg.choice((3,3,4,4,5,6))
+   for k in range(2):
+    for l in range(n):
+     a=q+k*n+l;b=q+k*n+(l+1)%n
+     F.append((a,b,b+n,a+n));K.append(m)
+   F.append(tuple(q+2*n+k for k in range(n)));K.append(m)
+  add(f'Rounded shingle in separated bank pocket {j+1}',V,F,K)
 def qa():
- O=bvh(old,R)
- V=[o for o in S.objects if o.name.startswith(P)];T=bvh(V,R)
- assert len(V)==17,len(V)
- for ob in V:
-  bm=bmesh.new();bm.from_mesh(ob.data);assert all(e.is_manifold for e in bm.edges) and bm.calc_volume(signed=True)>5e-7,ob.name;bm.free()
- bearings=aisle=worktop=dividers=0
- for y in (51.78,51.96,52.14,52.32,52.50,52.68,52.85):
-  for x in (31.485,31.645):
-   q=O((x,y,30.482),(0,0,-1),.025);assert q and 'Deep upper plate shelf' in q[1],q
-   q=T((x,y,30.46),(0,0,1),.020);assert q and 'oak bearing' in q[1],q;bearings+=1
- for y in (51.61,51.79,52.00,52.20,52.40,52.60,52.80,53.0):
-  for z in (29.91,30.05,30.28,30.501,30.66,30.80,31.02):
-   assert not T((30.82,y,z),(1,0,0),.57);aisle+=1
-  for x in (31.43,31.52,31.61):
-   q=O((x,y,30.085),(0,0,-1),.17);assert q and 'dry staging slab' in q[1],q
-   assert not T((x,y,30.170),(0,0,-1),.21);worktop+=1
- for j in range(7):
-  y=51.782+j*.179
-  for x,z in ((31.468,30.611),(31.661,30.595)):
-   q=T((x,y-.025,z),(0,1,0),.05);assert q and 'Raised U divider' in q[1],q;dividers+=1
- return dict(stage='S451',closed_rack_and_tray_parts=len(V),shelf_bearings=bearings,clear_front_samples=aisle,unchanged_lower_work_surface=worktop,divider_samples=dividers,old_mesh_digest=digest())
+ V=[o for o in S.objects if o.name.startswith(P)]
+ assert len(V)==7,len(V)
+ for o in V:
+  bm=bmesh.new();bm.from_mesh(o.data);assert all(e.is_manifold for e in bm.edges) and bm.calc_volume(signed=True)>1e-5,o.name;bm.free()
+ F=bvh(V,R);L=bvh(V[:1],R)
+ untouched=fall=bank=openfloor=0;levels=[]
+ for i in range(1,20):
+  t=i/20
+  for u in (-1.62,-1.42,1.42,1.62):
+   x,y=loc(t,u);assert not F((x,y,14),(0,0,-1),8),(t,u);untouched+=1
+  x,y=loc(t,0)
+  q=F((x,y,14),(0,0,-1),8);assert q and q[1].endswith('low silt banks'),q
+  levels.append(q[0][2]);assert q[0][2]-g(x,y)<.16
+  for u in (-.5,.5):
+   x,y=loc(t,u);q=L((x,y,14),(0,0,-1),8)
+   assert q and .015<q[0][2]-g(x,y)<.34,(t,u,q);bank+=1
+  for u in (-.84,0,.84):
+   x,y=loc(t,u);q=O((x,y,14),(0,0,-1),8)
+   assert not q or q[0][2]<g(x,y)-.05,(t,u,q)
+   openfloor+=1
+ assert levels[0]-levels[-1]>.60 and max(b-a for a,b in zip(levels,levels[1:]))<.05,levels
+ return dict(stage='S452',closed_meshes=len(V),combined_rounded_shingle=162,unchanged_adjacent_turf_samples=untouched,bank_samples=bank,prior_features_clear=openfloor,downhill_m=round(levels[0]-levels[-1],4),old_mesh_digest=digest())
 d=digest()
 if not verify:build();bpy.context.view_layer.update()
 q=qa();assert d==q['old_mesh_digest']
 if not verify:
- S['S451 hot tray rest']='Refectory dry upper shelf receives wall-side oak and bronze dividers separating six upright tray bays, above the unchanged serving surface.'
+ S['S452 south stormwash']='A shallow winding band of sorted storm grit and pocketed shingle lies along the existing slope just east of the bracken; the firmer pale banks leave a low central run and irregular ends.'
  bpy.context.preferences.filepaths.save_version=0;bpy.ops.wm.save_as_mainfile(filepath=str(out),compress=True)
 out.with_suffix('.json').write_text(json.dumps(q,indent=2)+'\n')

@@ -1,2 +1,2 @@
-# S451 — Refectory hot-tray rest
-Fits six upright tray spaces over the existing S395 upper plate shelf. Low oak bearings seat against the shelf and the shaped bronze dividers keep hot trays separate while leaving open air around their faces. Two trays show the intended orientation. The lower staging counter, open approach, original alcove and adjacent routes remain unchanged. Matched workbench previews isolate the same alcove before and after.
+# S452 — South bracken-edge stormwash
+A narrow sinuous stripe of rain-sorted silt follows the south slopes beside the existing bracken and pine fringe. The low dark middle tops a shallow shoulder before sloping away; six scattered pockets of rounded shingle sit up on the silt shoulders, not across the center. The swale has feathered ends instead of a constructed inlet or basin. The original slate tongues, fern fields, trees and ground remain unchanged. The matched previews use an isolated inspection camera.
