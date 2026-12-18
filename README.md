@@ -1,2 +1,2 @@
-# S457 — Looking glass in the upper washroom
-An oval polished bronze looking glass hangs above the original hollow basin, set into a carved shellstone surround with a restrained ring of blue-green fired enamel. A separate tile splashback slips behind the old tap and stays below the high east window. The tap, basin, privacy screens, window opening and circulation remain unchanged. The before and after views are temporary cutaway inspections; the preview's workbench shading does not trace the looking glass reflection.
+# S458 — Slate rain verge on the lower approach
+A dressed slate verge follows the downhill edge of the lower approach. The shallow central scoop and three open spills give the rain a way off the old road, while a lightly raised shellstone margin separates the lane from the scoop. Each block fits the existing slope; the old road and surrounding terrain are unmodified and the center stays clear.
