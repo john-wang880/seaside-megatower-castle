@@ -1,9 +1,9 @@
-"""S453 meadow contour tools."""
+"""S454 meadow contour tools."""
 import bpy,bmesh,sys,math,array,struct,hashlib,json
 from pathlib import Path
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-S=bpy.context.scene;P='S453 | '
+S=bpy.context.scene;P='S454 | '
 
 def digest():
  h=hashlib.sha256()
@@ -34,94 +34,97 @@ def bvh(objs,bounds):
   q,_,i,_=T.ray_cast(Vector(p),Vector(d),s)
   return (tuple(round(v,6) for v in q),n[i]) if q else None
  return hit
-from math import sin,cos,pi,tau,sqrt
+from math import cos,sin,sqrt,tau
+from random import Random
 out=Path(sys.argv[sys.argv.index('--')+1]);verify='verify' in sys.argv
-R=((-73,-67),(-26,-19),(18,25))
-old=[o for o in S.objects if not o.name.startswith(P)]
-E=bvh([o for o in old if o.name.startswith(('S97 |','S98 |','S331 |','V002 | western headland','V008 | coastal rock'))],R)
+R=((-142,-130),(44.4,58.6),(30,43))
+O=[o for o in S.objects if not o.name.startswith(P)]
+T=bvh([o for o in O if o.name.startswith('V002 | western headland')],R)
+E=bvh([o for o in O if not o.name.startswith('V002 | western headland')],R)
+patch=[(-136.43,47.78,2.55,1.32,.29),(-138.07,52.31,2.45,1.22,-.33),(-133.54,55.73,1.65,1.25,.25)]
 def ground(x,y):
- q=E((x,y,22),(0,0,-1),3);assert q,(x,y);return q
-xs=(-70.82,-69.02);ys=(-24.02,-21.15);yc=-22.585
-def roof(y):return 23.49-.37*abs(y-yc)
+ q=T((x,y,42),(0,0,-1),12);assert q,(x,y);return q[0][2]
+def positions():
+ A=[]
+ for j,(cx,cy,a,b,th) in enumerate(patch):
+  L=[];r=Random(45412+71*j)
+  for i in range(700):
+   if len(L)==(81,74,55)[j]:break
+   a0=r.uniform(0,tau);rad=sqrt(r.random())*(.88+.12*sin(a0*3+j));u=rad*a*cos(a0);v=rad*b*sin(a0)
+   x=cx+u*cos(th)-v*sin(th);y=cy+u*sin(th)+v*cos(th);g=ground(x,y)
+   if any((x-x0)**2+(y-y0)**2<.021 for x0,y0,_ in L):continue
+   clean=True
+   for dx,dy in ((0,0),(-.16,0),(.16,0),(0,-.15),(0,.15)):
+    q=E((x+dx,y+dy,42),(0,0,-1),12)
+    if q and q[0][2]>ground(x+dx,y+dy)-.04:clean=False;break
+   if clean:L.append((x,y,g))
+  assert len(L)>=(66,57,46)[j],(j,len(L));A.append(L)
+ return A
+roots=positions()
 def build():
- C=bpy.data.collections.new(P+'West contour stair | open-sided slate hood');S.collection.children.link(C)
- palette=(('Shellstone footing',(.521,.479,.405)),('Worn ashlar bevel',(.625,.554,.446)),('Smoked oak core',(.306,.182,.101)),('Warm oak easing',(.448,.290,.157)),('Deep teal-grey slate',(.200,.300,.309)),('Blue grey split slate',(.263,.370,.383)),('Weathered fern slate',(.303,.364,.346)),('Aged bronze balance strap',(.288,.376,.305)))
+ C=bpy.data.collections.new(P+'Northwest juniper margins | three yarrow drifts');S.collection.children.link(C)
+ palette=(('Grey olive low leaf',(.285,.396,.226)),('Pale underside',(.419,.510,.306)),('Stem sage',(.326,.421,.253)),('Ivory faces',(.779,.728,.523)),('Young butter disc',(.697,.570,.310)),('Full pale disc',(.836,.791,.630)),('Dried ochre bud',(.547,.457,.283)),('Dark lower green',(.235,.329,.202)))
  M=[]
  for n,c in palette:
   m=bpy.data.materials.new(P+n);m.diffuse_color=(*c,1);m.use_nodes=True
-  q=m.node_tree.nodes.get('Principled BSDF');q.inputs['Base Color'].default_value=(*c,1);q.inputs['Roughness'].default_value=.79;M.append(m)
- def loop(a,b,c,d,e):return [(a+e,c),(b-e,c),(b,c+e),(b,d-e),(b-e,d),(a+e,d),(a,d-e),(a,c+e)]
- def solid(n,L,K):
-  v=sum(L,[]);m=len(L[0]);F=[tuple(range(m))];a=[K[0]]
-  for j in range(len(L)-1):
-   for i in range(m):
-    k=j*m+i;l=j*m+(i+1)%m
-    F.append((k,l,l+m,k+m));a.append(K[min(j+1,len(K)-1)])
-  F.append(tuple(range(len(v)-m,len(v))));a.append(K[-1])
-  me=bpy.data.meshes.new(P+n);me.from_pydata(v,[],F);me.update()
-  for q in M:me.materials.append(q)
-  for p,k in zip(me.polygons,a):p.material_index=k
+  p=m.node_tree.nodes.get('Principled BSDF');p.inputs['Base Color'].default_value=(*c,1);p.inputs['Roughness'].default_value=.81;M.append(m)
+ def add(n,b):
+  V,F,K=b
+  me=bpy.data.meshes.new(P+n);me.from_pydata(V,[],F);me.update()
+  for m in M:me.materials.append(m)
+  for f,i in zip(me.polygons,K):f.material_index=i
   bm=bmesh.new();bm.from_mesh(me);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(me);bm.free()
   o=bpy.data.objects.new(P+n,me);C.objects.link(o)
- def block(n,x,X,y,Y,z,Z,k,e=.021):
-  solid(n,[[(a,b,t) for a,b in loop(x,X,y,Y,e)] for t in (z,Z)],[k,k,k])
- def pole(n,x,y,g):
-  zz=[(g-.090,.185),(g+.074,.185),(g+.095,.164),(g+.215,.149),(g+.241,.128)]
-  solid(n+' pale bed',[[(*p,z) for p in loop(x-r,x+r,y-r,y+r,.032)] for z,r in zz],[0,0,1,0,1])
-  zz=[(g+.218,.092),(g+.291,.109),(g+.377,.087),(22.14,.080),(22.65,.094),(22.724,.112),(22.815,.112)]
-  solid(n+' carved oak post',[[(*p,z) for p in loop(x-r,x+r,y-r,y+r,.021)] for z,r in zz],[2,2,3,2,2,3,2])
- for j,x in enumerate(xs):
-  for k,y in enumerate(ys):pole(f'{j+1}.{k+1}',x,y,ground(x,y)[0][2])
- for y in ys:
-  block('Long oak eave beam',-71.245,-68.595,y-.087,y+.087,22.734,22.906,2)
-  block('Long dressed fascia bead',-71.33,-68.52,y-.101,y+.101,22.847,22.884,3,.012)
- def yz(n,x,X,P0,k):
-  solid(n,[[(a,y,z) for y,z in P0] for a in (x,X)],[k,k,k])
- for x in xs:
-  block('Full collar tie',x-.078,x+.078,-24.19,-20.98,22.744,22.900,2)
-  yz('Forked roof gable',x-.071,x+.071,[(-24.17,22.848),(yc,23.451),(-21.00,22.848),(-21.005,22.918),(yc,23.576),(-24.17,22.918)],2)
-  for y in ys:
-   sign=1 if y<yc else -1
-   U=[(.02,22.18),(.18,22.36),(.37,22.54),(.57,22.675),(.77,22.758),(.77,22.837),(.54,22.784),(.33,22.665),(.14,22.52),(.02,22.39)]
-   yz('Open curved corner knee',x-.058,x+.058,[(y+sign*u,z) for u,z in U],3)
- for sign in (-1,1):
-  yl,yh=sorted((yc,yc+sign*1.83))
-  def panel(n,a,b,c,d,k,z):
-   L=loop(a,b,c,d,min(.017,(b-a)*.10,(d-c)*.10))
-   solid(n,[[(x,y,roof(y)+h) for x,y in L] for h in z],[k,k,k])
-  panel('Continuous oak weather deck',-71.345,-68.495,yl,yh,2,(-.025,.035))
-  for j in range(6):
-   d0=j*.292;d1=min(1.865,d0+.358)
-   c,d=sorted((yc+sign*d0,yc+sign*d1))
-   count=10 if j%2==0 else 11
-   for k in range(count):
-    a=-71.41+2.98*k/count;b=-71.41+2.98*(k+1)/count-.011
-    panel(f'Laid slate {sign:+}.{j+1}.{k+1}',a,b,c,d,4+(k*7+j*3+(1 if sign>0 else 0))%3,(.023+.006*(6-j),.063+.006*(6-j)))
-  panel('Bronze drip hem',-71.39,-68.45,min(yc+sign*1.79,yc+sign*1.88),max(yc+sign*1.79,yc+sign*1.88),7,(.015,.037))
- for j in range(10):
-  a=-71.43+j*.303
-  yz('Lapped ridge saddle',a,a+.294,[(yc-.120,23.522),(yc,23.633),(yc+.120,23.522),(yc+.109,23.488),(yc,23.594),(yc-.109,23.488)],5 if j%3==0 else 4)
+ def tube(Q,core,r,k,n=6,aspect=1):
+  V,F,K=Q;i0=len(V)
+  for v,w in zip(core,r):
+   V.extend((v[0]+w*cos(tau*j/n),v[1]+w*aspect*sin(tau*j/n),v[2]) for j in range(n))
+  F.append(tuple(i0+i for i in range(n)));K.append(k[0])
+  for i in range(len(core)-1):
+   for j in range(n):
+    a=i0+n*i+j;b=i0+n*i+(j+1)%n;F.append((a,b,b+n,a+n));K.append(k[min(i,len(k)-1)])
+  F.append(tuple(i0+n*(len(core)-1)+i for i in range(n)));K.append(k[-1])
+ def blade(Q,p,a,l,w,rise,mat):
+  V,F,K=Q;i=len(V);d=Vector((cos(a),sin(a),0));n=Vector((-sin(a),cos(a),0));Z=Vector((0,0,1))
+  V.extend(tuple(v) for v in [p,p+d*l*.48+Z*rise*.72+n*w,p+d*l+Z*rise,p+d*l*.48+Z*rise*.72-n*w,p+d*l*.44+Z*(rise*.74+.013),p+d*l*.46+Z*(rise*.69-.009)])
+  for k in range(4):
+   h=(k+1)%4;F.extend(((i+k,i+h,i+4),(i+h,i+k,i+5)));K.extend((mat,1))
+ for j,L in enumerate(roots):
+  Q=([],[],[]);B=([],[],[]);r=Random(21755+259*j)
+  for x,y,g in L:
+   h=r.uniform(.24,.56)*(1-j*.095);a=r.uniform(0,tau);sc=r.uniform(.026,.089)
+   x1=x+.093*h+sc*cos(a);y1=y+.063*h+sc*sin(a);z=g+h
+   tube(Q,[(x,y,g-.041),(.57*x+.43*x1,.57*y+.43*y1,g+.57*h),(x1,y1,z)],[.012,.008,.0035],[7,2])
+   for i in range(r.randint(4,7)):
+    z0=g+.04+i*h*.052;t=(z0-g)/h
+    v=Vector((x+(x1-x)*t,y+(y1-y)*t,z0));a0=a+i*2.399
+    for s in (-1,1):blade(Q,v,a0+s*.41,r.uniform(.078,.178),r.uniform(.014,.022),r.uniform(.02,.068),(0,7)[i%2])
+   if r.random()<.13:continue
+   n=r.randint(5,8);radius=r.uniform(.044,.102)
+   for d in range(n+1):
+    an=a+d*2.399;rad=0 if d==0 else radius*(.87+.13*sin(d*2.7+j))
+    u=x1+rad*cos(an);v=y1+rad*sin(an);zz=z+.020+(radius-rad)*.23+r.uniform(-.006,.004)
+    tube(Q,[(x1,y1,z-.057),(x1+(u-x1)*.5,y1+(v-y1)*.5,z-.027),(u,v,zz)],[.0043,.0036,.0029],[2,2],5)
+    rr=r.uniform(.020,.035)
+    tube(B,[(u,v,zz-.012),(u,v,zz+.003),(u,v,zz+.013)],[rr*.47,rr,rr*.76],[6,3,5 if (d+j)%3 else 4],6)
+  add(f'{j+1} rooted feathered greenery and branched stems',Q)
+  add(f'{j+1} separate floret discs on compound heads',B)
 def qa():
- V=[o for o in S.objects if o.name.startswith(P)];assert len(V)==160,len(V)
+ V=[o for o in S.objects if o.name.startswith(P)];assert len(V)==6
  for o in V:
-  bm=bmesh.new();bm.from_mesh(o.data);assert all(e.is_manifold for e in bm.edges) and bm.calc_volume(signed=True)>7e-7,o.name;bm.free()
- T=bvh(V,R);bases=walk=cover=head=0
- for x in xs:
-  for y in ys:
-   g=ground(x,y)
-   q=T((x,y,g[0][2]+.10),(0,0,-1),.30);assert q and 'pale bed' in q[1],q;bases+=1
- for y in (-23.12,-22.97,-22.82,-22.67,-22.52,-22.36,-22.21,-22.06):
-  for z in (20.48,20.65,20.92,21.23,21.53,21.83,22.09,22.51):
-   assert not T((-71.7,y,z),(1,0,0),3.67),(y,z);walk+=1
-  for x in (-71.11,-70.75,-70.40,-70.02,-69.67,-69.30,-68.92,-68.63):
-   q=T((x,y,24.6),(0,0,-1),2.0);assert q and ('slate' in q[1] or 'saddle' in q[1]),q;cover+=1
-   q=T((x,y,22.25),(0,0,1),1.4);g=ground(x,y)
-   assert q and q[0][2]-g[0][2]>2.40,(q,g);head+=1
- return dict(stage='S453',closed_parts=len(V),grounded_shoes=bases,walking_approaches_clear=walk,covered_samples=cover,head_clearance_gt_2_4m=head,old_mesh_digest=digest())
+  bm=bmesh.new();bm.from_mesh(o.data);assert all(e.is_manifold for e in bm.edges) and bm.calc_volume(signed=True)>1e-6,o.name;bm.free()
+ F=bvh(V,R);hit=0;openmeadow=0
+ for L in roots:
+  for x,y,z in L:
+   q=F((x,y,z-.049),(0,0,1),.033);assert q and 'rooted feathered' in q[1],(q,x,y,z);hit+=1
+ for y in (49.76,50.04,54.18,54.38):
+  for x in (-139.6,-139.1,-138.6,-138.1,-137.6,-137.1,-136.6,-136.1,-135.6):
+   assert not F((x,y,42),(0,0,-1),12),(x,y);openmeadow+=1
+ return dict(stage='S454',closed_assemblies=6,rooted_individuals=hit,individuals_by_drift=[len(x) for x in roots],old_surface_and_obstruction_probes=5*hit,open_grass_gap_samples=openmeadow,old_mesh_digest=digest())
 d=digest()
 if not verify:build();bpy.context.view_layer.update()
 q=qa();assert d==q['old_mesh_digest']
 if not verify:
- S['S453 west stair weather hood']='Freestanding two-frame oak hood gives overhead cover to the landing between the old approach and western contour walk, leaving stairs, cheek stones and both sides open.'
+ S['S454 west yarrow drifts']='Small stepped drifts of yarrow follow the shelves to the west of the juniper swale. Bare grass stays visible through and between the drifts.'
  bpy.context.preferences.filepaths.save_version=0;bpy.ops.wm.save_as_mainfile(filepath=str(out),compress=True)
 out.with_suffix('.json').write_text(json.dumps(q,indent=2)+'\n')
