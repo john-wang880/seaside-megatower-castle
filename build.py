@@ -1,9 +1,9 @@
-"""S462 meadow contour tools."""
+"""S463 meadow contour tools."""
 import bpy,bmesh,sys,math,array,struct,hashlib,json
 from pathlib import Path
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-S=bpy.context.scene;P='S462 | '
+S=bpy.context.scene;P='S463 | '
 
 def digest():
  h=hashlib.sha256()
@@ -34,107 +34,110 @@ def bvh(objs,bounds):
   q,_,i,_=T.ray_cast(Vector(p),Vector(d),s)
   return (tuple(round(v,6) for v in q),n[i]) if q else None
  return hit
-from math import sin,cos,tau,sqrt
+from math import pi,sin,cos,copysign
 from random import Random
 out=Path(sys.argv[sys.argv.index('--')+1]);verify='verify' in sys.argv
-R=((-211,-199),(-90,-74),(12,24))
-old=[o for o in S.objects if not o.name.startswith(P)]
-land=bvh([o for o in old if o.name.startswith('V002 | western headland')],R)
-trail=bvh([o for o in old if o.name.startswith('S234 |')],R)
-def hit(F,x,y):return F((x,y,24),(0,0,-1),12)
-def z(x,y):
- q=hit(land,x,y);assert q,(x,y);return q[0][2]
-runs=((-87.18,-82.86),(-81.03,-76.72))
-def wall_x(y):return -202.49-.027*(y+81.94)**2+.038*sin((y+81.94)*2.17)
+C=None;M=[]
+def material(n,rgb,rough=.88):
+ m=bpy.data.materials.new(P+n);m.diffuse_color=(*rgb,1);m.use_nodes=True;p=m.node_tree.nodes.get('Principled BSDF');p.inputs['Base Color'].default_value=(*rgb,1);p.inputs['Roughness'].default_value=rough
+ if rough>.6:
+  p.inputs['Sheen Weight'].default_value=.31
+  no=m.node_tree.nodes.new('ShaderNodeTexNoise');no.inputs['Scale'].default_value=170;no.inputs['Detail'].default_value=2
+  bp=m.node_tree.nodes.new('ShaderNodeBump');bp.inputs['Strength'].default_value=.13;bp.inputs['Distance'].default_value=.008
+  m.node_tree.links.new(no.outputs['Fac'],bp.inputs['Height']);m.node_tree.links.new(bp.outputs['Normal'],p.inputs['Normal'])
+ return m
+def mesh(n,V,F,K,smooth=False):
+ m=bpy.data.meshes.new(P+n);m.from_pydata(V,[],F)
+ for mat in M:m.materials.append(mat)
+ for p,k in zip(m.polygons,K):p.material_index=k;p.use_smooth=smooth and len(p.vertices)==4
+ bm=bmesh.new();bm.from_mesh(m);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(m);bm.free()
+ o=bpy.data.objects.new(P+n,m);C.objects.link(o);return o
+def profile(x,y,rx,ry,a,p=.43):
+ c,s=cos(a),sin(a);return x+rx*copysign(abs(c)**p,c),y+ry*copysign(abs(s)**p,s)
+def rings(n,V,K,smooth=True):
+ N=len(V[0]);L=len(V);F=[tuple(range(N-1,-1,-1))];J=[K[0]]
+ for i in range(L-1):
+  for j in range(N):a=i*N+j;b=i*N+(j+1)%N;F.append((a,b,b+N,a+N));J.append(K[i])
+ F.append(tuple(range((L-1)*N,L*N)));J.append(K[-1])
+ return mesh(n,[v for R in V for v in R],F,J,smooth)
+def braid(n,center,rx,ry,z,rad,k):
+ N=128;Q=8;V=[];F=[]
+ for i in range(N):
+  a=i*2*pi/N;x,y=profile(*center,rx,ry,a);u,v=profile(*center,rx,ry,a+0.001);w,j=profile(*center,rx,ry,a-0.001)
+  norm=Vector((v-j,w-u,0)).normalized()
+  for b in range(Q):
+   q=b*2*pi/Q;V.append((x+rad*cos(q)*norm.x,y+rad*cos(q)*norm.y,z+rad*sin(q)))
+ for i in range(N):
+  for j in range(Q):
+   a=i*Q+j;b=i*Q+(j+1)%Q;c=(i+1)%N*Q+(j+1)%Q;d=(i+1)%N*Q+j;F.append((a,b,c,d))
+ return mesh(n,V,F,[k]*len(F),True)
+def tile(n,cx,cy,l,w,a,z,k):
+ P0=[(l/2,0),(0,w/2),(-l/2,0),(0,-w/2)]
+ P1=[(cx+x*cos(a)-y*sin(a),cy+x*sin(a)+y*cos(a)) for x,y in P0]
+ return rings(n,[[(x,y,z+h) for x,y in P1] for h in (0,.0018)],[k,k],False)
+B=[('reading',18.24,45.3,47.7,.271,1),('window',43.60,14.8,17.8,.314,0)]
+Z=29.52
+def dimensions(which,c,d,rx,swap):
+ q=(d-c)/4
+ for i,s in enumerate((-1,1)):
+  a=(c+d)/2+s*q
+  yield i,(d-c)/4-.036,((which,a) if swap else (a,which))
 def build():
- C=bpy.data.collections.new(P+'West saddle | dry stone wind cheeks and rough turnout');S.collection.children.link(C)
- palette=[
-  ('Slate warm old core',(.351,.342,.286)),('Grey green weathered stone',(.400,.433,.380)),('Cool slate bedding',(.281,.348,.349)),('Old pale quartz sand',(.560,.535,.433)),
-  ('Baked tan cap',(.489,.452,.357)),('Lichen olive cap',(.430,.459,.306)),('Dark stone joint',(.302,.303,.239)),
-  ('Lighter dusty footing',(.474,.436,.326)),('Ochre inner shoulder',(.492,.399,.262)),('Moss near foot',(.364,.393,.255))]
- M=[]
- for n,c in palette:
-  m=bpy.data.materials.new(P+n);m.diffuse_color=(*c,1);m.use_nodes=True
-  q=m.node_tree.nodes.get('Principled BSDF');q.inputs['Base Color'].default_value=(*c,1);q.inputs['Roughness'].default_value=.91;M.append(m)
- def add(n,V,F,K):
-  me=bpy.data.meshes.new(P+n);me.from_pydata(V,[],F)
-  for m in M:me.materials.append(m)
-  for f,k in zip(me.polygons,K):f.material_index=k
-  bm=bmesh.new();bm.from_mesh(me);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(me);bm.free()
-  o=bpy.data.objects.new(P+n,me);C.objects.link(o)
- def stone(n,y0,y1,u0,u1,r0,r1,i,r):
-  V=[];F=[];K=[];radius=(y1-y0)
-  A=[(u0+.058,y0),(u1-.064,y0+.006),(u1,y0+.093*radius),(u1+.011,y1-.075*radius),(u1-.066,y1),(u0+.069,y1-.006),(u0,y1-.077*radius),(u0-.008,y0+.100*radius)]
-  u=(u0+u1)/2;y=(y0+y1)/2
-  dev=[r.uniform(-.023,.023) for p in A]
-  for t,h,k in ((.88,r0,.43),(1,r0+.044,0),(.94,r1-.040,.63),(.79,r1,1)):
-   for j,(a,b) in enumerate(A):
-    b=y+(b-y)*t;a=u+(a-u)*t;x=wall_x(b)+a
-    V.append((x,b,z(x,b)+h+k*dev[j]))
-  F.append(tuple(range(8)));K.append(6)
-  for q in range(3):
-   for j in range(8):
-    k=(j+1)%8;F.append((8*q+j,8*q+k,8*(q+1)+k,8*(q+1)+j))
-    K.append(r.choice((1,3,4,5)) if q==2 else i if q==1 else 6)
-  F.extend([(24,25,26,27),(24,27,28,29),(24,29,30,31)]);K.extend([i if r.random()<.52 else 5,4 if i!=2 else 1,3 if r.random()<.32 else i])
-  add(n,V,F,K)
- for j,(ya,yb) in enumerate(runs):
-  r=Random(79920+52*j)
-  for course,(u0,u1,h0,h1) in enumerate(((-.39,.33,-.14,.215),(-.33,.27,.202,.420),(-.30,.24,.406,.595),(-.34,.29,.583,.755))):
-   a=ya+.13*course; b=yb-.12*course;n=(10,9,9,8)[course]
-   hs=[a]+[a+(b-a)*i/n+r.uniform(-.105,.105) for i in range(1,n)]+[b]
-   for i,(l,h) in enumerate(zip(hs,hs[1:])):
-    l+=r.uniform(.009,.017);h-=r.uniform(.009,.016)
-    f=.84+.16*sin((i+.3)*math.pi/n);d=r.uniform(-.028,.024);key=r.choice((0,0,1,2,4,7))
-    stone(f'Wind cheek {j+1}, course {course+1}, hand set {i+1:02d}',l,h,u0+d,u1+d,h0*f,h1*f,key,r)
- # Irregular low gravel shoulder, kept outside the existing walking mesh.
- r=Random(14537);X=-203.68;Y=-81.95
- rings=[];N=96
- for t,a in ((.13,.038),(.44,.057),(.73,.044),(1,.008),(1,-.092),(.62,-.11),(.13,-.107)):
-  A=[]
-  for j in range(N):
-   th=tau*j/N;y=Y+3.6*t*sin(th)*(1+.10*cos(th*3.0));x=X+1.06*t*cos(th)*(1+.14*sin(th*3.0))
-   if hit(trail,x,y):x=max(x,-204.52)
-   A.append((x,y,z(x,y)+a+.009*sin(8*th+t)))
-  rings.append(A)
- V=sum(rings,[]);F=[tuple(range(N))];K=[7]
- for i in range(len(rings)-1):
-  for j in range(N):
-   a=i*N+j;b=i*N+(j+1)%N;F.append((a,b,b+N,a+N));K.append(7 if i<3 else 6)
- F.append(tuple(range((len(rings)-1)*N,len(rings)*N)));K.append(6)
- add('Grounded feathered grit pocket beside the old walk',V,F,K)
+ global C,M
+ C=bpy.data.collections.new(P+'S89 family room | fitted winter seat covers');S.collection.children.link(C)
+ M=[material('Madder-dyed broadcloth',(.27,.085,.069)),material('Juniper-blue wool',(.062,.235,.229)),material('Warm flax facing',(.58,.373,.201)),material('Braided dark hems',(.095,.050,.035)),material('Old-gold linen stitch',(.73,.501,.254)),material('Pale oatmeal stitch',(.69,.567,.404))]
+ for name,c,d,e,rx,swap in B:
+  for i,ry,(x,y) in dimensions(c,d,e,rx,swap):
+   A,B0=(rx,ry) if swap else (ry,rx)
+   n=name+' cover '+str(i+1)+' '
+   wool=1 if swap else 0
+   levels=[(.86,-.001),(.945,.006),(.991,.021),(1,.036),(.992,.060),(.956,.082),(.880,.094),(.74,.097)]
+   L=[[(u,v,Z+h) for u,v in (profile(x,y,A*f,B0*f,2*pi*j/96) for j in range(96))] for f,h in levels]
+   rings(n+'fitted wool pad',L,[wool]*8)
+   braid(n+'lower flax welt',(x,y),A*.993,B0*.993,Z+.024,.0044,2)
+   braid(n+'dark piping at turnover',(x,y),A*.983,B0*.983,Z+.070,.0045,3)
+   for sign in (-1,1):
+    for j in range(7):
+     l=(j-3)*.024;w=sign*rx*.49
+     u,v=(x+w,y+l) if swap else (x+l,y+w)
+     tile(n+'border cross stitch '+str(sign)+' '+str(j),u,v,.012,.007,pi/2 if swap else 0,Z+.0965,5)
+   for j in range(-3,4):
+    u,v=(x,y+j*.077) if swap else (x+j*.091,y)
+    tile(n+'woven tally lozenge '+str(j),u,v,.046 if swap else .07,.07 if swap else .046,0,Z+.0965,4 if j%2 else 5)
 def qa():
- V=[o for o in S.objects if o.name.startswith(P)];assert len(V)==73,len(V)
- for o in V:
-  b=bmesh.new();b.from_mesh(o.data);assert all(e.is_manifold for e in b.edges) and b.calc_volume(signed=True)>1e-6,o.name;b.free()
+ old=[o for o in S.objects if not o.name.startswith(P)]
+ obj=[o for o in S.objects if o.name.startswith(P)]
+ assert len(obj)==96,len(obj)
+ for o in obj:
+  b=bmesh.new();b.from_mesh(o.data);assert all(e.is_manifold for e in b.edges) and b.calc_volume(signed=True)>1e-10,o.name;b.free()
+  name=o.name.split(' | ')[1].split()[0];n,c,d,e,rx,swap=next(v for v in B if v[0]==name)
   for v in o.data.vertices:
-   x,y,h=v.co;assert not hit(trail,x,y) and -.175<h-z(x,y)<.80,(o.name,tuple(v.co))
- T=bvh(V,R)
- passed=0;cap=0;seats=0;gap=0
- for i in range(61):
-  y=-88.3+i*.209
-  for x in (-208.40,-208,-207.62,-207.11,-206.64,-206.24,-205.81,-205.36):
-   if hit(trail,x,y):
-    assert not hit(T,x,y)
-    passed+=1
- assert passed>335,passed
- for a,b in runs:
-  for i in range(16):
-   y=a+.48+(b-a-.96)*(i+.5)/16
-   for d in (-.16,0,.15):
-    x=wall_x(y)+d;q=hit(T,x,y)
-    if q and 'course 4' in q[1]:assert .54<q[0][2]-z(x,y)<.81,q;cap+=1
-    q0=T((x,y,z(x,y)-.17),(0,0,1),.27)
-    if q0 and 'course 1' in q0[1]:assert q0[0][2]<z(x,y);seats+=1
- for y in (-82.68,-82.34,-81.99,-81.64,-81.31):
-  for x in (-202.03,-201.85,-201.7):
-   assert not hit(T,x,y);gap+=1
- assert cap>65 and seats>65,(cap,seats)
- return dict(stage='S462',closed_parts=len(V),wind_cheek_runs=2,old_walk_clearance_samples=passed,upper_coping_probes=cap,ground_bearings=seats,open_view_gap_probes=gap,old_mesh_digest=digest())
+   x,y,z=v.co;u,a=(x,y) if swap else (y,x)
+   assert abs(u-c)<rx+.008 and d<a<e and Z-.002<=z<Z+.101,o.name
+ R=((14.7,18.7),(43.1,47.85),(29.41,30.30));F=bvh(old,R);N=bvh(obj,R);bearing=walk=0
+ for name,c,d,e,rx,swap in B:
+  for i,ry,(x,y) in dimensions(c,d,e,rx,swap):
+   for j in range(-3,4):
+    for k in range(-3,4):
+     u,v=(x+j*rx/4,y+k*ry/4) if swap else (x+k*ry/4,y+j*rx/4)
+     q=F((u,v,30.25),(0,0,-1),.84)
+     t=N((u,v,30.25),(0,0,-1),.84)
+     assert q and q[1].startswith('S89 | '+('reading seat' if swap else 'window side settee')) and abs(q[0][2]-Z)<.001 and t and t[0][2]>Z+.075,(q,t)
+     bearing+=1
+ for i in range(25):
+  y=44.09+i*.048
+  for j in range(21):
+   x=14.78+j*.147
+   assert not N((x,y,30.25),(0,0,-1),1);walk+=1
+ for i in range(27):
+  y=45.23+i*.098
+  for x in (17.36,17.53,17.72,17.83):
+   assert not N((x,y,30.25),(0,0,-1),1);walk+=1
+ return dict(stage='S463',upholstered_original_benches=2,removable_covers=4,closed_mesh_components=len(obj),bearing_probes=bearing,unchanged_access_and_table_clearance_probes=walk,old_mesh_digest=digest())
 d=digest()
 if not verify:build();bpy.context.view_layer.update()
 q=qa();assert d==q['old_mesh_digest']
 if not verify:
- S['S462 West saddle turnout']='Short curved dry-stone cheeks shelter a small grit turnout beside S234; the main route and the opening toward the downslope view remain unchanged.'
+ S['S463 Family reading upholstery']='Removable dyed wool sitting pads with cord piping and woven lozenges are borne by the S89 window and reading seats. Original seating, table access and overhead light remain.'
  bpy.context.preferences.filepaths.save_version=0;bpy.ops.wm.save_as_mainfile(filepath=str(out),compress=True)
 out.with_suffix('.json').write_text(json.dumps(q,indent=2)+'\n')
