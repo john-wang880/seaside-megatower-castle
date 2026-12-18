@@ -1,2 +1,2 @@
-# S460 — Calcite cross-veins on the north spray terraces
-Five broken pale calcite crossings interrupt the dark layered stone. Warm iron-stained edges and finer branches follow the existing shelf faces, going missing at abrupt breaks rather than connecting across air or open water. The original terrace silhouette, outer reef, headland and sea remain unchanged. Matched views use the same coastal inspection camera.
+# S461 — Rain cloaks at the relief landing
+Two shaped, lined travelling cloaks occupy the outer fittings of the existing bronze rail, leaving the middle hook free. The indigo storm cloth and the lighter rose-brown cape have woven hems, gathered shoulders and leather hanging loops. The hems hang above the original draining boot grates and clear of the passage. The stone drying niche, rail, floor and grates are unchanged.
