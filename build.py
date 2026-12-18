@@ -1,9 +1,9 @@
-"""S450 meadow contour tools."""
+"""S451 meadow contour tools."""
 import bpy,bmesh,sys,math,array,struct,hashlib,json
 from pathlib import Path
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-S=bpy.context.scene;P='S450 | '
+S=bpy.context.scene;P='S451 | '
 
 def digest():
  h=hashlib.sha256()
@@ -34,109 +34,73 @@ def bvh(objs,bounds):
   q,_,i,_=T.ray_cast(Vector(p),Vector(d),s)
   return (tuple(round(v,6) for v in q),n[i]) if q else None
  return hit
-from random import Random
-from math import cos,sin,pi,tau
-out=Path(sys.argv[sys.argv.index('--')+1]);verify=sys.argv[-1]=='verify'
-R=((-175,-118),(-84,-46),(10,35))
-E=[o for o in S.objects if not o.name.startswith(P)]
-G=bvh([o for o in E if o.name.startswith('V002 | western headland')],R)
-O=bvh([o for o in E if not o.name.startswith(('V002 |','S104 | old meadow'))],R)
-sites=[(-164.7,-67.9,6.4,1.9),(-160.5,-75.1,7.1,2.4),(-157.8,-65.5,4.2,1.52),(-153.4,-70.2,6.6,2.0),(-150.2,-65.0,4.5,1.61),(-137.7,-66.2,5.4,1.8),(-133.2,-61.7,6.8,2.21),(-129.4,-57.3,5.4,1.76),(-125.2,-59.2,3.35,1.34)]
-def ground(x,y):
- p=G((x,y,33),(0,0,-1),23);assert p,(x,y);return p[0][2]
+out=Path(sys.argv[sys.argv.index('--')+1]);verify='verify' in sys.argv
+R=((30.8,31.79),(51.47,53.16),(29.84,31.24))
+old=[o for o in S.objects if not o.name.startswith(P)]
 def build():
- C=bpy.data.collections.new(P+'Southwest woodland link | Scots pines framing the old open break');S.collection.children.link(C)
- colors=(('Dark lower bark',(.192,.137,.106)),('Warm ridged bark',(.316,.213,.132)),('Sunburnt russet upper bark',(.422,.254,.145)),('Deep pine shade',(.112,.214,.173)),('Cobalt green needle pad',(.167,.308,.254)),('Wind-facing needle tips',(.233,.385,.312)),('Sage outer new shoots',(.318,.420,.291)),('Damp inner green',(.127,.260,.202)))
+ C=bpy.data.collections.new(P+'Refectorium hot-tray draining rack');S.collection.children.link(C)
+ palette=[('Dark quarter-sawn oak',(.238,.126,.054)),('Oiled grain edge',(.445,.270,.118)),('Verdigris bronze',(.156,.293,.252)),('Warm copper rim',(.625,.305,.131)),('Brushed copper tray',(.348,.174,.094))]
  M=[]
- for n,c in colors:
-  m=bpy.data.materials.new(P+n);m.diffuse_color=(*c,1);m.use_nodes=True;p=m.node_tree.nodes.get('Principled BSDF');p.inputs['Base Color'].default_value=(*c,1);p.inputs['Roughness'].default_value=.83;M.append(m)
- def save(name,A):
-  V,F,K=A;me=bpy.data.meshes.new(P+name);me.from_pydata(V,[],F);me.update()
-  for m in M:me.materials.append(m)
-  for p,k in zip(me.polygons,K):p.material_index=k
+ for name,col in palette:
+  m=bpy.data.materials.new(P+name);m.diffuse_color=(*col,1);m.use_nodes=True
+  n=m.node_tree.nodes.get('Principled BSDF');n.inputs['Base Color'].default_value=(*col,1);n.inputs['Roughness'].default_value=.44;n.inputs['Metallic'].default_value=.44 if len(M)>=2 else 0
+  M.append(m)
+ def ring(a,b,c,d,e):return [(a+e,c),(b-e,c),(b,c+e),(b,d-e),(b-e,d),(a+e,d),(a,d-e),(a,c+e)]
+ def loft(n,T,k):
+  L=len(T[0]);V=sum(T,[]);F=[tuple(range(L))]
+  for j in range(len(T)-1):
+   for i in range(L):
+    a=j*L+i;b=j*L+(i+1)%L;F.append((a,b,b+L,a+L))
+  F.append(tuple(range(len(V)-L,len(V))))
+  me=bpy.data.meshes.new(P+n);me.from_pydata(V,[],F);me.update();me.materials.append(M[k])
   bm=bmesh.new();bm.from_mesh(me);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(me);bm.free()
-  o=bpy.data.objects.new(P+name,me);C.objects.link(o)
- def stem(A,pts,rs,sides,i,upper=False):
-  V,F,K=A;c=len(V);L=len(pts);N=sides
-  for j,(q,r) in enumerate(zip(pts,rs)):
-   t=(pts[min(j+1,L-1)]-pts[max(j-1,0)]).normalized();U=t.cross(Vector((.61,.78,.017))).normalized();W=t.cross(U)
-   for k in range(N):
-    a=tau*k/N;rr=r*(1+.15*sin(3*a+i+.3*j)+.08*cos(5*a-.4*j))
-    V.append(tuple(q+rr*(cos(a)*U+sin(a)*W)))
-  F.append(tuple(range(c,c+N)));K.append(0)
-  for j in range(L-1):
-   for k in range(N):
-    a=c+j*N+k;b=c+j*N+(k+1)%N
-    F.append((a,b,b+N,a+N));K.append(2 if (upper or j>=3) and (i+k+j)%5 in (0,2) else 0 if (i+k)%4==1 else 1)
-  c+=N*(L-1);F.append(tuple(range(c,c+N)));K.append(2)
- def pad(A,p,L,W,H,angle,index,rng):
-  V,F,K=A;c=len(V);N=13;rows=6;U=Vector((cos(angle),sin(angle),0));B=Vector((-sin(angle),cos(angle),0));Z=Vector((0,0,1))
-  V.append(tuple(p-Z*H*.83-U*L*.08))
-  for j in range(1,rows):
-   t=pi*j/rows
-   for k in range(N):
-    a=tau*k/N;r=1+.085*sin(3*a+index)+.12*cos(5*a-j)+rng.uniform(-.07,.07)
-    x=L*(r*sin(t)*cos(a)+.16*(j/rows-.35));y=W*r*sin(t)*sin(a);z=H*(-cos(t)+.085*cos(a*3+j)+.103*sin(a+index))
-    V.append(tuple(p+x*U+y*B+z*Z))
-  V.append(tuple(p+Z*H*1.14+U*L*.16))
-  for k in range(N):
-   q=(k+1)%N;F.append((c,c+1+k,c+1+q));K.append(3)
-   for j in range(rows-2):
-    a=c+1+j*N;F.extend(((a+k,a+q,a+q+N),(a+k,a+q+N,a+k+N)))
-    M0=(3,7,4,7,4) if j<2 else (4,5,4,5,6,5)
-    K.extend((M0[(k//2+j+index)%len(M0)],)*2)
-   a=c+1+(rows-2)*N;F.append((a+k,a+q,len(V)-1));K.append(5 if (index+k)%4 else 6)
- for i,(x,y,h,w) in enumerate(sites):
-  rng=Random(450078+i*31);g=ground(x,y);A=([],[],[]);B=([],[],[])
-  wind=Vector((.84,.54,.0));side=Vector((-.54,.84,0));Z=Vector((0,0,1));o=Vector((x,y,g))
-  def P0(t):
-   return o+Z*h*t+wind*(h*(.055*t+.17*t*t))+side*(.16*sin(5.2*t+i)*sin(pi*t))
-  r0=h*.037
-  P1=[o-Z*.34]+[P0(t) for t in (.07,.22,.42,.62,.82,1.0)]
-  stem(A,P1,[r0*t for t in (1.36,1.13,1.01,.70,.48,.27,.08)],12,i)
-  for k in range(4):
-   a=k*tau/4+i*.34;D=Vector((cos(a),sin(a),0));L=rng.uniform(.49,.94);q=o+D*L;q.z=ground(q.x,q.y)
-   p=o+D*(L*.39);p.z=ground(p.x,p.y)+.07
-   stem(A,[o+Z*.022,p,q-Z*.15],[r0*.55,r0*.25,r0*.055],8,k+i)
-  def canopy(p,a,s,j):
-   pad(B,p,s*.68,s*.44,s*.29,a,j,rng)
-   for k in range(4):
-    aa=a+k*2.399963+j*.21;D=Vector((cos(aa),sin(aa),0));zz=s*rng.uniform(.025,.19)
-    p0=p+D*s*rng.uniform(.29,.53)+Z*zz
-    pad(B,p0,s*rng.uniform(.32,.49),s*rng.uniform(.19,.31),s*rng.uniform(.15,.30),aa,j+k+1,rng)
-  for j in range(9):
-   t=.43+.051*j;angle=j*2.399963+i*.714;s=rng.uniform(.83,1.13)*w*(1-.50*(t-.43)/.41)
-   if j<3:s*=.89
-   D=Vector((cos(angle),sin(angle),0));Q=P0(t);q=Q+(D*.64+wind*.22)*s+Z*h*.078;e=q+(D*.40+wind*.17)*s+Z*h*.083
-   stem(A,[Q,q,e],[r0*(.42-.024*j),r0*.17,r0*.033],8,j+i,True)
-   for sign in (-1,1):
-    v=Vector((-D.y*sign,D.x*sign,0));u=q.lerp(e,.57)+(v*.29+wind*.30)*s+Z*h*.089
-    stem(A,[q,q.lerp(u,.56)+Z*h*.024,u],[r0*.14,r0*.088,r0*.019],7,j,True)
-    canopy(u+Z*.028,angle+sign*.31,s*.58,j)
-   canopy(e+Z*h*.025,angle,s*.69,j)
-  canopy(P0(1.0),i*.53,w*.76,15)
-  save(f'{i+1:02d} | swept upright and stepped russet limbs',A);save(f'{i+1:02d} | flat irregular wind-pruned needle crown',B)
+  ob=bpy.data.objects.new(P+n,me);C.objects.link(ob)
+ def slab(n,a,b,c,d,z,Z,k,e=.012):
+  T=ring(a,b,c,d,e);loft(n,[[(x,y,q) for x,y in T] for q in (z,Z)],k)
+ for j,x in enumerate((31.485,31.645)):
+  slab(f'Notched longitudinal oak bearing {j+1}',x-.028,x+.028,51.747,52.891,30.472,30.529,0,.015)
+  slab(f'Copper wear facing {j+1}',x-.019,x+.019,51.770,52.867,30.522,30.532,3,.008)
+ for y in (51.763,52.875):slab(f'Transverse oak tie {y}',31.455,31.676,y-.017,y+.017,30.473,30.533,1,.01)
+ for j in range(7):
+  y=51.782+j*.179
+  L=[(.456,.535),(.456,.630),(.482,.715),(.525,.761),(.577,.784),(.632,.768),(.669,.721),(.674,.534)]
+  # U-shaped stave, with a real open middle between the front and rear supports.
+  T=[(31+x,30+z) for x,z in L]+[(31+x,30+z) for x,z in [( .650,.534),(.645,.714),(.619,.743),(.576,.757),(.537,.738),(.505,.704),(.483,.626),(.483,.535),(.481,.522),(.457,.522)]]
+  loft(f'Raised U divider {j+1}',[[(x,Y,z) for x,z in T] for Y in (y-.016,y+.016)],2)
+ for j in (1,4):
+  y=51.782+j*.179+.0895
+  shift=.016 if j==1 else 0
+  # The face has a beveled turned-in rim and recessed center rather than a flat rectangle.
+  rings=[ring(31.468,31.674,30.532,30.907+shift,.033),ring(31.468,31.674,30.532,30.907+shift,.033),ring(31.481,31.660,30.553,30.892+shift,.030),ring(31.494,31.648,30.563,30.882+shift,.029)]
+  loft(f'Copper kitchen tray {j+1}',[[(x,Y+(z-30.54)*.095,z) for x,z in T] for Y,T in zip((y-.023,y-.004,y+.004,y-.007),rings)],3)
+  T=ring(31.500,31.643,30.570,30.872+shift,.027)
+  loft(f'Recessed tray insert {j+1}',[[(x,Y+(z-30.54)*.095,z) for x,z in T] for Y in (y-.008,y-.005)],4)
 def qa():
- V=sorted([o for o in S.objects if o.name.startswith(P)],key=lambda o:o.name);assert len(V)==2*len(sites)
- T=bvh(V,R);settled=height=clear=gap=0
- for o in V:
-  bm=bmesh.new();bm.from_mesh(o.data);assert all(e.is_manifold for e in bm.edges) and bm.calc_volume(signed=True)>.11,o.name;bm.free()
- for i,(x,y,h,w) in enumerate(sites):
-  z=ground(x,y);B,A=V[2*i:2*i+2]
-  assert 'needle crown' in B.name and 'russet limbs' in A.name
-  Z0=[v.co.z for v in A.data.vertices if math.hypot(v.co.x-x,v.co.y-y)<.43]
-  assert Z0 and min(Z0)<z-.23 and max(Z0)>z+.13*h,(i,x,y);settled+=1
-  q=max(v.co.z for v in B.data.vertices);assert .98*h<q-z<1.24*h,(i,q,z,h);height+=1
-  for dx,dy in ((0,0),(-.26,0),(.26,0),(0,.29),(0,-.29)):
-   p=O((x+dx,y+dy,z+4.0),(0,0,-1),4.15);assert not p or p[0][2]<z+.15,(i,p);clear+=1
- for x in (-146.12,-145.52,-144.74,-144.02,-143.28,-142.23,-141.61):
-  for y in (-74.6,-72.6,-70.6,-68.6,-66.6,-64.6,-62.6,-60.6,-58.6):
-   assert not T((x,y,34),(0,0,-1),24),(x,y);gap+=1
- return dict(stage='S450',closed_root_and_crown_groups=len(V),anchored_individual_pines=settled,valid_crown_height_profile_count=height,existing_surface_clearances=clear,unobstructed_open_break=gap,old_mesh_digest=digest())
+ O=bvh(old,R)
+ V=[o for o in S.objects if o.name.startswith(P)];T=bvh(V,R)
+ assert len(V)==17,len(V)
+ for ob in V:
+  bm=bmesh.new();bm.from_mesh(ob.data);assert all(e.is_manifold for e in bm.edges) and bm.calc_volume(signed=True)>5e-7,ob.name;bm.free()
+ bearings=aisle=worktop=dividers=0
+ for y in (51.78,51.96,52.14,52.32,52.50,52.68,52.85):
+  for x in (31.485,31.645):
+   q=O((x,y,30.482),(0,0,-1),.025);assert q and 'Deep upper plate shelf' in q[1],q
+   q=T((x,y,30.46),(0,0,1),.020);assert q and 'oak bearing' in q[1],q;bearings+=1
+ for y in (51.61,51.79,52.00,52.20,52.40,52.60,52.80,53.0):
+  for z in (29.91,30.05,30.28,30.501,30.66,30.80,31.02):
+   assert not T((30.82,y,z),(1,0,0),.57);aisle+=1
+  for x in (31.43,31.52,31.61):
+   q=O((x,y,30.085),(0,0,-1),.17);assert q and 'dry staging slab' in q[1],q
+   assert not T((x,y,30.170),(0,0,-1),.21);worktop+=1
+ for j in range(7):
+  y=51.782+j*.179
+  for x,z in ((31.468,30.611),(31.661,30.595)):
+   q=T((x,y-.025,z),(0,1,0),.05);assert q and 'Raised U divider' in q[1],q;dividers+=1
+ return dict(stage='S451',closed_rack_and_tray_parts=len(V),shelf_bearings=bearings,clear_front_samples=aisle,unchanged_lower_work_surface=worktop,divider_samples=dividers,old_mesh_digest=digest())
 d=digest()
 if not verify:build();bpy.context.view_layer.update()
-w=qa();assert w['old_mesh_digest']==d
+q=qa();assert d==q['old_mesh_digest']
 if not verify:
- S['S450 southwest pine woodland link']='Nine salt-wind-shaped pines in two staggered groups joining the southwest rise visually while keeping a broad open meadow break. Existing trees, ground, paths and glades unchanged.'
+ S['S451 hot tray rest']='Refectory dry upper shelf receives wall-side oak and bronze dividers separating six upright tray bays, above the unchanged serving surface.'
  bpy.context.preferences.filepaths.save_version=0;bpy.ops.wm.save_as_mainfile(filepath=str(out),compress=True)
-out.with_suffix('.json').write_text(json.dumps(w,indent=2)+'\n')
+out.with_suffix('.json').write_text(json.dumps(q,indent=2)+'\n')
