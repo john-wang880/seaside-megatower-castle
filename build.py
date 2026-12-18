@@ -1,9 +1,9 @@
-"""S449 meadow contour tools."""
+"""S450 meadow contour tools."""
 import bpy,bmesh,sys,math,array,struct,hashlib,json
 from pathlib import Path
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-S=bpy.context.scene;P='S449 | '
+S=bpy.context.scene;P='S450 | '
 
 def digest():
  h=hashlib.sha256()
@@ -34,95 +34,109 @@ def bvh(objs,bounds):
   q,_,i,_=T.ray_cast(Vector(p),Vector(d),s)
   return (tuple(round(v,6) for v in q),n[i]) if q else None
  return hit
-from math import sin,cos,pi,exp
+from random import Random
+from math import cos,sin,pi,tau
 out=Path(sys.argv[sys.argv.index('--')+1]);verify=sys.argv[-1]=='verify'
-R=((108.6,123.2),(11.1,25.1),(-5,8))
+R=((-175,-118),(-84,-46),(10,35))
 E=[o for o in S.objects if not o.name.startswith(P)]
-G=bvh([o for o in E if o.name.startswith(('V008 |','S363 |'))],R)
-W=bvh([o for o in E if o.name.startswith('S250 |')],((106.8,112.45),(15.6,18.95),(1.0,4.0)))
-BANDS=((112.53,7.16,14.67,1.53,.27,2.28),(113.08,6.20,21.60,1.31,-.35,2.12))
-def coords(i,u,v):
- x,l,y,b,t,H=BANDS[i]
- X=x+l*u+.12*sin(pi*v)+.19*v*v-.03*cos(4.9*v+.55*i)*sin(pi*u)
- hw=(.84+.13*sin(pi*u)+.13*sin(2.3*u+.62*i))
- Y=y+t*u+b*hw*v+.32*sin(4.6*u+.7*i)*u+.17*v*v*sin(6.6*u+i)
- return X,Y
-def old(x,y):return G((x,y,7),(0,0,-1),12)
-def ztop(i,u,v):
- X,Y=coords(i,u,v);q=old(X,Y)
- base=(1-u)**1.05*BANDS[i][5]-.17
- edge=.33*abs(v)**3+.28*abs(v)**6
- lead=.11*sin(12*pi*u+4.7*v+i)+.085*sin(4.7*pi*u+9.0*v)+.035*cos(14*u+15*v+i)
- # Two gently dipping bedding planes with asymmetric jointed steps.
- pitch=u+.06*sin(3.7*v+.24*i)+.035*v*v
- for s,d in ((.30,.025),(.61,.026),(.81,.029)):lead-=.091*(1+math.tanh((pitch-s)/d))
- zz=base-edge+lead
- if q and q[0][2]>.44:zz=min(zz,q[0][2]-.074+(.16*sin(2*pi*u))*(.61+.39*cos(pi*v)))
- return zz
+G=bvh([o for o in E if o.name.startswith('V002 | western headland')],R)
+O=bvh([o for o in E if not o.name.startswith(('V002 |','S104 | old meadow'))],R)
+sites=[(-164.7,-67.9,6.4,1.9),(-160.5,-75.1,7.1,2.4),(-157.8,-65.5,4.2,1.52),(-153.4,-70.2,6.6,2.0),(-150.2,-65.0,4.5,1.61),(-137.7,-66.2,5.4,1.8),(-133.2,-61.7,6.8,2.21),(-129.4,-57.3,5.4,1.76),(-125.2,-59.2,3.35,1.34)]
+def ground(x,y):
+ p=G((x,y,33),(0,0,-1),23);assert p,(x,y);return p[0][2]
 def build():
- C=bpy.data.collections.new(P+'Eastern slate pools | exterior wave-planed shoulders and open gutter');S.collection.children.link(C)
+ C=bpy.data.collections.new(P+'Southwest woodland link | Scots pines framing the old open break');S.collection.children.link(C)
+ colors=(('Dark lower bark',(.192,.137,.106)),('Warm ridged bark',(.316,.213,.132)),('Sunburnt russet upper bark',(.422,.254,.145)),('Deep pine shade',(.112,.214,.173)),('Cobalt green needle pad',(.167,.308,.254)),('Wind-facing needle tips',(.233,.385,.312)),('Sage outer new shoots',(.318,.420,.291)),('Damp inner green',(.127,.260,.202)))
  M=[]
- for n,c in [('Open-water dark submerged stone',(.121,.187,.209)),('Blue wet slate',(.176,.265,.283)),('Deep charcoal band',(.237,.308,.317)),('Satin grey slate',(.315,.376,.373)),('Dull lilac slate',(.325,.361,.377)),('Raised weather edge',(.420,.445,.416)),('Pale quartz seam',(.555,.538,.472)),('Oxidized dark ochre seam',(.344,.261,.208))]:
-  m=bpy.data.materials.new(P+n);m.diffuse_color=(*c,1);m.use_nodes=True;p=m.node_tree.nodes.get('Principled BSDF');p.inputs['Base Color'].default_value=(*c,1);p.inputs['Roughness'].default_value=.74;M.append(m)
- for i in range(2):
-  U,V=75,31;N=(U+1)*(V+1);a=V+1;Pts=[];F=[];K=[]
-  for layer in (0,1):
-   for j in range(U+1):
-    u=j/U
-    for k in range(V+1):
-     v=2*k/V-1;X,Y=coords(i,u,v)
-     zz=ztop(i,u,v) if layer else -2.42+.25*u+.089*sin(v*pi+i)
-     Pts.append((X,Y,zz))
-  for j in range(U):
-   for k in range(V):
-    x=j*a+k;y=x+a;u=(j+.5)/U;v=2*(k+.5)/V-1
-    F.extend(((x,x+1,y+1,y),(N+x,N+y,N+y+1),(N+x,N+y+1,N+x+1)))
-    z=ztop(i,u,v);t=9.4*u+.39*v+.21*sin(4.1*v)+.35*i;line=t-math.floor(t)
-    k0=1 if z<-.12 else 2 if z<.27 else 6 if line<.10 and z>.34 else 7 if .11<line<.18 and i==0 else (3,4,5,3)[int(t//1)%4]
-    K.extend((0,k0,k0))
-  L=list(range(a))+[j*a+V for j in range(1,U+1)]+[U*a+k for k in range(V-1,-1,-1)]+[j*a for j in range(U-1,0,-1)]
-  for x,y in zip(L,L[1:]+L[:1]):F.append((x,y,y+N,x+N));K.append(1 if min(Pts[x+N][2],Pts[y+N][2])>.02 else 0)
-  n=P+f'{"South" if i==0 else "North"} | low wave-cut shoulder with parallel bedding'
-  me=bpy.data.meshes.new(n);me.from_pydata(Pts,[],F);me.update()
+ for n,c in colors:
+  m=bpy.data.materials.new(P+n);m.diffuse_color=(*c,1);m.use_nodes=True;p=m.node_tree.nodes.get('Principled BSDF');p.inputs['Base Color'].default_value=(*c,1);p.inputs['Roughness'].default_value=.83;M.append(m)
+ def save(name,A):
+  V,F,K=A;me=bpy.data.meshes.new(P+name);me.from_pydata(V,[],F);me.update()
   for m in M:me.materials.append(m)
   for p,k in zip(me.polygons,K):p.material_index=k
   bm=bmesh.new();bm.from_mesh(me);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(me);bm.free()
-  ob=bpy.data.objects.new(n,me);C.objects.link(ob)
+  o=bpy.data.objects.new(P+name,me);C.objects.link(o)
+ def stem(A,pts,rs,sides,i,upper=False):
+  V,F,K=A;c=len(V);L=len(pts);N=sides
+  for j,(q,r) in enumerate(zip(pts,rs)):
+   t=(pts[min(j+1,L-1)]-pts[max(j-1,0)]).normalized();U=t.cross(Vector((.61,.78,.017))).normalized();W=t.cross(U)
+   for k in range(N):
+    a=tau*k/N;rr=r*(1+.15*sin(3*a+i+.3*j)+.08*cos(5*a-.4*j))
+    V.append(tuple(q+rr*(cos(a)*U+sin(a)*W)))
+  F.append(tuple(range(c,c+N)));K.append(0)
+  for j in range(L-1):
+   for k in range(N):
+    a=c+j*N+k;b=c+j*N+(k+1)%N
+    F.append((a,b,b+N,a+N));K.append(2 if (upper or j>=3) and (i+k+j)%5 in (0,2) else 0 if (i+k)%4==1 else 1)
+  c+=N*(L-1);F.append(tuple(range(c,c+N)));K.append(2)
+ def pad(A,p,L,W,H,angle,index,rng):
+  V,F,K=A;c=len(V);N=13;rows=6;U=Vector((cos(angle),sin(angle),0));B=Vector((-sin(angle),cos(angle),0));Z=Vector((0,0,1))
+  V.append(tuple(p-Z*H*.83-U*L*.08))
+  for j in range(1,rows):
+   t=pi*j/rows
+   for k in range(N):
+    a=tau*k/N;r=1+.085*sin(3*a+index)+.12*cos(5*a-j)+rng.uniform(-.07,.07)
+    x=L*(r*sin(t)*cos(a)+.16*(j/rows-.35));y=W*r*sin(t)*sin(a);z=H*(-cos(t)+.085*cos(a*3+j)+.103*sin(a+index))
+    V.append(tuple(p+x*U+y*B+z*Z))
+  V.append(tuple(p+Z*H*1.14+U*L*.16))
+  for k in range(N):
+   q=(k+1)%N;F.append((c,c+1+k,c+1+q));K.append(3)
+   for j in range(rows-2):
+    a=c+1+j*N;F.extend(((a+k,a+q,a+q+N),(a+k,a+q+N,a+k+N)))
+    M0=(3,7,4,7,4) if j<2 else (4,5,4,5,6,5)
+    K.extend((M0[(k//2+j+index)%len(M0)],)*2)
+   a=c+1+(rows-2)*N;F.append((a+k,a+q,len(V)-1));K.append(5 if (index+k)%4 else 6)
+ for i,(x,y,h,w) in enumerate(sites):
+  rng=Random(450078+i*31);g=ground(x,y);A=([],[],[]);B=([],[],[])
+  wind=Vector((.84,.54,.0));side=Vector((-.54,.84,0));Z=Vector((0,0,1));o=Vector((x,y,g))
+  def P0(t):
+   return o+Z*h*t+wind*(h*(.055*t+.17*t*t))+side*(.16*sin(5.2*t+i)*sin(pi*t))
+  r0=h*.037
+  P1=[o-Z*.34]+[P0(t) for t in (.07,.22,.42,.62,.82,1.0)]
+  stem(A,P1,[r0*t for t in (1.36,1.13,1.01,.70,.48,.27,.08)],12,i)
+  for k in range(4):
+   a=k*tau/4+i*.34;D=Vector((cos(a),sin(a),0));L=rng.uniform(.49,.94);q=o+D*L;q.z=ground(q.x,q.y)
+   p=o+D*(L*.39);p.z=ground(p.x,p.y)+.07
+   stem(A,[o+Z*.022,p,q-Z*.15],[r0*.55,r0*.25,r0*.055],8,k+i)
+  def canopy(p,a,s,j):
+   pad(B,p,s*.68,s*.44,s*.29,a,j,rng)
+   for k in range(4):
+    aa=a+k*2.399963+j*.21;D=Vector((cos(aa),sin(aa),0));zz=s*rng.uniform(.025,.19)
+    p0=p+D*s*rng.uniform(.29,.53)+Z*zz
+    pad(B,p0,s*rng.uniform(.32,.49),s*rng.uniform(.19,.31),s*rng.uniform(.15,.30),aa,j+k+1,rng)
+  for j in range(9):
+   t=.43+.051*j;angle=j*2.399963+i*.714;s=rng.uniform(.83,1.13)*w*(1-.50*(t-.43)/.41)
+   if j<3:s*=.89
+   D=Vector((cos(angle),sin(angle),0));Q=P0(t);q=Q+(D*.64+wind*.22)*s+Z*h*.078;e=q+(D*.40+wind*.17)*s+Z*h*.083
+   stem(A,[Q,q,e],[r0*(.42-.024*j),r0*.17,r0*.033],8,j+i,True)
+   for sign in (-1,1):
+    v=Vector((-D.y*sign,D.x*sign,0));u=q.lerp(e,.57)+(v*.29+wind*.30)*s+Z*h*.089
+    stem(A,[q,q.lerp(u,.56)+Z*h*.024,u],[r0*.14,r0*.088,r0*.019],7,j,True)
+    canopy(u+Z*.028,angle+sign*.31,s*.58,j)
+   canopy(e+Z*h*.025,angle,s*.69,j)
+  canopy(P0(1.0),i*.53,w*.76,15)
+  save(f'{i+1:02d} | swept upright and stepped russet limbs',A);save(f'{i+1:02d} | flat irregular wind-pruned needle crown',B)
 def qa():
- N=[o for o in S.objects if o.name.startswith(P)];assert len(N)==2
- T=bvh(N,R);stats=[];seas=pools=0
- for o in N:
-  bm=bmesh.new();bm.from_mesh(o.data);assert all(e.is_manifold for e in bm.edges) and bm.calc_volume(signed=True)>23.0,o.name;bm.free()
- for i in range(2):
-  fit=coast=rock=0
-  for u in (.08,.16,.26,.35,.45,.57,.68,.77,.86,.93):
-   for v in (-.78,-.60,-.42,-.24,0,.22,.44,.61,.77):
-    x,y=coords(i,u,v);t=T((x,y,7),(0,0,-1),12)
-    near=[ztop(i,j/75,2*k/31-1) for j in range(int(u*75)-1,int(u*75)+3) for k in range(int((v+1)*15.5)-1,int((v+1)*15.5)+3)]
-    assert t and min(near)-.02<t[0][2]<max(near)+.02,(i,u,v,t,min(near),max(near))
-    fit+=1;q=old(x,y)
-    if q and q[0][2]>.75:
-     if q[0][2]>1.36:assert t[0][2]<q[0][2]+.145,(i,u,v,t,q)
-     if q[0][2]>t[0][2]:rock+=1
-    if not q and t[0][2]>-.26:coast+=1
-  assert coast>=8 and rock>=5,(i,coast,rock)
-  stats.append(dict(shoulder=i+1,sculpted_bedding_samples=fit,offboard_wave_bench_samples=coast,old_rock_exposed_samples=rock))
- for x0,x1,y0,y1 in ((107.38,109.72,16.42,18.18),(110.76,111.96,16.30,17.31)):
-  for j in range(6):
-   for k in range(5):
-    x=x0+(x1-x0)*(j+.24)/6;y=y0+(y1-y0)*(k+.35)/5
-    p=W((x,y,4),(0,0,-1),2.1)
-    if not p or 'retained water' not in p[1]:continue
-    assert not T((x,y,7),(0,0,-1),12),(x,y);pools+=1
- assert pools>40
- for y in (11.35,11.82,12.12,17.84,18.44,19.11,19.69,23.48,24.17):
-  for x in (112.9,113.6,114.45,115.73,116.91,117.4,118.15,119.35,120.05,121.10,121.85):
-   assert not T((x,y,7),(0,0,-1),12),(x,y);seas+=1
- return dict(stage='S449',closed_shoreline_bodies=len(N),topographic_surveys=stats,retained_pool_water_samples=pools,unchanged_open_water_or_gap_samples=seas,old_mesh_digest=digest())
+ V=sorted([o for o in S.objects if o.name.startswith(P)],key=lambda o:o.name);assert len(V)==2*len(sites)
+ T=bvh(V,R);settled=height=clear=gap=0
+ for o in V:
+  bm=bmesh.new();bm.from_mesh(o.data);assert all(e.is_manifold for e in bm.edges) and bm.calc_volume(signed=True)>.11,o.name;bm.free()
+ for i,(x,y,h,w) in enumerate(sites):
+  z=ground(x,y);B,A=V[2*i:2*i+2]
+  assert 'needle crown' in B.name and 'russet limbs' in A.name
+  Z0=[v.co.z for v in A.data.vertices if math.hypot(v.co.x-x,v.co.y-y)<.43]
+  assert Z0 and min(Z0)<z-.23 and max(Z0)>z+.13*h,(i,x,y);settled+=1
+  q=max(v.co.z for v in B.data.vertices);assert .98*h<q-z<1.24*h,(i,q,z,h);height+=1
+  for dx,dy in ((0,0),(-.26,0),(.26,0),(0,.29),(0,-.29)):
+   p=O((x+dx,y+dy,z+4.0),(0,0,-1),4.15);assert not p or p[0][2]<z+.15,(i,p);clear+=1
+ for x in (-146.12,-145.52,-144.74,-144.02,-143.28,-142.23,-141.61):
+  for y in (-74.6,-72.6,-70.6,-68.6,-66.6,-64.6,-62.6,-60.6,-58.6):
+   assert not T((x,y,34),(0,0,-1),24),(x,y);gap+=1
+ return dict(stage='S450',closed_root_and_crown_groups=len(V),anchored_individual_pines=settled,valid_crown_height_profile_count=height,existing_surface_clearances=clear,unobstructed_open_break=gap,old_mesh_digest=digest())
 d=digest()
 if not verify:build();bpy.context.view_layer.update()
 w=qa();assert w['old_mesh_digest']==d
 if not verify:
- S['S449 eastern slate pool shoulders']='Two tide-worn, layered rock shoulders broaden the pool outflow coast while leaving an open water gutter and the two existing inset pools intact.'
+ S['S450 southwest pine woodland link']='Nine salt-wind-shaped pines in two staggered groups joining the southwest rise visually while keeping a broad open meadow break. Existing trees, ground, paths and glades unchanged.'
  bpy.context.preferences.filepaths.save_version=0;bpy.ops.wm.save_as_mainfile(filepath=str(out),compress=True)
 out.with_suffix('.json').write_text(json.dumps(w,indent=2)+'\n')
