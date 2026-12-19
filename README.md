@@ -1,4 +1,4 @@
-# S489 · Carved head over the three refectory dispatch bays
-A fitted stone canopy joins the three existing service arches. Stacked bowls, a wave and a barley stem appear in separate green ceramic fields above the counter. The wall-founded header leaves the worktop and the clear face of every arched bay untouched.
+# S490 · Low hazel fringe against the north-headland wind
+Two loose clumps of eight low hazels pick out the edge between established beech stands and exposed rock. The rooted stems are swept leeward, and each branch network supports modeled cupped leaf clusters. The glade gap and older trees still read separately. No existing ground or vegetation is changed.
 
-QA verifies seating against the original crosshall wall, existing service volume and closed meshes, and the original scene digest. Restore using `python restore.py <exact S488 candidate.blend> <empty output directory>` and verify in Blender 5.2.3.
+QA checks original ground seats, separation from established trees, the glade gap, manifold geometry and exact preservation of prior objects. Restore with `python restore.py <exact S489 candidate.blend> <empty output directory>` and use Blender 5.2.3 for native and visual checks.

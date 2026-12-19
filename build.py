@@ -1,9 +1,9 @@
-"""S489 domestic dispatch stone canopy and ceramic signs."""
+"""S490: north headland wind-laid hazel understorey."""
 import bpy,bmesh,sys,math,array,struct,hashlib,json
 from pathlib import Path
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-S=bpy.context.scene;P='S489 | '
+S=bpy.context.scene;P='S490 | '
 
 def digest():
  h=hashlib.sha256()
@@ -34,81 +34,108 @@ def bvh(objs,bounds):
   q,_,i,_=T.ray_cast(Vector(p),Vector(d),s)
   return (tuple(round(v,6) for v in q),n[i]) if q else None
  return hit
-from math import sin,cos,pi
+from math import sin,cos,pi,sqrt
+from random import Random
 out=Path(sys.argv[sys.argv.index('--')+1]);verify='verify' in sys.argv
-R=((26.4,31.17),(52.84,53.77),(29,32.08))
+R=((-188,-170),(135,150),(39,57))
 old=[o for o in S.objects if not o.name.startswith(P)]
-wall=bvh([o for o in old if o.name=='S89 | south rooms crosshall wall end'],R)
-XA=(26.55,27.99,29.51,31.066); X=(27.27,28.75,30.27)
+G=bvh([o for o in old if o.name.startswith('V002 | western headland')],R)
+oldplants=bvh([o for o in old if o.name.startswith(('S416 |','S246 |','S88 | tree '))],R)
+def ground(x,y):
+ h=G((x,y,56),(0,0,-1),16.95);assert h,(x,y);return h[0][2]
+trees=[(-183.80,139.81,1.42),(-182.57,141.25,1.63),(-184.16,142.80,1.28),(-181.92,143.29,1.46),
+       (-177.23,141.07,1.34),(-175.82,141.58,1.47),(-174.34,143.12,1.52),(-176.36,144.48,1.19)]
 def build():
- C=bpy.data.collections.new(P+'Refectory dispatch | stone head and ceramic signs');S.collection.children.link(C);M=[]
- for n,c in [('Shell-lime dressed ashlar',(.575,.499,.371)),('Bevel cream',(.678,.599,.467)),('Gray-blue recessed cover',(.325,.424,.424)),('Marine green enamel',(.206,.417,.365)),('Light cream clay',(.733,.682,.524)),('Oxidized copper',(.557,.364,.202)),('Deep shadow seam',(.242,.260,.218))]:
-  m=bpy.data.materials.new(P+n);m.diffuse_color=(*c,1);m.use_nodes=True;s=m.node_tree.nodes.get('Principled BSDF');s.inputs['Base Color'].default_value=(*c,1);s.inputs['Roughness'].default_value=.43 if n.endswith('enamel') else .77;M.append(m)
- def obj(n,V,F,K):
+ C=bpy.data.collections.new(P+'North headland | low hazel edge');S.collection.children.link(C);M=[]
+ for n,c,r in [('Mottled warm bark',(.232,.174,.106),.88),('Pale younger stems',(.354,.273,.161),.84),('Leaf interior dark green',(.194,.293,.121),.85),('Leaf satin moss',(.302,.408,.174),.82),('Leaf yellow-green',(.448,.487,.202),.83),('Leaf copper tips',(.536,.341,.144),.88),('Ginger leaf vein',(.566,.416,.202),.88),('Darker sheltered foliage',(.222,.340,.142),.87)]:
+  m=bpy.data.materials.new(P+n);m.diffuse_color=(*c,1);m.use_nodes=True;s=m.node_tree.nodes.get('Principled BSDF');s.inputs['Base Color'].default_value=(*c,1);s.inputs['Roughness'].default_value=r;M.append(m)
+ def pack(n,V,F,K):
   n=P+n;me=bpy.data.meshes.new(n);me.from_pydata(V,[],F)
   for m in M:me.materials.append(m)
   for f,k in zip(me.polygons,K):f.material_index=k
   b=bmesh.new();b.from_mesh(me);bmesh.ops.recalc_face_normals(b,faces=list(b.faces));b.to_mesh(me);b.free();o=bpy.data.objects.new(n,me);C.objects.link(o)
- def prism(n,A,y0,y1,j,k=None,axis='y'):
-  L=len(A);V=[(u,y,v) if axis=='y' else (y,u,v) for y in (y0,y1) for u,v in A]
-  F=[tuple(range(L-1,-1,-1)),tuple(range(L,2*L))]+[(i,(i+1)%L,(i+1)%L+L,i+L) for i in range(L)]
-  obj(n,V,F,[j,j]+[j if k is None else k]*L)
- def rect(n,x0,x1,z0,z1,y0,y1,j,k=None,r=.019):
-  A=[(x0+r,z0),(x1-r,z0),(x1,z0+r),(x1,z1-r),(x1-r,z1),(x0+r,z1),(x0,z1-r),(x0,z0+r)]
-  prism(n,A,y0,y1,j,k)
- rect('Continuous stone header bedding',26.512,31.104,31.426,31.942,53.383,53.719,0,1)
- rect('Continuous cut shoulder of cornice',26.485,31.125,31.877,31.984,53.265,53.715,1,0)
- rect('Under-cut lower cornice edge',26.503,31.107,31.471,31.543,53.287,53.418,1,0)
- rect('Lower shallow shadow line',26.536,31.074,31.533,31.558,53.285,53.394,6,6,.007)
- rect('Upper continuous glazed seam',26.518,31.091,31.852,31.885,53.302,53.424,3,5,.006)
- for i,x in enumerate(XA):
-  A=[(53.242,31.511),(53.273,31.563),(53.455,31.589),(53.691,31.561),(53.711,31.498),(53.696,31.393),(53.505,31.385),(53.448,31.419),(53.363,31.431),(53.319,31.485)]
-  prism(f'Side corbel seat {i}',A,x-.056,x+.056,0,1,'x')
-  rect(f'Beveled upright with inlay seat {i}',x-.060,x+.060,31.532,31.882,53.31,53.401,0,1)
-  prism(f'Inlaid bronze upright notch {i}',[(x-.017,31.718),(x,31.676),(x+.017,31.718),(x,31.760)],53.304,53.316,5)
- def stroke(n,pts,w,dep,j):
-  for s,((a,b),(c,d)) in enumerate(zip(pts,pts[1:])):
-   L=((c-a)**2+(d-b)**2)**.5;u=-(d-b)/L*w;v=(c-a)/L*w
-   prism(n+' '+str(s),[(a+u,b+v),(c+u,d+v),(c-u,d-v),(a-u,b-v)],dep,dep+.009,j)
- for i,(x,x0,x1) in enumerate(zip(X,XA,XA[1:])):
-  rect(f'Framed ashlar panel {i}',x0+.09,x1-.088,31.566,31.843,53.352,53.395,2,1)
-  rect(f'Fitted enamel sign field {i}',x-.218,x+.218,31.593,31.813,53.321,53.36,3,5,.030)
-  z=31.704
-  if i==0:
-   for d in (-.034,.026):
-    stroke('Stacked bowl relief',[(x-.105,z+d+.027),(x-.073,z+d-.009),(x-.037,z+d-.025),(x+.037,z+d-.025),(x+.073,z+d-.009),(x+.105,z+d+.027)],.008,53.305,4)
-  elif i==1:
-   for d in (-.025,.027):
-    stroke('Wave relief',[(x+u*.030,z+d+.018*sin(u*1.1)) for u in range(-4,5)],.007,53.305,4)
-  else:
-   stroke('Grain center stem',[(x,z-.078),(x,z+.076)],.007,53.306,4)
-   for q in range(3):
-    for s in (-1,1):
-     b=z-.049+.047*q
-     prism(f'Barley kernel {q}-{s}',[(x,b),(x+s*.032,b+.007),(x+s*.053,b+.032),(x+s*.024,b+.029)],53.304,53.316,4,5)
+ for i,(x,y,H) in enumerate(trees):
+  g=ground(x,y);rng=Random(49033+i);wood=[[],[],[]];leaves=[[],[],[]]
+  def tube(pts,radii,n,j):
+   V,F,K=wood;off=len(V)
+   for l,(p,r) in enumerate(zip(pts,radii)):
+    ax=(pts[min(l+1,len(pts)-1)]-pts[max(l-1,0)]).normalized()
+    u=ax.cross(Vector((0,0,1))).normalized()
+    if u.length<.1:u=ax.cross(Vector((0,1,0))).normalized()
+    v=ax.cross(u).normalized()
+    for s in range(n):
+     q=2*pi*s/n;V.append(tuple(p+r*(u*cos(q)+v*sin(q))*(1+.06*cos(3*q+i))))
+   F.append(tuple(off+j for j in range(n-1,-1,-1)));K.append(j)
+   for l in range(len(pts)-1):
+    for s in range(n):
+     p=off+l*n;ns=(s+1)%n;F.append((p+s,p+ns,p+n+ns,p+n+s));K.append(j)
+   F.append(tuple(off+(len(pts)-1)*n+j for j in range(n)));K.append(j)
+  def leaf(p,a,L,W,j):
+   V,F,K=leaves;n=len(V)
+   U=Vector((cos(a),sin(a),.22*sin(2*a+i))).normalized()
+   B=Vector((-sin(a),cos(a),.42*sin(a+i))).normalized()
+   Z=U.cross(B).normalized()
+   shape=[(-.49,0),(-.34,-.30),(-.14,-.44),(.08,-.50),(.28,-.36),(.49,0),(.26,.34),(.08,.49),(-.16,.42),(-.36,.29)]
+   for layer in (-.002,.002):
+    V.extend(tuple(p+u*L*U+v*W*B+Z*(layer-.011*abs(v))) for u,v in shape)
+    V.append(tuple(p+Z*(layer+.012)))
+   for l in range(10):
+    k=(l+1)%10
+    F.extend([(l+n,k+n,10+n),(k+n+11,l+n+11,21+n),(l+n,l+n+11,k+n+11,k+n)])
+    K.extend([j,3 if l<5 else j,2])
+  root=Vector((x,y,g-.17))
+  for t in range(5):
+   a=t*2.4+.34*i;L=.17+.035*t;ex=x+L*cos(a);ey=y+L*sin(a)
+   tube([root,Vector((x+.48*L*cos(a),y+.48*L*sin(a),g+.026)),Vector((ex,ey,ground(ex,ey)-.026))],[.041,.027,.007],8,0)
+  for s in range(7):
+   a=s*2.39996+.51*i;u=Vector((cos(a),sin(a),0));n=Vector((-sin(a),cos(a),0));r=rng.uniform(.48,.84);h=H*rng.uniform(.64,1.0)
+   A=Vector((x+.033*cos(a),y+.033*sin(a),g-.105));B=A+.31*r*u+Vector((.14,-.08,.47*h));D=A+r*u+Vector((.35,-.23,h))
+   tube([A,A+(B-A)*.48,B,B+(D-B)*.48,D],[.037,.031,.022,.013,.004],8,0 if s%3 else 1)
+   for l in range(5):
+    b=.18+.16*l;P1=B+(D-B)*b
+    sign=(-1)**l
+    Q=P1+u*(.18+.10*rng.random())+n*(sign*rng.uniform(.12,.29))+Vector((.10,-.06,rng.uniform(.14,.27)))
+    T=P1+(Q-P1)*.52+Vector((0,0,.043))
+    tube([P1,T,Q],[.014,.009,.003],6,1)
+    for j in range(17):
+     v=rng.uniform(.09,1.07);w=Vector((rng.uniform(-.14,.19),rng.uniform(-.14,.15),rng.uniform(-.095,.093)))
+     pp=P1+(Q-P1)*v+w
+     leaf(pp,a+j*2.39996,rng.uniform(.103,.234),rng.uniform(.066,.148),rng.choices([2,3,4,5,7],[3,6,4,1,5])[0])
+  pack(f'Hazel {i+1:02} seated roots and wind-laid forks',*wood)
+  pack(f'Hazel {i+1:02} layered cupped leaf fans',*leaves)
 def qa():
- obs=[o for o in S.objects if o.name.startswith(P)]; assert len(obs)==56,len(obs)
+ obs=[o for o in S.objects if o.name.startswith(P)];assert len(obs)==16
  for o in obs:
   b=bmesh.new();b.from_mesh(o.data);assert all(e.is_manifold and e.is_contiguous and e.calc_length()>1e-6 for e in b.edges) and b.calc_volume(signed=True)>1e-9,o.name;b.free()
   for v in o.data.vertices:
-   x,y,z=v.co;assert 26.47<x<31.14 and 53.23<y<53.726 and 31.381<z<31.990,(o.name,tuple(v.co))
- h=bvh(obs,R);a=b=0
- for i in range(73):
-  x=26.54+.062*i
-  for z in (31.60,31.72,31.83,31.91):
-   p=wall((x,53.05,z),(0,1,0),.71); k=h((x,53.05,z),(0,1,0),.71)
-   assert p and k and abs(p[0][1]-53.7)<.003 and k[0][1]<p[0][1],(x,z,p,k);a+=1
- for xx in X:
-  for i in range(25):
-   x=xx-.45+.0375*i
-   for j in range(23):
-    z=29.947+j*.062
-    assert not h((x,52.88,z),(0,1,0),.85),(x,z);b+=1
- return dict(stage='S489',three_service_bays=3,closed_meshes=len(obs),old_wall_bearing_rays=a,clear_service_bay_rays=b,old_mesh_digest=digest())
+   x,y,z=v.co;assert -185.53<x<-172.5 and 138.2<y<146.1 and 42<z<51.5,(o.name,tuple(v.co))
+ low=high=free=0
+ for i,(x,y,s) in enumerate(trees):
+  g=ground(x,y)
+  H=bvh([o for o in obs if f'Hazel {i+1:02} ' in o.name],R)
+  for j in range(25):
+   t=j*pi*.08
+   xx=x+.023*cos(t);yy=y+.023*sin(t);k=H((xx,yy,g-.26),(0,0,1),.45)
+   assert k and k[0][2]<g-.014,(i,j,k);low+=1
+  for k in range(13):
+   xx=x-.7+k*.13
+   for j in range(12):
+    yy=y-.72+j*.13
+    p=H((xx,yy,g+2.4),(0,0,-1),2.7)
+    q=oldplants((xx,yy,g+2.4),(0,0,-1),2.7)
+    if p and p[0][2]>g+.66:
+     assert not q or q[0][2]<g-.12,(i,xx,yy,p,q);high+=1
+ H=bvh(obs,R)
+ for j in range(52):
+  y=137.8+j*.165
+  for x in (-180.00,-179.74,-179.51,-179.29):
+   g=ground(x,y);assert not H((x,y,g+3),(0,0,-1),3.4),(x,y);free+=1
+ assert high>400
+ return dict(stage='S490',hazels=8,cupped_leaves=4760,root_checks=low,independent_canopy_samples=high,open_gap_samples=free,existing_mesh_digest=digest())
 d=digest()
 if not verify:build();bpy.context.view_layer.update()
-q=qa();assert d==q['old_mesh_digest']
+q=qa();assert d==q['existing_mesh_digest']
 if not verify:
- S['S489 Refectory dispatch canopy']='One continuous carved stone head unifies existing service bays. Three inset ceramic motifs distinguish them without occupying the worktop or restricting the existing openings.'
+ S['S490 North headland hazel fringe']='Eight low hazels in two loose clumps between the older beech stands, sheared leeward. An open lane through the glade, old trees, ground and outcrops all remain.'
  bpy.context.preferences.filepaths.save_version=0;bpy.ops.wm.save_as_mainfile(filepath=str(out),compress=True)
 out.with_suffix('.json').write_text(json.dumps(q,indent=2)+'\n')
