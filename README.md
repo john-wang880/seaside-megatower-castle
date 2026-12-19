@@ -1,4 +1,4 @@
-# S479 — East wash-bay linen rail
-A pin-fastened bronze bar and a folded indigo-striped flax towel sit on a blue faience backplate keyed into the rear ashlar. The towel is a continuous closed cloth solid with visible front and rear folds, contrasting selvedges, and a woven border. This precedes the basin line without covering the draw-off, cup rack, rinsing bridge, or working approach. All older meshes are preserved.
+# S480 · Three split shoulders below the north alder line
+Three asymmetric shale shoulders make a folded 17.37 m transition from the high alder bank to the older slope slumps. Narrow bands expose differing layers on the seaward face; turf tongues taper into the original ground. Two open cuts keep the shoulders from becoming a continuous barrier. The older slope, slump aprons and alder bases remain intact. This is static sculpted terrain rather than a fluid or erosion simulation.
 
-Build and validate with the same Blender version recorded in the manifest. The before and after PNGs share a camera, framing, and shading. To restore, run `python restore.py <exact S478 candidate.blend> <empty output directory>`; the script checks the ordered split objects and verifies both the native candidate and its standalone archive.
+Build and reopen with the same Blender release. QA tests the terrain bearings, buried outer edges and both breaks, and checks that the original geometry is unchanged. Both previews share the same orthographic camera. The backup restores with `python restore.py <exact S479 candidate.blend> <empty output directory>`.

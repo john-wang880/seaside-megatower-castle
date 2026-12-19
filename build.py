@@ -1,9 +1,9 @@
-"""S479 meadow contour tools."""
+"""S480 meadow contour tools."""
 import bpy,bmesh,sys,math,array,struct,hashlib,json
 from pathlib import Path
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-S=bpy.context.scene;P='S479 | '
+S=bpy.context.scene;P='S480 | '
 
 def digest():
  h=hashlib.sha256()
@@ -34,103 +34,98 @@ def bvh(objs,bounds):
   q,_,i,_=T.ray_cast(Vector(p),Vector(d),s)
   return (tuple(round(v,6) for v in q),n[i]) if q else None
  return hit
-from math import pi,sin,cos
+from math import sin,cos,pi
 out=Path(sys.argv[sys.argv.index('--')+1]);verify='verify' in sys.argv
-R=((28.86,31.34),(42.13,43.49),(29.79,31.26))
+R=((-193,-172),(150.4,157.2),(31,56))
 old=[o for o in S.objects if not o.name.startswith(P)]
+G=bvh([o for o in old if o.name.startswith('V002 | western headland')],R)
+oldfields=bvh([o for o in old if o.name.startswith(('S426 |','S472 |','S246 |'))],R)
+def ground(x,y):
+ h=G((x,y,55),(0,0,-1),24)
+ assert h,(x,y);return h[0][2]
+def mix(a,b,t):return (1-t)*a+b*t
+def linear(Q,t):
+ for (a,v),(b,w) in zip(Q,Q[1:]):
+  if t<=b:return mix(v,w,(t-a)/(b-a))
+ return Q[-1][1]
+lobes=[
+ (-191.40,-187.85,152.52,.88,.98,[(0,0),(.16,.85),(.42,1.15),(.67,.88),(.88,1.02),(1,0)]),
+ (-186.72,-181.63,153.38,1.54,1.31,[(0,0),(.15,.89),(.42,1.38),(.55,1.33),(.69,.98),(.82,1.22),(1,0)]),
+ (-181.01,-174.03,154.49,1.63,1.23,[(0,0),(.18,1.12),(.36,1.32),(.48,1.02),(.58,1.42),(.84,.94),(1,0)])
+]
+N=120;M=36
+def point(j,t,v):
+ a,b,c,w,H,key=lobes[j];x=mix(a,b,t)
+ taper=sin(pi*t)**.64;center=c+(.17+.05*j)*sin(2*pi*t-.65)+.27*(t-.5)
+ center+=.13*sin(6*pi*t+.7*j)*taper
+ width=.27+w*taper*(1+.14*cos(t*9-1.1*j));y=center+v*width*(1 if v>=0 else .86)
+ p=linear([(-1,0),(-.81,.09),(-.63,.26),(-.48,.52),(-.30,.81),(-.09,1),(.13,.91),(.28,.77),(.38,.455),(.51,.425),(.64,.19),(.76,.151),(.84,.074),(1,0)],v)
+ cut=sum(depth*math.exp(-((t-t0-.055*v)/q)**2) for t0,q,depth in ((.31,.027,.27),(.66,.018,.32),(.85,.023,.19)))
+ dz=H*linear(key,t)*p*(1-min(.52,cut))+.078*taper*(1-v*v)*(sin(t*77+v*8+j)+.34*cos(t*93-v*19))-.076
+ return x,y,ground(x,y),dz
 def build():
- C=bpy.data.collections.new(P+'Wash bay | folded linen and bronze peg rail');S.collection.children.link(C)
- palette=[('Lime bedding',(.418,.361,.283),.82,0),('Honey oak',(.285,.130,.052),.64,0),('Chased bronze',(.58,.33,.11),.38,.56),('Dark blue faience',(.079,.243,.284),.39,0),('Oyster clay',(.62,.55,.39),.6,0),('Undyed flax linen',(.68,.53,.33),.9,0),('Indigo woven border',(.098,.208,.285),.94,0),('Ochre woven selvedge',(.66,.386,.156),.91,0)]
- M=[]
- for n,c,r,m in palette:
-  a=bpy.data.materials.new(P+n);a.diffuse_color=(*c,1);a.use_nodes=True;s=a.node_tree.nodes.get('Principled BSDF');s.inputs['Base Color'].default_value=(*c,1);s.inputs['Roughness'].default_value=r;s.inputs['Metallic'].default_value=m;M.append(a)
- def obj(n,v,f,inds):
-  n=P+n;me=bpy.data.meshes.new(n);me.from_pydata(v,[],f)
-  for m in M:me.materials.append(m)
-  for p,i in zip(me.polygons,inds):p.material_index=i
-  bm=bmesh.new();bm.from_mesh(me);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(me);bm.free()
-  ob=bpy.data.objects.new(n,me);C.objects.link(ob)
- def prism(n,xz,y0,y1,m):
-  N=len(xz);v=[(x,y,z) for y in (y0,y1) for x,z in xz];f=[tuple(range(N)),tuple(reversed(range(N,2*N)))]+[(j,(j+1)%N,(j+1)%N+N,j+N) for j in range(N)];obj(n,v,f,[m]*len(f))
- def cham(x,X,z,Z,d):
-  return [(x+d,z),(X-d,z),(X,z+d),(X,Z-d),(X-d,Z),(x+d,Z),(x,Z-d),(x,z+d)]
- def sweep(n,pts,rs,m,N=16):
-  v=[];f=[]
-  for i,(p,r) in enumerate(zip(pts,rs)):
-   p=Vector(p);t=(Vector(pts[min(i+1,len(pts)-1)])-Vector(pts[max(0,i-1)])).normalized()
-   ref=Vector((0,0,1)) if abs(t.z)<.8 else Vector((1,0,0));a=t.cross(ref).normalized();b=t.cross(a)
-   v.extend(tuple(p+r*(a*cos(j*2*pi/N)+b*sin(j*2*pi/N))) for j in range(N))
-  f=[tuple(range(N-1,-1,-1))]
-  for i in range(len(pts)-1):
-   f.extend((i*N+j,i*N+(j+1)%N,(i+1)*N+(j+1)%N,(i+1)*N+j) for j in range(N))
-  f.append(tuple((len(pts)-1)*N+j for j in range(N)))
-  obj(n,v,f,[m]*len(f))
- prism('Wall keyed lime bed',cham(30.565,31.128,30.665,31.046,.028),42.195,42.240,0)
- prism('Chamfered blue faience washback',cham(30.572,31.121,30.679,31.035,.031),42.235,42.258,3)
- for i in range(8):
-  x=30.613+i*.0664
-  for j,z in enumerate((30.715,31.002)):
-   prism(f'Inlaid crest {i} {j}',[(x-.017,z),(x,z-.012),(x+.017,z),(x,z+.012)],42.257,42.263,4)
- prism('Oak hanging rail',cham(30.578,31.114,30.892,30.968,.016),42.252,42.313,1)
- for i,x in enumerate((30.619,31.074)):
-  sweep(f'Pinned bronze stanchion {i}',[(x,42.301,30.924),(x,42.38,30.924),(x,42.448,30.936)],[.031,.024,.021],2)
-  sweep(f'Cold-headed bronze pin {i}',[(x,42.447,30.936),(x,42.464,30.936)],[.027,.024],2)
- sweep('Rounded horizontal towel bar',[(30.6,42.448,30.936),(30.613,42.448,30.936),(31.081,42.448,30.936),(31.094,42.448,30.936)],[.011,.017,.017,.011],2)
- # Cross-section of one continuous folded textile; both layers are physically distinct.
- curve=[(42.400,30.727),(42.405,30.780),(42.411,30.84),(42.416,30.89),(42.427,30.922)]
- curve += [(42.448+.0178*cos(pi-i*pi/12),30.936+.0178*sin(pi-i*pi/12)) for i in range(13)]
- curve += [(42.472,30.907),(42.485,30.875),(42.491,30.828),(42.497,30.808),(42.498,30.794),(42.501,30.777),(42.505,30.765),(42.508,30.746),(42.511,30.730),(42.513,30.707),(42.515,30.684),(42.518,30.668),(42.521,30.652)]
- W=28;L=len(curve);v=[];F=[];mi=[]
- for side in (0,1):
-  for i,(y,z) in enumerate(curve):
-   damp=min(1,max(0,abs(i-11)-6)/7)
-   prev=curve[max(0,i-1)];nxt=curve[min(L-1,i+1)];dy=nxt[0]-prev[0];dz=nxt[1]-prev[1];scale=math.hypot(dy,dz);u=(side-.5)*.003
-   for j in range(W+1):
-    t=j/W; x=30.694+t*.307+.004*sin(i*.49+t*.8)
-    v.append((x,y+u*dz/scale+damp*(.008*sin(t*6*pi+.013*i)+.003*sin(t*13*pi)),z-u*dy/scale+damp*.005*cos(t*5*pi+.6)))
- N=(W+1)*L
- for s in (0,1):
-  for i in range(L-1):
-   for j in range(W):
-    k=s*N+i*(W+1)+j;F.append((k,k+1,k+W+2,k+W+1))
-    mi.append(7 if j in (1,W-2) or i in (L-4,L-8) else (6 if i in (L-7,L-6,L-5) else 5))
- for i in range(L-1):
-  for j in (0,W):
-   k=i*(W+1)+j;F.append((k,k+W+1,k+W+1+N,k+N));mi.append(7)
- for i in (0,L-1):
-  for j in range(W):
-   k=i*(W+1)+j;F.append((k,k+1,k+1+N,k+N));mi.append(7)
- obj('Folded flax towel with woven indigo band and hand finished selvedges',v,F,mi)
+ C=bpy.data.collections.new(P+'North headland | stepped slip scars and turf feathers');S.collection.children.link(C)
+ mats=[]
+ for name,rgb in [('Buried iron-gray talus',(.283,.293,.255)),('Tight bed lamination',(.283,.311,.304)),('Weathered pale cleave',(.369,.378,.338)),('Grey-green lichen',(.389,.424,.315)),('Salt-fed olive turf',(.355,.403,.262)),('Fresh blue-gray cut',(.262,.304,.306)),('Sandy leached seam',(.398,.395,.315))]:
+  m=bpy.data.materials.new(P+name);m.diffuse_color=(*rgb,1);m.use_nodes=True
+  f=m.node_tree;s=f.nodes.get('Principled BSDF');s.inputs['Roughness'].default_value=.93
+  T=f.nodes.new('ShaderNodeTexCoord');no=f.nodes.new('ShaderNodeTexNoise');no.inputs['Scale'].default_value=9.8;no.inputs['Detail'].default_value=4.3
+  ramp=f.nodes.new('ShaderNodeValToRGB')
+  for e,k,y in zip(ramp.color_ramp.elements,(.74,1.26),(.16,.86)):e.position=y;e.color=(*(a*k for a in rgb),1)
+  bump=f.nodes.new('ShaderNodeBump');bump.inputs['Distance'].default_value=.043;bump.inputs['Strength'].default_value=.23
+  f.links.new(T.outputs['Object'],no.inputs['Vector']);f.links.new(no.outputs['Fac'],ramp.inputs['Fac']);f.links.new(no.outputs['Fac'],bump.inputs['Height']);f.links.new(bump.outputs[0],s.inputs['Normal']);f.links.new(ramp.outputs[0],s.inputs['Base Color']);mats.append(m)
+ for j,label in enumerate(('Western split lip','Central flaked knee','Eastern heather backed fold')):
+  n=P+label;vertices=[];faces=[];mi=[]
+  for i in range(N+1):
+   for k in range(M+1):
+    x,y,z,h=point(j,i/N,2*k/M-1);vertices.append((x,y,z+h))
+  D=len(vertices);vertices.extend((x,y,ground(x,y)-.32-.11*sin(pi*(i//(M+1))/N)) for i,(x,y,z) in enumerate(vertices.copy()))
+  for i in range(N):
+   t=(i+.5)/N
+   for k in range(M):
+    v=2*(k+.5)/M-1;a=i*(M+1)+k;quad=(a,a+M+1,a+M+2,a+1)
+    faces.extend([quad,tuple(D+t for t in quad[::-1])])
+    u=v+.023*sin(t*25+j)+.032*cos(t*44-v*2)
+    mat=4 if u<-.63 else 3 if u<-.34 else 2 if u<-.005 else 5 if u<.29 else 6 if u<.403 else 1 if u<.50 else 2 if u<.63 else 5 if u<.73 else 0
+    F=.23*sin(i*1.718+k*.133)+.35*cos(i*.331-k*.482)+.38*cos(i*.163+k*.723)
+    if F>.58:mat=3 if u<.48 else 6
+    if .31<u<.81 and F<-.78:mat=1
+    mi.extend((mat,0))
+  for i in range(N):
+   for k in (0,M):
+    a=i*(M+1)+k;faces.append((a,a+D,a+D+M+1,a+M+1));mi.append(0)
+  for i in (0,N):
+   for k in range(M):
+    a=i*(M+1)+k;faces.append((a,a+1,a+1+D,a+D));mi.append(0)
+  mesh=bpy.data.meshes.new(n);mesh.from_pydata(vertices,[],faces)
+  for m in mats:mesh.materials.append(m)
+  for p,index in zip(mesh.polygons,mi):p.material_index=index
+  bm=bmesh.new();bm.from_mesh(mesh);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(mesh);bm.free()
+  ob=bpy.data.objects.new(n,mesh);C.objects.link(ob)
 def qa():
- obs=[o for o in S.objects if o.name.startswith(P)];assert len(obs)==25,len(obs)
- for o in obs:
-  bm=bmesh.new();bm.from_mesh(o.data);assert all(e.is_manifold and e.is_contiguous for e in bm.edges) and bm.calc_volume(signed=True)>1e-10,o.name;bm.free()
-  for v in o.data.vertices:
-   x,y,z=v.co;assert 30.56<x<31.13 and 42.19<y<42.54 and 30.64<z<31.05,(o.name,tuple(v.co))
- H=bvh([o for o in old if o.name.startswith('S101 | bonded rear wall core 2') or o.name.startswith('S101 | staggered dressed')],R)
- G=bvh(obs,R); fixing=clear=0
- textile=bvh([o for o in obs if "Folded flax" in o.name],R)
- bar=bvh([o for o in obs if "Rounded horizontal" in o.name],R)
- bearing=0
- for i in range(23):
-  x=30.714+i*.012
-  a=textile((x,42.448,30.936),(0,0,1),.04);b=bar((x,42.448,30.936),(0,0,1),.04)
-  assert a and b and abs(a[0][2]-b[0][2])<.003,(a,b);bearing+=1
- for i in range(18):
-  for j in range(12):
-   x=30.605+i*.028;z=30.699+j*.027
-   h=H((x,42.31,z),(0,-1,0),.19);g=G((x,42.17,z),(0,1,0),.20)
-   assert h and g and g[0][1]<h[0][1],(h,g);fixing+=1
- for i in range(44):
-  x=28.925+i*.052
-  for j in range(15):
-   z=29.83+j*.055
-   assert not G((x,43.36,z),(0,-1,0),.775);clear+=1
- return dict(stage='S479',closed_meshes=len(obs),cloth_bearing_probes=bearing,ashlar_seating_probes=fixing,retained_front_access_probes=clear,old_mesh_digest=digest())
+ ob=[bpy.data.objects[P+n] for n in ('Western split lip','Central flaked knee','Eastern heather backed fold')];assert len([x for x in S.objects if x.name.startswith(P)])==3
+ T=bvh(ob,R);bearing=feather=clear=0;peaks=[]
+ for j,o in enumerate(ob):
+  bm=bmesh.new();bm.from_mesh(o.data);assert all(e.is_manifold and e.is_contiguous for e in bm.edges) and bm.calc_volume(signed=True)>.25,o.name;bm.free()
+  H=bvh([o],R);peak=0
+  for i in range(1,101):
+   t=i/101
+   for v in (-.97,-.72,-.42,-.10,.12,.41,.69,.97):
+    x,y,z,h=point(j,t,v);a=H((x,y,z+2.8),(0,0,-1),3.2);b=H((x,y,z-.65),(0,0,1),.56)
+    assert a and b and abs(a[0][2]-z-h)<.12 and b[0][2]<z-.19,(o.name,t,v,a,b)
+    assert not oldfields((x,y,55),(0,0,-1),55-z+.15),(x,y)
+    if abs(v)>.95:assert a[0][2]<z+.09;feather+=1
+    peak=max(peak,a[0][2]-z);bearing+=1
+  assert peak>.68;peaks.append(round(peak,3))
+ for x in (-192.2,-191.58,-187.75,-187.32,-186.85,-181.58,-181.37,-181.13,-173.9,-173.4):
+  for j in range(32):
+   y=150.64+j*.204
+   assert not T((x,y,55),(0,0,-1),24),(x,y);clear+=1
+ return dict(stage='S480',closed_slope_shoulders=len(ob),ridge_span_m=17.37,max_surface_rises_m=peaks,terrain_bearings=bearing,buried_edge_probes=feather,open_cut_and_flank_probes=clear,old_mesh_digest=digest())
 d=digest()
 if not verify:build();bpy.context.view_layer.update()
-q=qa();assert d==q['old_mesh_digest']
+q=qa();assert q['old_mesh_digest']==d
 if not verify:
- S['S479 Wash bay linen rail']='Indigo-striped flax folds over a pinned bronze rail at the east end of the built-in basin; splashback glaze protects the ashlar without narrowing the washing apron.'
+ S['S480 Three segmented north headland slip scars']='Three asymmetric bands of cleaved shale rooted in original V002 ground; preserved north slumps, alder bases and channels between the shoulders. Static bed shapes, no erosion simulated.'
  bpy.context.preferences.filepaths.save_version=0;bpy.ops.wm.save_as_mainfile(filepath=str(out),compress=True)
 out.with_suffix('.json').write_text(json.dumps(q,indent=2)+'\n')
