@@ -1,5 +1,4 @@
-# S478 · Autumn rowans below the erratic glade
+# S479 — East wash-bay linen rail
+A pin-fastened bronze bar and a folded indigo-striped flax towel sit on a blue faience backplate keyed into the rear ashlar. The towel is a continuous closed cloth solid with visible front and rear folds, contrasting selvedges, and a woven border. This precedes the basin line without covering the draw-off, cup rack, rinsing bridge, or working approach. All older meshes are preserved.
 
-Five rowans rise south of the existing S403 moss-covered boulders and sword ferns. Each has its own rooted bole, spreading branch pattern, fine pinnate leaflets and low clusters of crimson berries. The trees frame the glade without occupying the opening on its northern side.
-
-The old boulders, existing forest, and meadow are unchanged. The paired close landscape previews use the same camera and hide unrelated objects only for documentation. Reopening verifies closed wood, leaf and fruit geometry, rooted boles and clear space at the glade.
+Build and validate with the same Blender version recorded in the manifest. The before and after PNGs share a camera, framing, and shading. To restore, run `python restore.py <exact S478 candidate.blend> <empty output directory>`; the script checks the ordered split objects and verifies both the native candidate and its standalone archive.

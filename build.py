@@ -1,9 +1,9 @@
-"""S478 autumn rowans on the sheltered west glade."""
+"""S479 meadow contour tools."""
 import bpy,bmesh,sys,math,array,struct,hashlib,json
 from pathlib import Path
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-S=bpy.context.scene;P='S478 | '
+S=bpy.context.scene;P='S479 | '
 
 def digest():
  h=hashlib.sha256()
@@ -35,119 +35,102 @@ def bvh(objs,bounds):
   return (tuple(round(v,6) for v in q),n[i]) if q else None
  return hit
 from math import pi,sin,cos
-from random import Random
 out=Path(sys.argv[sys.argv.index('--')+1]);verify='verify' in sys.argv
-R=((-157,-132),(-9,12),(22,36))
+R=((28.86,31.34),(42.13,43.49),(29.79,31.26))
 old=[o for o in S.objects if not o.name.startswith(P)]
-G=bvh([a for a in old if a.name.startswith('V002 | western headland')],R)
-X=[(-152.36,-4.81,4.82),(-148.72,-3.91,5.32),(-144.82,-5.34,4.63),(-139.36,-3.81,5.52),(-135.56,-4.66,4.93)]
-def top(x,y):
- q=G((x,y,35),(0,0,-1),12)
- assert q,(x,y)
- return q[0][2]
 def build():
- C=bpy.data.collections.new(P+'West erratic glade | cinque autumn rowans');S.collection.children.link(C)
- cols=[('Slate brown bark',(.238,.172,.129)),('Pale weathered lenticels',(.344,.255,.183)),('Dark russet twigs',(.298,.164,.092)),('Muted terracotta autumn leaves',(.501,.268,.119)),('Cider-gold foliage',(.547,.388,.150)),('Olive young foliage',(.342,.414,.184)),('Carmine fruit',(.604,.164,.096)),('Wine-dark fruit',(.421,.113,.085))]
+ C=bpy.data.collections.new(P+'Wash bay | folded linen and bronze peg rail');S.collection.children.link(C)
+ palette=[('Lime bedding',(.418,.361,.283),.82,0),('Honey oak',(.285,.130,.052),.64,0),('Chased bronze',(.58,.33,.11),.38,.56),('Dark blue faience',(.079,.243,.284),.39,0),('Oyster clay',(.62,.55,.39),.6,0),('Undyed flax linen',(.68,.53,.33),.9,0),('Indigo woven border',(.098,.208,.285),.94,0),('Ochre woven selvedge',(.66,.386,.156),.91,0)]
  M=[]
- for n,co in cols:
-  m=bpy.data.materials.new(P+n);m.diffuse_color=(*co,1);m.use_nodes=True
-  s=m.node_tree.nodes.get('Principled BSDF');s.inputs['Base Color'].default_value=(*co,1);s.inputs['Roughness'].default_value=.89 if 'fruit' not in n else .48
-  M.append(m)
- def make(name,v,f,k):
-  name=P+name;me=bpy.data.meshes.new(name);me.from_pydata(v,[],f)
+ for n,c,r,m in palette:
+  a=bpy.data.materials.new(P+n);a.diffuse_color=(*c,1);a.use_nodes=True;s=a.node_tree.nodes.get('Principled BSDF');s.inputs['Base Color'].default_value=(*c,1);s.inputs['Roughness'].default_value=r;s.inputs['Metallic'].default_value=m;M.append(a)
+ def obj(n,v,f,inds):
+  n=P+n;me=bpy.data.meshes.new(n);me.from_pydata(v,[],f)
   for m in M:me.materials.append(m)
-  for p,j in zip(me.polygons,k):p.material_index=j
-  B=bmesh.new();B.from_mesh(me);bmesh.ops.recalc_face_normals(B,faces=list(B.faces));B.to_mesh(me);B.free()
-  ob=bpy.data.objects.new(name,me);C.objects.link(ob)
- def buf():return([],[],[])
- def skin(B,rings,m,alt=None):
-  V,F,K=B;n=len(rings[0]);d=len(rings);b=len(V)
-  V.extend(p for rr in rings for p in rr)
-  F.extend([tuple(b+k for k in range(n-1,-1,-1)),tuple(b+(d-1)*n+k for k in range(n))]);K.extend([m,m])
-  for k in range(d-1):
-   for p in range(n):
-    j=(p+1)%n;a=b+k*n
-    F.append((a+p,a+j,a+j+n,a+p+n));K.append(alt if alt is not None and (p+k*2)%7==1 else m)
- def tube(B,pts,radii,m,n=7,alt=None):
-  a=[]
-  for i,(p,r) in enumerate(zip(pts,radii)):
-   d=(pts[min(i+1,len(pts)-1)]-pts[max(i-1,0)]).normalized()
-   k=d.cross(Vector((0,0,1)))
-   if k.length<.1:k=d.cross(Vector((0,1,0)))
-   k.normalize();l=d.cross(k)
-   a.append([p+r*(cos(t*2*pi/n)*k+sin(t*2*pi/n)*l) for t in range(n)])
-  skin(B,a,m,alt)
- def leaf(B,p,d,s,w,m,side):
-  u=d.normalized();v=u.cross(Vector((0,0,1))).normalized()
-  k=u.cross(v).normalized()
-  r=[]
-  for t,f in ((0,.13),(.22,.77),(.48,1),(.73,.61),(1,.058)):
-   q=p+u*s*t+k*(.013*sin(pi*t)+side*.018*t)
-   r.append([q+v*w*f*cos(j*pi/2)+k*(.0032+.0015*f)*sin(j*pi/2) for j in range(4)])
-  skin(B,r,m)
- for j,(x,y,H) in enumerate(X):
-  r=Random(478003+j);z=top(x,y);o=Vector((x,y,z));W=buf();F=buf();B=buf()
-  def main(t):
-   return o+Vector((.48*t*t+.14*sin(t*4.3),(.03-.065*j)*t*t+.17*sin(t*2.3),H*t-.13))
-  tube(W,[main(t) for t in (0,.067,.2,.4,.61,.79,.93,1)],[.213,.164,.137,.109,.079,.053,.033,.009],0,11,1)
-  for k in range(6):
-   a=k*pi/3+r.uniform(-.19,.19);n=Vector((cos(a),sin(a),0));length=r.uniform(.34,.76)
-   L=[o+n*d*length for d in (0,.24,.62,1)]
-   for p,dh in zip(L,(.145,.058,.013,-.069)):p.z=top(p.x,p.y)+dh
-   tube(W,L,[.101,.079,.045,.013],0,8,1)
-  for k in range(18):
-   t=.33+.034*k;ang=k*2.399+j*.42+r.uniform(-.20,.20);d=Vector((cos(ang),sin(ang),0))
-   l=(.55+1.06*sin(pi*(t-.21)/.94))*r.uniform(.68,1.06)
-   st=main(t);e=st+d*l+Vector((.115,-.011,r.uniform(.37,.94)))
-   m=st.lerp(e,.53)+Vector((.029,0,-.11))
-   tube(W,[st,m,e],[.052*(1-t)+.011,.031*(1-t)+.008,.004],0,7,1)
-   side=Vector((-d.y,d.x,0))
-   for q in range(5):
-    s0=.49+.102*q; a=m.lerp(e,(s0-.53)/.47)
-    b=a+side*(.26+.17*r.random())*((-1)**q)+d*(.18+.15*r.random())+Vector((.03,0,.25+.17*r.random()))
-    tube(W,[a,a.lerp(b,.57),b],[.011,.007,.0025],2,6)
-    for n in (0,1,2):
-     v=a.lerp(b,.49+.23*n);q1=(b-a).normalized();t1=q1.cross(Vector((0,0,1))).normalized()
-     hand=Vector((r.uniform(-.15,.18),r.uniform(-.07,.12),r.uniform(.02,.29)))+q1*r.uniform(.51,1)
-     for h in (0,1,2,3):
-      for s in (-1,1):
-       p=v+hand*(.047*h);g=(hand*.47+s*t1*.83+Vector((0,0,.06))).normalized()
-       l0=r.uniform(.078,.119);w0=r.uniform(.018,.030)
-       leaf(F,p,g,l0,w0,r.choice((3,3,4,4,5,j%3+3)),s*.5)
-     leaf(F,v+hand*.16,hand,.132,.029,r.choice((3,4,5)),0)
-    if (k+q+j)%6==0:
-     tip=b+Vector((.07,.024,-.15))
-     tube(W,[b,b.lerp(tip,.5),tip],[.006,.004,.0025],2,6)
-     for h in range(7):
-      a=r.uniform(0,2*pi);a1=r.uniform(.030,.128)
-      p=tip+Vector((a1*cos(a),a1*sin(a),r.uniform(-.051,.045)))
-      r0=r.uniform(.025,.039)
-      tube(B,[p+Vector((0,0,r0*t)) for t in (-.93,-.48,.31,.82,.99)],[r0*k for k in (.15,.79,1,.54,.08)],6,7,7)
-  make(f'Rowan {j+1:02d} | rooted bole and sprays',*W)
-  make(f'Rowan {j+1:02d} | scalloped pennate leaflets',*F)
-  make(f'Rowan {j+1:02d} | clustered crimson fruit',*B)
+  for p,i in zip(me.polygons,inds):p.material_index=i
+  bm=bmesh.new();bm.from_mesh(me);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(me);bm.free()
+  ob=bpy.data.objects.new(n,me);C.objects.link(ob)
+ def prism(n,xz,y0,y1,m):
+  N=len(xz);v=[(x,y,z) for y in (y0,y1) for x,z in xz];f=[tuple(range(N)),tuple(reversed(range(N,2*N)))]+[(j,(j+1)%N,(j+1)%N+N,j+N) for j in range(N)];obj(n,v,f,[m]*len(f))
+ def cham(x,X,z,Z,d):
+  return [(x+d,z),(X-d,z),(X,z+d),(X,Z-d),(X-d,Z),(x+d,Z),(x,Z-d),(x,z+d)]
+ def sweep(n,pts,rs,m,N=16):
+  v=[];f=[]
+  for i,(p,r) in enumerate(zip(pts,rs)):
+   p=Vector(p);t=(Vector(pts[min(i+1,len(pts)-1)])-Vector(pts[max(0,i-1)])).normalized()
+   ref=Vector((0,0,1)) if abs(t.z)<.8 else Vector((1,0,0));a=t.cross(ref).normalized();b=t.cross(a)
+   v.extend(tuple(p+r*(a*cos(j*2*pi/N)+b*sin(j*2*pi/N))) for j in range(N))
+  f=[tuple(range(N-1,-1,-1))]
+  for i in range(len(pts)-1):
+   f.extend((i*N+j,i*N+(j+1)%N,(i+1)*N+(j+1)%N,(i+1)*N+j) for j in range(N))
+  f.append(tuple((len(pts)-1)*N+j for j in range(N)))
+  obj(n,v,f,[m]*len(f))
+ prism('Wall keyed lime bed',cham(30.565,31.128,30.665,31.046,.028),42.195,42.240,0)
+ prism('Chamfered blue faience washback',cham(30.572,31.121,30.679,31.035,.031),42.235,42.258,3)
+ for i in range(8):
+  x=30.613+i*.0664
+  for j,z in enumerate((30.715,31.002)):
+   prism(f'Inlaid crest {i} {j}',[(x-.017,z),(x,z-.012),(x+.017,z),(x,z+.012)],42.257,42.263,4)
+ prism('Oak hanging rail',cham(30.578,31.114,30.892,30.968,.016),42.252,42.313,1)
+ for i,x in enumerate((30.619,31.074)):
+  sweep(f'Pinned bronze stanchion {i}',[(x,42.301,30.924),(x,42.38,30.924),(x,42.448,30.936)],[.031,.024,.021],2)
+  sweep(f'Cold-headed bronze pin {i}',[(x,42.447,30.936),(x,42.464,30.936)],[.027,.024],2)
+ sweep('Rounded horizontal towel bar',[(30.6,42.448,30.936),(30.613,42.448,30.936),(31.081,42.448,30.936),(31.094,42.448,30.936)],[.011,.017,.017,.011],2)
+ # Cross-section of one continuous folded textile; both layers are physically distinct.
+ curve=[(42.400,30.727),(42.405,30.780),(42.411,30.84),(42.416,30.89),(42.427,30.922)]
+ curve += [(42.448+.0178*cos(pi-i*pi/12),30.936+.0178*sin(pi-i*pi/12)) for i in range(13)]
+ curve += [(42.472,30.907),(42.485,30.875),(42.491,30.828),(42.497,30.808),(42.498,30.794),(42.501,30.777),(42.505,30.765),(42.508,30.746),(42.511,30.730),(42.513,30.707),(42.515,30.684),(42.518,30.668),(42.521,30.652)]
+ W=28;L=len(curve);v=[];F=[];mi=[]
+ for side in (0,1):
+  for i,(y,z) in enumerate(curve):
+   damp=min(1,max(0,abs(i-11)-6)/7)
+   prev=curve[max(0,i-1)];nxt=curve[min(L-1,i+1)];dy=nxt[0]-prev[0];dz=nxt[1]-prev[1];scale=math.hypot(dy,dz);u=(side-.5)*.003
+   for j in range(W+1):
+    t=j/W; x=30.694+t*.307+.004*sin(i*.49+t*.8)
+    v.append((x,y+u*dz/scale+damp*(.008*sin(t*6*pi+.013*i)+.003*sin(t*13*pi)),z-u*dy/scale+damp*.005*cos(t*5*pi+.6)))
+ N=(W+1)*L
+ for s in (0,1):
+  for i in range(L-1):
+   for j in range(W):
+    k=s*N+i*(W+1)+j;F.append((k,k+1,k+W+2,k+W+1))
+    mi.append(7 if j in (1,W-2) or i in (L-4,L-8) else (6 if i in (L-7,L-6,L-5) else 5))
+ for i in range(L-1):
+  for j in (0,W):
+   k=i*(W+1)+j;F.append((k,k+W+1,k+W+1+N,k+N));mi.append(7)
+ for i in (0,L-1):
+  for j in range(W):
+   k=i*(W+1)+j;F.append((k,k+1,k+1+N,k+N));mi.append(7)
+ obj('Folded flax towel with woven indigo band and hand finished selvedges',v,F,mi)
 def qa():
- obs=[o for o in S.objects if o.name.startswith(P)];assert len(obs)==15,len(obs)
- t=bvh(obs,R);bear=0;gap=0
- for ob in obs:
-  bm=bmesh.new();bm.from_mesh(ob.data);assert all(e.is_manifold and e.is_contiguous for e in bm.edges) and bm.calc_volume(signed=True)>1e-6,ob.name;bm.free()
-  for v in ob.data.vertices:
-   x,y,z=v.co;assert -155.0<x<-132.40 and -8.00<y<-.8 and 23.92<z<32.3,(ob.name,x,y,z)
- for x,y,h in X:
-  z=top(x,y)
-  for a in range(13):
-   A=a*2*pi/13
-   q=t((x+.06*cos(A),y+.06*sin(A),z-.36),(0,0,1),.40)
-   assert q and q[0][2]<z-.05,(x,y,q);bear+=1
- for i in range(94):
-  x=-155.06+i*.248
-  for y in (-.77,-.55,.20,1,2,3,5,7,9):
-   assert not t((x,y,34.9),(0,0,-1),12.5);gap+=1
- return dict(stage='S478',rowans=5,closed_wood_leaf_fruit_meshes=len(obs),seated_root_probes=bear,clear_existing_fern_and_boulder_gap_probes=gap,old_mesh_digest=digest())
+ obs=[o for o in S.objects if o.name.startswith(P)];assert len(obs)==25,len(obs)
+ for o in obs:
+  bm=bmesh.new();bm.from_mesh(o.data);assert all(e.is_manifold and e.is_contiguous for e in bm.edges) and bm.calc_volume(signed=True)>1e-10,o.name;bm.free()
+  for v in o.data.vertices:
+   x,y,z=v.co;assert 30.56<x<31.13 and 42.19<y<42.54 and 30.64<z<31.05,(o.name,tuple(v.co))
+ H=bvh([o for o in old if o.name.startswith('S101 | bonded rear wall core 2') or o.name.startswith('S101 | staggered dressed')],R)
+ G=bvh(obs,R); fixing=clear=0
+ textile=bvh([o for o in obs if "Folded flax" in o.name],R)
+ bar=bvh([o for o in obs if "Rounded horizontal" in o.name],R)
+ bearing=0
+ for i in range(23):
+  x=30.714+i*.012
+  a=textile((x,42.448,30.936),(0,0,1),.04);b=bar((x,42.448,30.936),(0,0,1),.04)
+  assert a and b and abs(a[0][2]-b[0][2])<.003,(a,b);bearing+=1
+ for i in range(18):
+  for j in range(12):
+   x=30.605+i*.028;z=30.699+j*.027
+   h=H((x,42.31,z),(0,-1,0),.19);g=G((x,42.17,z),(0,1,0),.20)
+   assert h and g and g[0][1]<h[0][1],(h,g);fixing+=1
+ for i in range(44):
+  x=28.925+i*.052
+  for j in range(15):
+   z=29.83+j*.055
+   assert not G((x,43.36,z),(0,-1,0),.775);clear+=1
+ return dict(stage='S479',closed_meshes=len(obs),cloth_bearing_probes=bearing,ashlar_seating_probes=fixing,retained_front_access_probes=clear,old_mesh_digest=digest())
 d=digest()
 if not verify:build();bpy.context.view_layer.update()
-q=qa();assert q['old_mesh_digest']==d
+q=qa();assert d==q['old_mesh_digest']
 if not verify:
- S['S478 Rowan glade']='Five autumn rowans root on the old headland south of the S403 erratics, with russet pinnate leaves and crimson fruit. The original stones, ferns, and north opening remain intact.'
+ S['S479 Wash bay linen rail']='Indigo-striped flax folds over a pinned bronze rail at the east end of the built-in basin; splashback glaze protects the ashlar without narrowing the washing apron.'
  bpy.context.preferences.filepaths.save_version=0;bpy.ops.wm.save_as_mainfile(filepath=str(out),compress=True)
 out.with_suffix('.json').write_text(json.dumps(q,indent=2)+'\n')
