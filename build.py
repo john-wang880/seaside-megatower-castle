@@ -1,9 +1,9 @@
-"""S486: needle terraces on the south side of the west woodland approach."""
+"""S487 guard cloak-bay open timber transom."""
 import bpy,bmesh,sys,math,array,struct,hashlib,json
 from pathlib import Path
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-S=bpy.context.scene;P='S486 | '
+S=bpy.context.scene;P='S487 | '
 
 def digest():
  h=hashlib.sha256()
@@ -35,123 +35,84 @@ def bvh(objs,bounds):
   return (tuple(round(v,6) for v in q),n[i]) if q else None
  return hit
 from math import sin,cos,pi
-from random import Random
 out=Path(sys.argv[sys.argv.index('--')+1]);verify='verify' in sys.argv
-R=((-117,-85),(25,42),(21,35))
+R=((6.83,8.30),(28.75,31.50),(29,32.20))
+P='S487 | '
 old=[o for o in S.objects if not o.name.startswith(P)]
-G=bvh([o for o in old if o.name.startswith('V002 | western headland')],R)
-route=bvh([o for o in old if o.name.startswith(('S104 | exact retained','V023 candidate | terrain-conforming','V009 | nine broad','V009 | terrain-following','S110 | woodland landing'))],R)
-def ground(x,y):
- h=G((x,y,33.8),(0,0,-1),12.8);assert h,(x,y);return h[0][2]
-D=[(-112.8,-99.5,31.0,1.31,.48,.8),(-110.4,-99.6,33.32,.99,.36,1.7),(-107.8,-98.5,28.69,1.06,.31,3.2)]
-def terrain(k,t,u):
- x0,x1,y,w,h,p=D[k];x=x0+(x1-x0)*t
- s=sin(pi*t)**.68
- width=w*(.58+.49*s+.11*sin(11*t+p))
- y+=.51*sin(4*t+p)+.18*sin(13*t+p)+u*width
- z=ground(x,y)
- a=h*s*(cos(u*pi/2)**1.17)*(1+.18*sin(17*t+p))-.025
- a+=.035*s*sin(54*t+u*6+p)*cos(pi*u/2)
- return x,y,z,a
+header=bvh([o for o in old if o.name=='S305 | Continuous oak lintel'],R)
+wall=bvh([o for o in old if o.name=='S31 | guard ready-room shell'],R)
+Y=(29.04,30.16,31.27)
 def build():
- C=bpy.data.collections.new(P+'West woods | needle banks and nursewood');S.collection.children.link(C);M=[]
- for n,c in [('Needle duff',(.340,.247,.130)),('Ocher beech litter',(.474,.315,.155)),('Dark soil beneath roots',(.232,.206,.147)),('Low woodland moss',(.315,.396,.223)),('Moist chestnut bark',(.220,.145,.095)),('Silver split sapwood',(.481,.370,.233)),('Mossy bark plate',(.297,.363,.219)),('Young ochre fern',(.396,.468,.218)),('Blue green fern',(.233,.366,.218)),('Stem ochre',(.406,.306,.144))]:
-  m=bpy.data.materials.new(P+n);m.diffuse_color=(*c,1);m.use_nodes=True;s=m.node_tree.nodes.get('Principled BSDF');s.inputs['Base Color'].default_value=(*c,1);s.inputs['Roughness'].default_value=.91;M.append(m)
+ C=bpy.data.collections.new(P+'Guard drying bay | open timber transom');S.collection.children.link(C);M=[]
+ for n,c,r,k in [('Oiled dark oak',(.278,.152,.079),.69,0),('Carved honey oak',(.468,.285,.136),.73,0),('Deep edge shadow',(.216,.125,.068),.79,0),('Aged burnished bronze',(.464,.298,.137),.53,.62),('Salt-green enamel',(.212,.444,.377),.39,.05),('Ceramic ochre',(.612,.464,.249),.47,.02)]:
+  m=bpy.data.materials.new(P+n);m.diffuse_color=(*c,1);m.use_nodes=True;s=m.node_tree.nodes.get('Principled BSDF');s.inputs['Base Color'].default_value=(*c,1);s.inputs['Roughness'].default_value=r;s.inputs['Metallic'].default_value=k;M.append(m)
  def mesh(n,V,F,K):
-  n=P+n;m=bpy.data.meshes.new(n);m.from_pydata(V,[],F)
-  for a in M:m.materials.append(a)
-  for f,k in zip(m.polygons,K):f.material_index=k
-  b=bmesh.new();b.from_mesh(m);bmesh.ops.recalc_face_normals(b,faces=list(b.faces));b.to_mesh(m);b.free();o=bpy.data.objects.new(n,m);C.objects.link(o)
- def tube(V,F,K,points,radii,segments,m,caps=None,phase=0):
-  start=len(V)
-  for i,(q,r) in enumerate(zip(points,radii)):
-   v=Vector(q);g=(Vector(points[min(i+1,len(points)-1)])-Vector(points[max(i-1,0)])).normalized()
-   U=g.cross(Vector((0,0,1))).normalized()
-   if U.length<.1: U=g.cross(Vector((0,1,0))).normalized()
-   W=g.cross(U).normalized()
-   for j in range(segments):
-    a=j*2*pi/segments;rr=r*(1+.082*sin(3*a+phase)+.044*sin(7*a+i*.22))
-    V.append(tuple(v+rr*(U*cos(a)+W*sin(a))))
-  L=len(points);F.append(tuple(start+j for j in range(segments-1,-1,-1)));K.append(m if caps is None else caps)
-  for i in range(L-1):
-   for j in range(segments):
-    s=start+i*segments;q=(j+1)%segments;F.append((s+j,s+q,s+q+segments,s+j+segments));K.append(m if caps is None else (6 if sin(j*1.4+i*.12+phase)>.52 else 4))
-  F.append(tuple(start+(L-1)*segments+j for j in range(segments)));K.append(m if caps is None else caps)
- N=115;B=26
- for k in range(3):
-  V=[];F=[];K=[]
-  for i in range(N+1):
-   for j in range(B+1):
-    x,y,z,a=terrain(k,i/N,2*j/B-1);V.append((x,y,z+a))
-  L=len(V);V.extend((x,y,ground(x,y)-.24) for x,y,z in V.copy())
-  for i in range(N):
-   for j in range(B):
-    a=i*(B+1)+j;Q=(a,a+B+1,a+B+2,a+1);F.extend([Q,tuple(L+b for b in Q[::-1])])
-    q=sin(i*.18+j*.34)+.56*sin(i*.38-j*.74)+.22*sin(i*1.14+j*.53)
-    K.extend([3 if q>.66 else (1 if q<-.5 else 0),2])
-  for i in range(N):
-   for j in (0,B):
-    a=i*(B+1)+j;F.append((a,a+L,a+L+B+1,a+B+1));K.append(2)
-  for i in (0,N):
-   for j in range(B):
-    a=i*(B+1)+j;F.append((a,a+1,a+L+1,a+L));K.append(2)
-  mesh(f'Continuous contour fan {k+1}',V,F,K)
-  # Short rotting stems follow the duff rather than crossing the path.
-  A=[(.24,.68),(.48,.82),(.22,.61)][k];p=[];rad=[];V=[];F=[];K=[]
-  for i in range(18):
-   u=i/17;t=A[0]+(A[1]-A[0])*u
-   x,y,z,a=terrain(k,t,.42-.43*u+.10*sin(u*9))
-   r=(.146+.027*k)*(1-.43*u)*(1+.095*sin(15*u));p.append((x,y,z+a+.61*r));rad.append(r)
-  tube(V,F,K,p,rad,17,4,5,phase=k)
-  for i in (4,9,13):
-   x,y,z=p[i];s=(-1)**i
-   tube(V,F,K,[(x,y,z),(x+.19,y+.19*s,z+.13),(x+.40,y+.27*s,z+.18)],[rad[i]*.49,.038,.015],9,4,5,k+i)
-  mesh(f'Grounded split nursewood {k+1}',V,F,K)
-  V=[];F=[];K=[];rng=Random(48601+k)
-  # Fern groups are irregular islands beside the wood, not a regimented fringe.
-  for a,b,n in ((.12,.24,8),(.30,.49,16),(.64,.79,11),(.84,.94,7)):
-   for j in range(n):
-    t=a+(b-a)*(j+rng.uniform(.08,.92))/n
-    x,y,z,h=terrain(k,t,rng.uniform(-.65,-.21));z+=h-.013
-    phase=rng.uniform(0,2*pi)
-    for f in range(5):
-     A=phase+f*2.39;u,v=cos(A),sin(A);length=rng.uniform(.22,.43);ht=rng.uniform(.23,.46)
-     def node(q):return (x+u*length*q**1.43,y+v*length*q**1.43,z+ht*(1.74*q-1.05*q*q))
-     points=[node(q/8) for q in range(9)]
-     tube(V,F,K,points,[.0053*(1-.92*q/8) for q in range(9)],4,9)
-     for j in range(2,8):
-      q=j/8;X,Y,Z=node(q);g=.105*sin(pi*q)**.8
-      for s in (-1,1):
-       t=g*s
-       tube(V,F,K,[(X,Y,Z),(X-v*t*.55+u*.035,Y+u*t*.55+v*.035,Z+.007),(X-v*t+u*.059,Y+u*t+v*.059,Z+.014)],[.0045,.009*(1-.39*q),.0012],4,7 if f==0 else 8)
-  mesh(f'Rooted fern colonies {k+1}',V,F,K)
+  n=P+n;me=bpy.data.meshes.new(n);me.from_pydata(V,[],F)
+  for m in M:me.materials.append(m)
+  for f,k in zip(me.polygons,K):f.material_index=k
+  bm=bmesh.new();bm.from_mesh(me);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(me);bm.free();o=bpy.data.objects.new(n,me);C.objects.link(o)
+ def extr(n,A,lo,hi,j,axis='y',k=None):
+  L=len(A)
+  V=[(u,d,v) if axis=='y' else (d,u,v) for d in (lo,hi) for u,v in A]
+  F=[tuple(range(L-1,-1,-1)),tuple(range(L,2*L))]+[(i,(i+1)%L,(i+1)%L+L,i+L) for i in range(L)]
+  mesh(n,V,F,[j,j]+[j if k is None else k]*L)
+ def chev(n,x0,x1,z0,z1,y0,y1,j,r=.009,k=None):
+  A=[(x0+r,z0),(x1-r,z0),(x1,z0+r),(x1,z1-r),(x1-r,z1),(x0+r,z1),(x0,z1-r),(x0,z0+r)]
+  extr(n,A,y0,y1,j,k=k)
+ chev('Continuous plinth seated on old lintel',7.002,7.499,31.416,31.493,29.008,31.302,0,.012,1)
+ chev('Shaped bottom frame',7.401,7.522,31.46,31.547,29.008,31.302,0,.012,1)
+ chev('Upper dark chamfer line',7.433,7.519,31.873,31.929,29.008,31.302,2,.009,0)
+ chev('Long upper carved top rail',7.373,7.533,31.911,32.006,28.995,31.315,1,.013,0)
+ chev('Upper wall ledger',6.982,7.086,31.891,31.986,29.008,31.302,0,.013,2)
+ for j,y in enumerate(Y):
+  A=[(6.984,31.927),(7.086,31.961),(7.437,31.985),(7.492,31.957),(7.494,31.889),(7.372,31.885),(7.213,31.818),(7.095,31.706),(7.051,31.548),(6.986,31.504)]
+  extr(f'Seated swept roof bracket {j}',A,y-.042,y+.042,0,k=1)
+  chev(f'Tenoned tall grille stile {j}',7.375,7.486,31.523,31.925,y-.039,y+.039,0,.012,1)
+  chev(f'Facing stave and square shoulders {j}',7.481,7.527,31.524,31.930,y-.034,y+.034,1,.010,0)
+  for k,z in enumerate((31.586,31.859)):
+   A=[(y+.016*cos(i*pi/5),z+.016*sin(i*pi/5)) for i in range(10)]
+   extr(f'Visible round bronze pin {j}-{k}',A,7.519,7.535,3,'x')
+ for j in range(2):
+  for k in range(4):
+   z=31.560+k*.087
+   A=[(7.351,z+.038),(7.363,z+.050),(7.482,z+.006),(7.482,z-.009),(7.469,z-.014),(7.351,z+.031)]
+   extr(f'Open oak angled slat {j}-{k}',A,Y[j]+.033,Y[j+1]-.033,1 if k%2 else 0,k=1)
+ # Repeated green lozenges and dark bronze stitch on the upper rail, not over the gap.
+ for j in range(11):
+  y=29.16+j*.2;z=31.956
+  extr(f'Inset faience kite {j}',[(y-.039,z),(y,z-.024),(y+.039,z),(y,z+.024)],7.529,7.542,4,'x',3)
+  extr(f'Light central stitch {j}',[(y-.013,z),(y,z-.010),(y+.013,z),(y,z+.010)],7.540,7.544,5,'x')
 def qa():
- obs=[o for o in S.objects if o.name.startswith(P)];assert len(obs)==9
+ obs=[o for o in S.objects if o.name.startswith(P)];assert len(obs)==50,len(obs)
  for o in obs:
-  b=bmesh.new();b.from_mesh(o.data);assert all(e.is_manifold and e.is_contiguous for e in b.edges) and b.calc_volume(signed=True)>1e-8,o.name;b.free()
+  b=bmesh.new();b.from_mesh(o.data)
+  assert all(e.is_manifold and e.is_contiguous for e in b.edges) and b.calc_volume(signed=True)>1e-9,o.name;b.free()
   for v in o.data.vertices:
-   x,y,z=v.co;assert -113<x<-98.3 and 26.8<y<34.96 and 25<z<31.5,(o.name,tuple(v.co))
- H=bvh(obs,R);T=bvh([o for o in obs if 'contour fan' in o.name],R)
- a=b=c=0
- for k in range(3):
-  for i in range(1,100):
-   t=i/100
-   for u in (-.86,-.52,-.2,.18,.55,.86):
-    x,y,z,h=terrain(k,t,u)
-    hi=T((x,y,z+.95),(0,0,-1),1.3);lo=T((x,y,z-.34),(0,0,1),.28)
-    assert hi and lo and hi[0][2]>=z+h-.034 and lo[0][2]<z-.14,(k,i,u,hi,lo);a+=1
-    rr=route((x,y,33.8),(0,0,-1),12.8)
-    assert not rr or rr[0][2]<lo[0][2]-.055 or rr[0][2]>z+1.5,(x,y,rr);b+=1
- for i in range(77):
-  x=-113+i*.34
-  for j in range(18):
-   y=35.05+.27*j
-   assert not H((x,y,33.8),(0,0,-1),12.8),(x,y);c+=1
- return dict(stage='S486',continuous_needle_banks=3,nursewood_stems=3,rooted_fern_clusters=126,bearing_probes=a,existing_route_separation_probes=b,free_approach_probes=c,old_mesh_digest=digest())
+   x,y,z=v.co;assert 6.975<x<7.548 and 28.99<y<31.32 and 31.413<z<32.011,(o.name,tuple(v.co))
+ h=bvh(obs,R);bear=clear=air=0
+ for k in range(91):
+  y=29.025+k*.025
+  r=header((7.23,y,31.7),(0,0,-1),.45)
+  n=h((7.23,y,31.7),(0,0,-1),.45)
+  assert r and n and abs(r[0][2]-31.427)<.011 and n[0][2]>r[0][2]+.04,(y,r,n);bear+=1
+  q=wall((7.3,y,31.967),(-1,0,0),.4)
+  assert q and abs(q[0][0]-7)<.005,(y,q)
+ for i in range(75):
+  y=29.07+i*.03
+  for j in range(35):
+   z=29.05+j*.065
+   assert not h((8.3,y,z),(-1,0,0),1.34),(y,z);clear+=1
+ for y0,y1 in zip(Y,Y[1:]):
+  for i in range(1,21):
+   y=y0+.074+(y1-y0-.148)*i/21
+   for k in range(3):
+    z=31.560+k*.087+.064
+    assert not h((7.9,y,z),(-1,0,0),.62),(y,z);air+=1
+ return dict(stage='S487',open_transom_bays=2,closed_meshes=len(obs),old_header_seating_probes=bear,clear_reach_probes=clear,open_grille_probes=air,old_mesh_digest=digest())
 d=digest()
 if not verify:build();bpy.context.view_layer.update()
 q=qa();assert d==q['old_mesh_digest']
 if not verify:
- S['S486 West woodland needle banks']='Three low drifts of needle duff, root-bearing nursewood and fern islands below the west stair approach. Original ground, stair shoulder and paths unchanged.'
+ S['S487 Guard drying-bay transom']='An open two-bay timber transom links the existing cloak-bay lintel to the ashlar head. Existing drying grate, wool, clearance and door stay unchanged. This is a static open grille, not a model of ventilation.'
  bpy.context.preferences.filepaths.save_version=0;bpy.ops.wm.save_as_mainfile(filepath=str(out),compress=True)
 out.with_suffix('.json').write_text(json.dumps(q,indent=2)+'\n')

@@ -1,4 +1,4 @@
-# S486 · Needle banks and nursewood below the west woodland stair
-Three low, tapered drifts follow the old slope below the approach. Fallen and split stems, moss patches and fern islands show woodland succession without filling the gap to the stair. The original ground, walking routes and parapets are retained. No flow simulation or engineering function is claimed.
+# S487 · Open timber transom over the guard cloak bays
+The existing west-wall cloak bay now has a fitted timber head, with oak slats and ceramic inlay across two permeable upper panels. Curved brackets seat against the masonry and tie into the old lintel. The open slots keep the high recess from becoming a sealed box; the lower grates and clothing stay accessible. This is static modeled joinery, not a ventilation simulation.
 
-QA checks terrain penetration, route separation, closed meshes and exact old geometry. The matched photographs are viewport renders. Restore with `python restore.py <exact S485 candidate.blend> <empty output directory>` and Blender 5.2.3.
+QA tests original wall and lintel seating, open grille slots, lower reach clearance, closed meshes and unchanged old geometry. Restore with `python restore.py <exact S486 candidate.blend> <empty output directory>` using Blender 5.2.3 for verification.
