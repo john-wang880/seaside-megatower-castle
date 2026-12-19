@@ -1,16 +1,16 @@
 import bpy,sys
 from mathutils import Vector
-S=bpy.context.scene;C=bpy.data.cameras.new('Matched atlas enamel legend documentation');c=bpy.data.objects.new('Temporary atlas wall camera',C);S.collection.objects.link(c);S.camera=c
-c.location=(31.22,54.00,42.39);c.rotation_euler=(Vector((26.35,54.34,42.00))-c.location).to_track_quat('-Z','Y').to_euler();C.type='ORTHO';C.ortho_scale=4.8;C.clip_end=6.3
-keep=('S108 |','S166 |','S249 |','S372 |','S427 |','S445 |','S477 |')
+S=bpy.context.scene;C=bpy.data.cameras.new('Matched autumn rowan glade documentation');c=bpy.data.objects.new('Temporary rowan glade camera',C);S.collection.objects.link(c);S.camera=c
+c.location=(-135.7,-30.3,45.0);c.rotation_euler=(Vector((-144.6,-2.11,27.8))-c.location).to_track_quat('-Z','Y').to_euler();C.type='ORTHO';C.ortho_scale=25.8;C.clip_end=80
+keep=('V002 | western headland','S403 |','S334 |','S478 |','S88 | tree 082')
 for o in S.objects:
  if o.type!='MESH' or o.hide_render:continue
  if not o.name.startswith(keep):o.hide_render=True;continue
- if o.name.startswith('S477 |'):continue
+ if o.name.startswith('S478 |'):continue
  for slot in o.material_slots:
   if not slot.material:continue
   m=slot.material.copy()
-  if o.name.startswith('V002 |'):t=(.350,.366,.284)
+  if o.name.startswith('V002 |'):t=(.347,.378,.282)
   elif o.name.startswith('Open sea |'):t=(.131,.258,.260)
   else:t=tuple(.74*v+.047 for v in m.diffuse_color[:3])
   m.diffuse_color=(*t,1);slot.link='OBJECT';slot.material=m

@@ -1,5 +1,5 @@
-# S477 · Wind and tide legends for the Atlas Hall
+# S478 · Autumn rowans below the erratic glade
 
-Two shallow octagonal shellstone frames flank the original S108 headland relief. Green enamel, antique brass and pale gold distinguish the wind compass from the tide dial: the latter reads as four moon-and-water vignettes. The wall relief remains the centerpiece. These are static fictional legends, not geographic instruments.
+Five rowans rise south of the existing S403 moss-covered boulders and sword ferns. Each has its own rooted bole, spreading branch pattern, fine pinnate leaflets and low clusters of crimson berries. The trees frame the glade without occupying the opening on its northern side.
 
-The relief, sleeves, lamps and book furniture are not altered. Reopening tests the fit of the lime backing, closed meshes and clear sightlines to the existing atlas. The comparison uses the same camera before and after, and temporarily hides unrelated scene objects.
+The old boulders, existing forest, and meadow are unchanged. The paired close landscape previews use the same camera and hide unrelated objects only for documentation. Reopening verifies closed wood, leaf and fruit geometry, rooted boles and clear space at the glade.

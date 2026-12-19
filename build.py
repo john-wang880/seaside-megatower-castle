@@ -1,9 +1,9 @@
-"""S477 ceramic bearings and tide legends on atlas wall."""
+"""S478 autumn rowans on the sheltered west glade."""
 import bpy,bmesh,sys,math,array,struct,hashlib,json
 from pathlib import Path
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-S=bpy.context.scene;P='S477 | '
+S=bpy.context.scene;P='S478 | '
 
 def digest():
  h=hashlib.sha256()
@@ -35,111 +35,119 @@ def bvh(objs,bounds):
   return (tuple(round(v,6) for v in q),n[i]) if q else None
  return hit
 from math import pi,sin,cos
-from mathutils.geometry import tessellate_polygon
+from random import Random
 out=Path(sys.argv[sys.argv.index('--')+1]);verify='verify' in sys.argv
-R=((26.03,27.32),(52.37,56.33),(41.30,42.34))
-old=[ob for ob in S.objects if not ob.name.startswith(P)]
-wall=bvh([ob for ob in old if ob.name.startswith('S108 | joined three-profile')],R)
-centers=(52.833,55.925);Z=41.816
+R=((-157,-132),(-9,12),(22,36))
+old=[o for o in S.objects if not o.name.startswith(P)]
+G=bvh([a for a in old if a.name.startswith('V002 | western headland')],R)
+X=[(-152.36,-4.81,4.82),(-148.72,-3.91,5.32),(-144.82,-5.34,4.63),(-139.36,-3.81,5.52),(-135.56,-4.66,4.93)]
+def top(x,y):
+ q=G((x,y,35),(0,0,-1),12)
+ assert q,(x,y)
+ return q[0][2]
 def build():
- C=bpy.data.collections.new(P+'Atlas wall | wind bearing and tide sequence');S.collection.children.link(C)
- defs=[('Shell-lime mounting bed',(.476,.428,.342),.84),('Carved creamy shellstone',(.566,.513,.402),.71),('Glaze dark teal',(.092,.248,.263),.36),('Marine green enamel',(.160,.354,.331),.44),('Chased antique brass',(.507,.340,.146),.43),('Pale gold mussel edge',(.616,.509,.291),.42),('Indigo enamel',(.123,.188,.257),.45),('Silvery shallow water',(.329,.489,.480),.41)]
+ C=bpy.data.collections.new(P+'West erratic glade | cinque autumn rowans');S.collection.children.link(C)
+ cols=[('Slate brown bark',(.238,.172,.129)),('Pale weathered lenticels',(.344,.255,.183)),('Dark russet twigs',(.298,.164,.092)),('Muted terracotta autumn leaves',(.501,.268,.119)),('Cider-gold foliage',(.547,.388,.150)),('Olive young foliage',(.342,.414,.184)),('Carmine fruit',(.604,.164,.096)),('Wine-dark fruit',(.421,.113,.085))]
  M=[]
- for n,col,rough in defs:
-  m=bpy.data.materials.new(P+n);m.diffuse_color=(*col,1);m.use_nodes=True
-  s=m.node_tree.nodes.get('Principled BSDF');s.inputs['Base Color'].default_value=(*col,1);s.inputs['Roughness'].default_value=rough
-  if n.startswith(('Chased','Pale')):s.inputs['Metallic'].default_value=.54
+ for n,co in cols:
+  m=bpy.data.materials.new(P+n);m.diffuse_color=(*co,1);m.use_nodes=True
+  s=m.node_tree.nodes.get('Principled BSDF');s.inputs['Base Color'].default_value=(*co,1);s.inputs['Roughness'].default_value=.89 if 'fruit' not in n else .48
   M.append(m)
- labels=('Wind compass','Tide dial')
- def panel(i,name,V,F,ms):
-  nm=P+labels[i]+' | '+name;me=bpy.data.meshes.new(nm);me.from_pydata(V,[],F)
+ def make(name,v,f,k):
+  name=P+name;me=bpy.data.meshes.new(name);me.from_pydata(v,[],f)
   for m in M:me.materials.append(m)
-  for p,j in zip(me.polygons,ms):p.material_index=j
-  b=bmesh.new();b.from_mesh(me);bmesh.ops.recalc_face_normals(b,faces=list(b.faces));b.to_mesh(me);b.free()
-  ob=bpy.data.objects.new(nm,me);C.objects.link(ob)
- def field(i,name,parts):
-  V=[];F=[];Ms=[]
-  for x,X,ring,m in parts:
-   n=len(ring);p=len(V);V.extend((a,centers[i]+y,Z+z) for a in (x,X) for y,z in ring)
-   for u in range(n):
-    v=(u+1)%n;F.append((p+u,p+v,p+v+n,p+u+n));Ms.append(m)
-   qs=[Vector((x,yy,zz)) for yy,zz in ring];ix={tuple(v):j for j,v in enumerate(qs)}
-   for f in tessellate_polygon([qs]):
-    d=[v if isinstance(v,int) else ix[tuple(v)] for v in f]
-    F.extend([tuple(p+v for v in d[::-1]),tuple(p+n+v for v in d)]);Ms.extend([m,m])
-  panel(i,name,V,F,Ms)
- def cham(y,z,c):
-  return [(-y+c,-z),(y-c,-z),(y,-z+c),(y,z-c),(y-c,z),(-y+c,z),(-y,z-c),(-y,-z+c)]
- def circ(r,n=48):
-  return [(r*cos(2*pi*j/n),r*sin(2*pi*j/n)) for j in range(n)]
- def ring(i,n,V0,mats):
-  V=[];F=[];K=[];N=len(V0[0][1])
-  for x,p in V0:V.extend((x,centers[i]+y,Z+z) for y,z in p)
-  for k in range(len(V0)):
-   r=((k+1)%len(V0))*N
-   for u in range(N):
-    v=(u+1)%N
-    F.append((k*N+u,k*N+v,r+v,r+u));K.append(mats[k])
-  panel(i,n,V,F,K)
- for i in range(2):
-  field(i,'wall-keyed lime bed',[(26.266,26.309,cham(.333,.387,.097),0)])
-  ring(i,'splayed carved octagonal frame',[(26.301,cham(.335,.389,.098)),(26.342,cham(.335,.389,.098)),(26.368,cham(.312,.366,.088)),(26.376,cham(.282,.337,.080)),(26.350,cham(.266,.316,.071)),(26.300,cham(.266,.316,.071))],[0,1,1,5,0,0])
-  field(i,'glazed enamel field behind ring',[(26.305,26.354,cham(.284,.337,.079),2)])
-  ring(i,'thin chased brass circle',[(26.351,circ(.257)),(26.369,circ(.257)),(26.371,circ(.252)),(26.371,circ(.239)),(26.353,circ(.239))],[4,5,4,4,4])
-  B=[];C1=[]
-  for j in range(32):
-   th=j*2*pi/32;c=cos(th);s=sin(th)
-   def dot(r,h):return(r*c-h*s,r*s+h*c)
-   d=.211 if j%8==0 else (.219 if j%4==0 else .227)
-   k=.0048 if j%4==0 else .0029
-   B.append((26.354,26.365,[dot(d,-k),dot(.236,-k),dot(.236,k),dot(d,k)],5 if j%4==0 else 7))
-  for j in (0,1,2,3):
-   y=(-1,1,1,-1)[j]*.221;z=(-1,-1,1,1)[j]*.268
-   B.append((26.354,26.370,[(y-.015,z),(y,z-.022),(y+.015,z),(y,z+.022)],4))
-  if i==0:
-   for j in range(8):
-    t=j*pi/4;c=cos(t);s=sin(t);d=.191 if j%2==0 else .139
-    def f(r,w):return(r*c-w*s,r*s+w*c)
-    B.append((26.354,26.372,[f(.028,0),f(.068,-.018),f(d,0)],4))
-    B.append((26.354,26.372,[f(.028,0),f(d,0),f(.068,.018)],5 if j%2==0 else 7))
-   B.append((26.355,26.378,circ(.039,20),4));B.append((26.376,26.383,circ(.025,16),7))
-  else:
-   for j in range(4):
-    a=-.172+j*.089;z0=-.095+.022*sin(j*pi/2)
-    for k in range(10):
-     y=a+k*.0082;Y=a+(k+1)*.0082
-     lo=lambda t:z0+.023*sin(k*0+t*.92+j*.61)
-     B.append((26.354,26.365,[(y,lo(k)),(Y,lo(k+1)),(Y,lo(k+1)+.011),(y,lo(k)+.011)],7 if j%2==0 else 3))
-    def moon(r,n=24):
-     return [(a+.040+r*cos(2*pi*k/n),.071+r*sin(2*pi*k/n)) for k in range(n)]
-    B.append((26.354,26.368,moon(.030),5));B.append((26.368,26.372,[(y+(.012 if j in (0,2) else -.012),z) for y,z in moon(.021)],6 if j!=1 else 7))
-   for k,z in enumerate((-.159,-.018,.152)):
-    B.append((26.354,26.366,[(-.185,z-.003),(.185,z-.003),(.185,z+.003),(-.185,z+.003)],3 if k%2==0 else 4))
-  field(i,'hand-set indicators and vitreous insets',B)
+  for p,j in zip(me.polygons,k):p.material_index=j
+  B=bmesh.new();B.from_mesh(me);bmesh.ops.recalc_face_normals(B,faces=list(B.faces));B.to_mesh(me);B.free()
+  ob=bpy.data.objects.new(name,me);C.objects.link(ob)
+ def buf():return([],[],[])
+ def skin(B,rings,m,alt=None):
+  V,F,K=B;n=len(rings[0]);d=len(rings);b=len(V)
+  V.extend(p for rr in rings for p in rr)
+  F.extend([tuple(b+k for k in range(n-1,-1,-1)),tuple(b+(d-1)*n+k for k in range(n))]);K.extend([m,m])
+  for k in range(d-1):
+   for p in range(n):
+    j=(p+1)%n;a=b+k*n
+    F.append((a+p,a+j,a+j+n,a+p+n));K.append(alt if alt is not None and (p+k*2)%7==1 else m)
+ def tube(B,pts,radii,m,n=7,alt=None):
+  a=[]
+  for i,(p,r) in enumerate(zip(pts,radii)):
+   d=(pts[min(i+1,len(pts)-1)]-pts[max(i-1,0)]).normalized()
+   k=d.cross(Vector((0,0,1)))
+   if k.length<.1:k=d.cross(Vector((0,1,0)))
+   k.normalize();l=d.cross(k)
+   a.append([p+r*(cos(t*2*pi/n)*k+sin(t*2*pi/n)*l) for t in range(n)])
+  skin(B,a,m,alt)
+ def leaf(B,p,d,s,w,m,side):
+  u=d.normalized();v=u.cross(Vector((0,0,1))).normalized()
+  k=u.cross(v).normalized()
+  r=[]
+  for t,f in ((0,.13),(.22,.77),(.48,1),(.73,.61),(1,.058)):
+   q=p+u*s*t+k*(.013*sin(pi*t)+side*.018*t)
+   r.append([q+v*w*f*cos(j*pi/2)+k*(.0032+.0015*f)*sin(j*pi/2) for j in range(4)])
+  skin(B,r,m)
+ for j,(x,y,H) in enumerate(X):
+  r=Random(478003+j);z=top(x,y);o=Vector((x,y,z));W=buf();F=buf();B=buf()
+  def main(t):
+   return o+Vector((.48*t*t+.14*sin(t*4.3),(.03-.065*j)*t*t+.17*sin(t*2.3),H*t-.13))
+  tube(W,[main(t) for t in (0,.067,.2,.4,.61,.79,.93,1)],[.213,.164,.137,.109,.079,.053,.033,.009],0,11,1)
+  for k in range(6):
+   a=k*pi/3+r.uniform(-.19,.19);n=Vector((cos(a),sin(a),0));length=r.uniform(.34,.76)
+   L=[o+n*d*length for d in (0,.24,.62,1)]
+   for p,dh in zip(L,(.145,.058,.013,-.069)):p.z=top(p.x,p.y)+dh
+   tube(W,L,[.101,.079,.045,.013],0,8,1)
+  for k in range(18):
+   t=.33+.034*k;ang=k*2.399+j*.42+r.uniform(-.20,.20);d=Vector((cos(ang),sin(ang),0))
+   l=(.55+1.06*sin(pi*(t-.21)/.94))*r.uniform(.68,1.06)
+   st=main(t);e=st+d*l+Vector((.115,-.011,r.uniform(.37,.94)))
+   m=st.lerp(e,.53)+Vector((.029,0,-.11))
+   tube(W,[st,m,e],[.052*(1-t)+.011,.031*(1-t)+.008,.004],0,7,1)
+   side=Vector((-d.y,d.x,0))
+   for q in range(5):
+    s0=.49+.102*q; a=m.lerp(e,(s0-.53)/.47)
+    b=a+side*(.26+.17*r.random())*((-1)**q)+d*(.18+.15*r.random())+Vector((.03,0,.25+.17*r.random()))
+    tube(W,[a,a.lerp(b,.57),b],[.011,.007,.0025],2,6)
+    for n in (0,1,2):
+     v=a.lerp(b,.49+.23*n);q1=(b-a).normalized();t1=q1.cross(Vector((0,0,1))).normalized()
+     hand=Vector((r.uniform(-.15,.18),r.uniform(-.07,.12),r.uniform(.02,.29)))+q1*r.uniform(.51,1)
+     for h in (0,1,2,3):
+      for s in (-1,1):
+       p=v+hand*(.047*h);g=(hand*.47+s*t1*.83+Vector((0,0,.06))).normalized()
+       l0=r.uniform(.078,.119);w0=r.uniform(.018,.030)
+       leaf(F,p,g,l0,w0,r.choice((3,3,4,4,5,j%3+3)),s*.5)
+     leaf(F,v+hand*.16,hand,.132,.029,r.choice((3,4,5)),0)
+    if (k+q+j)%6==0:
+     tip=b+Vector((.07,.024,-.15))
+     tube(W,[b,b.lerp(tip,.5),tip],[.006,.004,.0025],2,6)
+     for h in range(7):
+      a=r.uniform(0,2*pi);a1=r.uniform(.030,.128)
+      p=tip+Vector((a1*cos(a),a1*sin(a),r.uniform(-.051,.045)))
+      r0=r.uniform(.025,.039)
+      tube(B,[p+Vector((0,0,r0*t)) for t in (-.93,-.48,.31,.82,.99)],[r0*k for k in (.15,.79,1,.54,.08)],6,7,7)
+  make(f'Rowan {j+1:02d} | rooted bole and sprays',*W)
+  make(f'Rowan {j+1:02d} | scalloped pennate leaflets',*F)
+  make(f'Rowan {j+1:02d} | clustered crimson fruit',*B)
 def qa():
- obs=[o for o in S.objects if o.name.startswith(P)];assert len(obs)==10,len(obs)
+ obs=[o for o in S.objects if o.name.startswith(P)];assert len(obs)==15,len(obs)
+ t=bvh(obs,R);bear=0;gap=0
  for ob in obs:
-  bm=bmesh.new();bm.from_mesh(ob.data);assert all(e.is_contiguous and e.is_manifold for e in bm.edges) and bm.calc_volume(signed=True)>1e-9,ob.name;bm.free()
+  bm=bmesh.new();bm.from_mesh(ob.data);assert all(e.is_manifold and e.is_contiguous for e in bm.edges) and bm.calc_volume(signed=True)>1e-6,ob.name;bm.free()
   for v in ob.data.vertices:
-   x,y,z=v.co;assert 26.262<x<26.385 and 41.421<z<42.210 and (52.494<y<53.171 or 55.587<y<56.263),(x,y,z)
- G=bvh(obs,R);bed=clear=0
- for t in centers:
-  for iy in range(11):
-   for iz in range(18):
-    y=t-.225+iy*.045;z=Z-.260+iz*.030
-    h=wall((26.58,y,z),(-1,0,0),.51)
-    q=G((26.21,y,z),(1,0,0),.18)
-    assert h and q and abs(h[0][0]-26.29)<.001 and q[0][0]<26.279,(h,q);bed+=1
- for iy in range(103):
-  y=53.212+.022*iy
-  for j in range(17):
-   z=41.371+.051*j
-   assert not G((27.18,y,z),(-1,0,0),.96);clear+=1
- return dict(stage='S477',flanking_enamel_legends=2,closed_panels_and_inserts=len(obs),lime_bed_seating_probes=bed,original_atlas_reading_probes=clear,old_mesh_digest=digest())
+   x,y,z=v.co;assert -155.0<x<-132.40 and -8.00<y<-.8 and 23.92<z<32.3,(ob.name,x,y,z)
+ for x,y,h in X:
+  z=top(x,y)
+  for a in range(13):
+   A=a*2*pi/13
+   q=t((x+.06*cos(A),y+.06*sin(A),z-.36),(0,0,1),.40)
+   assert q and q[0][2]<z-.05,(x,y,q);bear+=1
+ for i in range(94):
+  x=-155.06+i*.248
+  for y in (-.77,-.55,.20,1,2,3,5,7,9):
+   assert not t((x,y,34.9),(0,0,-1),12.5);gap+=1
+ return dict(stage='S478',rowans=5,closed_wood_leaf_fruit_meshes=len(obs),seated_root_probes=bear,clear_existing_fern_and_boulder_gap_probes=gap,old_mesh_digest=digest())
 d=digest()
 if not verify:build();bpy.context.view_layer.update()
 q=qa();assert q['old_mesh_digest']==d
 if not verify:
- S['S477 Atlas wind and tide legends']='A paired wind compass and tide dial rise in shallow sea-green enamel on either flank of the existing west-headland relief. The old maps, shelves, and lanterns remain in use.'
+ S['S478 Rowan glade']='Five autumn rowans root on the old headland south of the S403 erratics, with russet pinnate leaves and crimson fruit. The original stones, ferns, and north opening remain intact.'
  bpy.context.preferences.filepaths.save_version=0;bpy.ops.wm.save_as_mainfile(filepath=str(out),compress=True)
 out.with_suffix('.json').write_text(json.dumps(q,indent=2)+'\n')
