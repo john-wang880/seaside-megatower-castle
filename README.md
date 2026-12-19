@@ -1,4 +1,4 @@
-# S487 · Open timber transom over the guard cloak bays
-The existing west-wall cloak bay now has a fitted timber head, with oak slats and ceramic inlay across two permeable upper panels. Curved brackets seat against the masonry and tie into the old lintel. The open slots keep the high recess from becoming a sealed box; the lower grates and clothing stay accessible. This is static modeled joinery, not a ventilation simulation.
+# S488 · Wind-scoured shell-grit on the south bluff
+Two feathered shell-sand tongues and sparse embedded flint and shell chips mark the space between the existing shingle banks. The exposed middle swale and margins stay open. No existing ground, strandline, channel, or water geometry was modified; this is static landscape work.
 
-QA tests original wall and lintel seating, open grille slots, lower reach clearance, closed meshes and unchanged old geometry. Restore with `python restore.py <exact S486 candidate.blend> <empty output directory>` using Blender 5.2.3 for verification.
+QA checks closed meshes, contacts with the old slope, old bank separation, retained open swale and an unchanged old geometry digest. To restore, run `python restore.py <exact S487 candidate.blend> <empty output directory>` and verify with Blender 5.2.3.
