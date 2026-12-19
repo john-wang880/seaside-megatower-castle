@@ -1,9 +1,9 @@
-"""S473 fitted refectory joinery."""
+"""S474 planted storm-run margins."""
 import bpy,bmesh,sys,math,array,struct,hashlib,json
 from pathlib import Path
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-S=bpy.context.scene;P='S473 | '
+S=bpy.context.scene;P='S474 | '
 
 def digest():
  h=hashlib.sha256()
@@ -34,68 +34,101 @@ def bvh(objs,bounds):
   q,_,i,_=T.ray_cast(Vector(p),Vector(d),s)
   return (tuple(round(v,6) for v in q),n[i]) if q else None
  return hit
-args=sys.argv[sys.argv.index('--')+1:];out=Path(args[0]);verify=len(args)>1
-bounds=((31.30,31.77),(51.53,53.11),(29.19,29.57)); bays=((51.706,52.229),(52.396,52.936))
-def build():
- c=bpy.data.collections.new(P+'Refectory linen drawers | S395 lower bays');S.collection.children.link(c)
- colors=[('Smoked oak end grain',(.234,.122,.061)),('Quartered honey oak',(.452,.262,.119)),('Dark sealed oak',(.143,.067,.034)),('Green-black bronze',(.145,.227,.173)),('Brass rivet and lozenge',(.537,.333,.132)),('Sea-glass enamel',(.092,.311,.276))]
- mats=[]
- for n,col in colors:
-  m=bpy.data.materials.new(P+n);m.diffuse_color=(*col,1);m.metallic=.55 if 'bronze' in n or 'Brass' in n else .02;m.roughness=.48;m.use_nodes=True
-  node=m.node_tree.nodes.get("Principled BSDF");node.inputs["Base Color"].default_value=(*col,1);node.inputs["Metallic"].default_value=m.metallic;node.inputs["Roughness"].default_value=m.roughness;mats.append(m)
- def prism(n,a,b,ring,m):
-  k=len(ring);me=bpy.data.meshes.new(P+n);me.from_pydata([(x,y,z) for x in (a,b) for y,z in ring],[],[tuple(range(k)),tuple(range(k,k*2))]+[(i,(i+1)%k,(i+1)%k+k,i+k) for i in range(k)])
-  bm=bmesh.new();bm.from_mesh(me);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(me);bm.free();me.update()
-  o=bpy.data.objects.new(P+n,me);c.objects.link(o);o.data.materials.append(mats[m])
- def panel(n,a,b,y,Y,z,Z,m,ch=0):
-  if ch: ring=[(y+ch,z),(Y-ch,z),(Y,z+ch),(Y,Z-ch),(Y-ch,Z),(y+ch,Z),(y,Z-ch),(y,z+ch)]
-  else:ring=[(y,z),(Y,z),(Y,Z),(y,Z)]
-  prism(n,a,b,ring,m)
- for i,(a,b) in enumerate(bays):
-  def obj(n,x,X,y,Y,z,Z,m,ch=0):panel(f'{i+1} {n}',x,X,y,Y,z,Z,m,ch)
-  z=29.233;c0=(a+b)/2
-  for q in (a+.039,b-.067):obj('oak slip runner',31.421,31.709,q,q+.028,z,z+.022,2)
-  obj('linen drawer bottom',31.396,31.708,a+.018,b-.018,z+.02,z+.039,0)
-  for q in (a+.014,b-.033):obj('drawer side',31.397,31.708,q,q+.019,z+.037,z+.224,0)
-  obj('joined rear wall',31.688,31.711,a+.029,b-.029,z+.035,z+.23,0)
-  obj('scribed oak front',31.382,31.423,a,b,z+.020,z+.271,0,.014)
-  obj('beveled raised central panel',31.363,31.386,a+.015,b-.015,z+.040,z+.250,1,.013)
-  for t in (.057,.233):obj('fine dark edge bead',31.359,31.368,a+.034,b-.034,z+t,z+t+.004,2,.001)
-  obj('bronze recessed pull field',31.355,31.367,c0-.072,c0+.072,z+.107,z+.182,3,.012)
-  for f in (-1,1):
-   q=c0+f*.056
-   obj('cast pull shoe',31.344,31.357,q-.007,q+.007,z+.123,z+.165,4,.004)
-   q=c0+f*.148
-   for d,r,m in ((.023,.014,4),(.014,.009,5)):
-    prism(f'{i+1} tide lozenge {f} {m}',31.349 if m==5 else 31.352,31.365,[(q-d,z+.145),(q,z+.145-r),(q+d,z+.145),(q,z+.145+r)],m)
-  obj('smooth forged hand grip',31.337,31.348,c0-.062,c0+.062,z+.137,z+.151,3,.005)
-
-def qa():
- obs=[o for o in S.objects if o.name.startswith(P)]; assert len(obs)==36,len(obs)
- for o in obs:
-  bm=bmesh.new();bm.from_mesh(o.data);assert all(e.is_manifold and e.is_contiguous for e in bm.edges) and bm.calc_volume(signed=True)>1e-10,o.name;bm.free()
-  for v in o.data.vertices:
+from math import pi,sin,cos,sqrt
+from random import Random
+out=Path(sys.argv[sys.argv.index('--')+1]);verify='verify' in sys.argv
+R=((-101,-91),(-146,-130),(7,15))
+old=[o for o in S.objects if not o.name.startswith(P)]
+G=bvh([o for o in old if o.name.startswith('V002 | western headland')],R)
+protect=bvh([o for o in old if o.name.startswith(('S452 |','S135 |','S104 |','S284 |','S272 |','V008 | coastal'))],R)
+def ground(x,y):
+ q=G((x,y,14),(0,0,-1),7)
+ assert q,(x,y)
+ return q[0][2]
+def plan():
+ # Clear skirt zones, split into five separate drifts rather than a planted strip.
+ ps=((-98.86,-141.8,1.15,1.52,39),(-97.83,-138.00,.70,1.05,28),(-98.43,-134.80,.95,1.25,36),(-93.91,-140.80,.85,1.82,48),(-93.80,-135.52,1.01,1.47,46))
+ r=Random(47497); all=[]
+ for k,(x0,y0,a,b,n) in enumerate(ps):
+  pts=[];count=0
+  while len(pts)<n and count<7000:
+   count+=1;ang=r.uniform(0,2*pi);d=sqrt(r.random());x=x0+a*d*cos(ang);y=y0+b*d*sin(ang)
+   if abs(sin(1.72*x+2.03*y)+.50*cos(3.13*y))>.98 and r.random()<.79:continue
+   if any((x-u)**2+(y-v)**2<.135**2 for u,v,_ in pts):continue
+   if -97.70<x<-95.01:continue
+   z=ground(x,y);valid=True
+   for dx,dy in ((0,0),(.19,0),(-.19,0),(0,.19),(0,-.19)):
+    q=protect((x+dx,y+dy,z+.69),(0,0,-1),.83)
+    if q:valid=False;break
+   if valid:pts.append((x,y,z))
+  assert len(pts)==n,(k,len(pts),n)
+  all.append(pts)
+ return all
+def material(n,q):
+ m=bpy.data.materials.new(P+n);m.diffuse_color=(*q,1);m.use_nodes=True
+ s=m.node_tree.nodes.get('Principled BSDF');s.inputs['Base Color'].default_value=(*q,1);s.inputs['Roughness'].default_value=.86
+ return m
+def build(groups):
+ c=bpy.data.collections.new(P+'South storm run | coastal plantain seed drifts');S.collection.children.link(c)
+ colors=(('Silver-green outer leaves',(.293,.408,.212)),('Fresh upright blades',(.350,.482,.257)),('Olive inner leaves',(.214,.336,.144)),('Warm sun edge',(.409,.452,.233)),('Young yellow-green stem',(.455,.476,.262)),('Dry wheat seed crowns',(.479,.367,.167)),('Sealed dark seed ribs',(.321,.263,.132)))
+ M=[material(*x) for x in colors];r=Random(4741673)
+ for i,pts in enumerate(groups):
+  V=[];F=[];J=[]
+  def skin(rings,m,n=6,alt=None):
+   k=len(V);V.extend(v for ring in rings for v in ring);d=len(rings)
+   F.extend([tuple(k+a for a in reversed(range(n))),tuple(k+(d-1)*n+a for a in range(n))]);J.extend([m,m])
+   for j in range(d-1):
+    for u in range(n):
+     p=k+j*n;v=(u+1)%n
+     F.append((p+u,p+v,p+v+n,p+u+n));J.append(alt if alt is not None and u in (0,5) else m)
+  for x,y,z in pts:
+   ph=r.uniform(0,2*pi); size=r.uniform(.68,1.22);n=r.randrange(8,13)
+   for j in range(n):
+    a=ph+j*2*pi/n+r.uniform(-.18,.18);co=cos(a);si=sin(a)
+    L=r.uniform(.11,.24)*size;H=r.uniform(.09,.21)*size;w=r.uniform(.013,.029)*size
+    if j%4==0:L*=.54;H*=1.36
+    rings=[]
+    for t in (0,.16,.42,.69,.89,1):
+     X=x+L*t*co+.035*t*t;Y=y+L*t*si-.025*t*t;Z=z-.025+H*(sin(t*1.8)*.72+t*.34)
+     inw=w*(.12+.88*sin(pi*t)**.67)*(1-.60*t);th=.0028*(.55+.45*sin(pi*t))
+     rings.append([(X-si*inw*cos(v*pi/3),Y+co*inw*cos(v*pi/3),Z+th*sin(v*pi/3)) for v in range(6)])
+    skin(rings,(0,1,2,1,3)[j%5],alt=2)
+   if r.random()<.69:
+    for k in range(2 if r.random()<.38 else 1):
+     h=r.uniform(.24,.46)*size;lean=r.uniform(.041,.10);dy=r.uniform(-.077,.013);sx=x+r.uniform(-.018,.018);sy=y+r.uniform(-.016,.018)
+     def tube(a,b,radii,mat):
+      rings=[]
+      for j,rad in enumerate(radii):
+       t=a+(b-a)*j/(len(radii)-1);X=sx+lean*t*t;Y=sy+dy*t*t;Z=z-.027+h*t
+       rings.append([(X+rad*cos(v*pi/3),Y+rad*sin(v*pi/3),Z) for v in range(6)])
+      skin(rings,mat,alt=6 if mat==5 else None)
+     tube(0,.91,(.005,.006,.0045,.003),4)
+     tube(.81,1.06,(.004,.0125,.0118,.014,.010,.008,.0028),5)
+  mesh=bpy.data.meshes.new(P+f'closed leaves and ribbed spikes {i+1}');mesh.from_pydata(V,[],F)
+  for m in M:mesh.materials.append(m)
+  for f,j in zip(mesh.polygons,J):f.material_index=j
+  bm=bmesh.new();bm.from_mesh(mesh);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(mesh);bm.free()
+  o=bpy.data.objects.new(P+f'Separate colonizing rosette drift {i+1}',mesh);c.objects.link(o)
+def qa(groups):
+ objs=sorted([o for o in S.objects if o.name.startswith(P)],key=lambda o:o.name);assert len(objs)==5
+ t=bvh(objs,R);roots=0;clear=0
+ for p,grp in zip(objs,groups):
+  bm=bmesh.new();bm.from_mesh(p.data);assert all(e.is_manifold and e.is_contiguous for e in bm.edges) and bm.calc_volume(signed=True)>0,p.name;bm.free()
+  for v in p.data.vertices:
    x,y,z=v.co
-   assert 31.336<x<31.715 and 51.704<y<52.937 and 29.231<z<29.505
- new=bvh(obs,bounds);old=bvh([o for o in S.objects if o.name.startswith('S395 |')],bounds)
- ng=0;clear=0
- for a,b in bays:
-  for q in (a+.046,b-.05):
-   for i in range(20):
-    x=31.448+i*.012
-    h=old((x,q,29.245),(0,0,-1),.06);j=new((x,q,29.20),(0,0,1),.055)
-    assert h and j and abs(h[0][2]-29.235)<.002 and j[0][2]<h[0][2],(h,j);ng+=1
-  for i in range(20):
-   y=a+(b-a)*(i+.4)/20
-   for z in (29.509,29.516,29.523,29.55,29.58,29.64,29.76):
-    assert not new((31.29,y,z),(1,0,0),.448);clear+=1
-   for z in (29.25,29.36,29.48):
-    assert not new((31.18,y,z),(1,0,0),.156);clear+=1
- return dict(stage='S473',drawer_sets=2,closed_joinery_parts=len(obs),shelf_runner_seating_probes=ng,clear_shelf_and_passing_probes=clear,old_mesh_digest=digest())
-d=digest()
-if not verify:build();bpy.context.view_layer.update()
-q=qa();assert q['old_mesh_digest']==d
+   assert -100.4<x<-92.39 and -144.12<y<-132.9 and 9.5<z<11.45,(x,y,z)
+   assert not -97.36<x<-95.23,(x,y)
+  for x,y,z in grp:
+   h=t((x,y,z-.12),(0,0,1),.12);assert h and h[0][2]<z,(x,y,z,h);roots+=1
+ for j in range(113):
+  y=-143.72+j*.098
+  for x in (-97.36,-97.12,-96.84,-96.56,-96.28,-96.,-95.72,-95.47,-95.23):
+   assert not t((x,y,12),(0,0,-1),3);clear+=1
+ return dict(stage='S474',five_planting_drifts=len(objs),terrain_seated_rosettes=roots,clear_stormrun_probes=clear,old_mesh_digest=digest())
+groups=plan();d=digest()
+if not verify:build(groups);bpy.context.view_layer.update()
+q=qa(groups);assert q['old_mesh_digest']==d
 if not verify:
- S['S473 Refectory linen drawers']='Two scribed smoked-oak linen drawers with tide lozenges and bronze pulls slot into the bottom S395 bays; plates, hot trays and all routes remain clear.'
+ S['S474 Southern plantain drifts']='Five low coastal plantain seed drifts root in the existing headland on either side of the old storm run. The central silt ribbon, shingle pockets, and open downslope course remain untouched.'
  bpy.context.preferences.filepaths.save_version=0;bpy.ops.wm.save_as_mainfile(filepath=str(out),compress=True)
 out.with_suffix('.json').write_text(json.dumps(q,indent=2)+'\n')

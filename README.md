@@ -1,7 +1,5 @@
-# S473 · Refectory linen drawers
+# S474 · Seed drifts at the southern storm run
 
-Two fitted smoked-oak drawers seat on the lower shelves of the existing S395 serving station. Scribed fronts, fine dark beads, aged bronze pulls, and small inlaid tide lozenges give the drawers a visual relationship to the sea-glazed recess. The upper storage, serving slab, S451 rack, door approaches and passage remain unchanged.
+Five separated groups of low coastal plantain sit on the original headland beside the southern storm-run ribbon. Narrow curved leaves catch the light beneath ribbed wheat-colored seed spikes. The plants occupy the damp margins rather than the drainage bed, leaving all six shingle pockets and the center ribbon open.
 
-Geometry is in meters. The preview is a matched detail view, with unrelated objects hidden only for documentation. Reopening checks mesh closure, runner bearing, upper shelf access and the preserved circulation envelope. All previous scene meshes retain their geometry and transforms.
-
-Restore an exact prior stage using the supplied manifest and restore tools, then reopen with Blender 5.2.3. The paired previews depict the same camera and settings.
+The mesh uses meters. Roots follow the evaluated headland surface. Reopening verifies closed leaves and stems, grounded rosettes and the unobstructed runoff envelope. The paired previews use the same camera, with unrelated objects hidden only for documentation.
