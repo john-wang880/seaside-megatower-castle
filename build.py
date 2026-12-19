@@ -1,9 +1,9 @@
-"""S484 meadow contour tools."""
+"""S485 lower tower landing ceiling."""
 import bpy,bmesh,sys,math,array,struct,hashlib,json
 from pathlib import Path
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-S=bpy.context.scene;P='S484 | '
+S=bpy.context.scene;P='S485 | '
 
 def digest():
  h=hashlib.sha256()
@@ -34,106 +34,66 @@ def bvh(objs,bounds):
   q,_,i,_=T.ray_cast(Vector(p),Vector(d),s)
   return (tuple(round(v,6) for v in q),n[i]) if q else None
  return hit
-from math import sin,cos,pi,exp
+from math import sin,cos,pi
 out=Path(sys.argv[sys.argv.index('--')+1]);verify='verify' in sys.argv
-R=((86.2,99.2),(-28,-3.7),(-2,30))
+R=((40.0,42.2),(58.10,59.62),(40.0,42.96))
+P='S485 | '
 old=[o for o in S.objects if not o.name.startswith(P)]
-G=bvh([o for o in old if o.name.startswith(('V008 | coastal rock','V010 | headland'))],R)
-def ground(x,y):
- h=G((x,y,29.5),(0,0,-1),30.5)
- assert h,(x,y);return h[0][2]
-stems=[(-26.8,-20.75,89.68,91.92,1.06,1.23),(-18.96,-12.26,93.40,94.52,1.20,1.63),(-10.39,-4.81,94.52,95.59,1.16,1.43)]
-N=168;W=48
-def lerp(a,b,t):return a+(b-a)*t
-def spline(t,values):
- for (a,b),(c,d) in zip(values,values[1:]):
-  if t<=c:return lerp(b,d,(t-a)/(c-a))
- return values[-1][1]
-def spot(j,t,u):
- a,b,c,d,w,H=stems[j]
- y=lerp(a,b,t)
- taper=sin(pi*t)**.66
- x=lerp(c,d,t)+(.27*sin(6.9*t+j*.67)+.077*sin(19*t-j))*taper
- x+=u*(.22+w*taper*(1+.16*cos(10.9*t+j)))*(1.08 if u>0 else (.57 if j==2 else .88))
- z=ground(x,y)
- profile=spline(u,[(-1,0),(-.84,.07),(-.65,.15),(-.57,.27),(-.36,.65),(-.22,.94),(0,1),(.12,.86),(.23,.81),(.37,.473),(.49,.44),(.58,.285),(.68,.31),(.79,.16),(.90,.124),(1,0)])
- joints=.23*exp(-((t-.34-.043*u)/.024)**2)+.21*exp(-((t-.63+.055*u)/.031)**2)+.18*exp(-((t-.82-.04*u)/.021)**2)
- rib=H*taper*(.88+.19*cos(12.2*t+j))*profile*(1-joints)
- rib+=taper*(1-u*u)*.066*sin(59*t+15*u+j)-.061
- return x,y,z,rib
+ceiling=bvh([o for o in old if o.name=='S91 | lower landing ceiling'],R)
 def build():
- C=bpy.data.collections.new(P+'Southeast sea cliff | three weathered fins');S.collection.children.link(C)
- M=[]
- for n,rgb,rough in [('Cold charcoal bed',(.208,.267,.276),.94),('Blue silicate cleavage',(.316,.397,.393),.83),('Lichen grey splayed edge',(.359,.405,.365),.85),('Manganese joint shadow',(.186,.246,.252),.92),('Ochre mineral seam',(.401,.319,.213),.84),('Ocean mist pale edge',(.391,.418,.388),.88),('Green gneiss foot',(.290,.344,.284),.91)]:
-  m=bpy.data.materials.new(P+n);m.diffuse_color=(*rgb,1);m.use_nodes=True
-  f=m.node_tree;s=f.nodes.get('Principled BSDF');s.inputs['Roughness'].default_value=rough
-  tex=f.nodes.new('ShaderNodeTexCoord');noi=f.nodes.new('ShaderNodeTexNoise');noi.inputs['Scale'].default_value=12.8;noi.inputs['Detail'].default_value=3.9
-  ramp=f.nodes.new('ShaderNodeValToRGB')
-  for e,k,t in zip(ramp.color_ramp.elements,(.72,1.21),(.15,.87)):e.position=t;e.color=(*(i*k for i in rgb),1)
-  bump=f.nodes.new('ShaderNodeBump');bump.inputs['Strength'].default_value=.24;bump.inputs['Distance'].default_value=.052
-  f.links.new(tex.outputs['Object'],noi.inputs['Vector']);f.links.new(noi.outputs['Fac'],ramp.inputs['Fac']);f.links.new(ramp.outputs[0],s.inputs['Base Color']);f.links.new(noi.outputs['Fac'],bump.inputs['Height']);f.links.new(bump.outputs[0],s.inputs['Normal']);M.append(m)
- for j,n in enumerate(('South copper-banded fin','Middle split cleavage fin','North pale gneiss fin')):
-  V=[];F=[];K=[]
-  for i in range(N+1):
-   for k in range(W+1):
-    x,y,z,h=spot(j,i/N,2*k/W-1);V.append((x,y,z+h))
-  Q=len(V);V.extend((x,y,ground(x,y)-.72-.09*sin(pi*(i//(W+1))/N)) for i,(x,y,z) in enumerate(V.copy()))
-  for i in range(N):
-   t=(i+.5)/N
-   for k in range(W):
-    u=2*(k+.5)/W-1
-    a=i*(W+1)+k;qq=(a,a+W+1,a+W+2,a+1);F.extend((qq,tuple(v+Q for v in qq[::-1])))
-    b=u+.039*sin(48*t+j)+.016*cos(t*123+u*11)
-    m=6 if b<-.68 else 1 if b<-.32 else 2 if b<-.09 else 5 if b<.11 else 3 if b<.25 else 1 if b<.49 else 4 if b<.59 else 3 if b<.68 else 1 if b<.82 else 0
-    s=cos(t*62-u*9+j)*cos(t*30+u*12)
-    if abs(u)<.77 and s>.66:m=4 if m==3 else 2
-    if .28<u<.74 and s<-.7:m=3
-    K.extend((m,0))
-  for i in range(N):
-   for k in (0,W):
-    a=i*(W+1)+k;F.append((a,a+Q,a+Q+W+1,a+W+1));K.append(0)
-  for i in (0,N):
-   for k in range(W):
-    a=i*(W+1)+k;F.append((a,a+1,a+1+Q,a+Q));K.append(0)
-  o=P+n;me=bpy.data.meshes.new(o);me.from_pydata(V,[],F)
+ C=bpy.data.collections.new(P+'Lower tower turning bay | sea-glass coffers');S.collection.children.link(C);M=[]
+ for n,c,r in [('Warm shellstone',(.53,.464,.346),.82),('Cut buff margins',(.69,.608,.46),.76),('Dusk blue limestone',(.272,.412,.431),.83),('Deep joint',(.157,.197,.199),.82),('Pale sea glaze',(.37,.65,.61),.38),('Ochre ceramic',(.71,.493,.252),.58)]:
+  m=bpy.data.materials.new(P+n);m.diffuse_color=(*c,1);m.use_nodes=True;s=m.node_tree.nodes.get('Principled BSDF');s.inputs['Base Color'].default_value=(*c,1);s.inputs['Roughness'].default_value=r;M.append(m)
+ def prism(n,A,zb,zt,j,k=None):
+  n=P+n;L=len(A);V=[(x,y,z) for z in (zb,zt) for x,y in A];F=[tuple(reversed(range(L))),tuple(range(L,2*L))]+[(i,(i+1)%L,(i+1)%L+L,i+L) for i in range(L)]
+  me=bpy.data.meshes.new(n);me.from_pydata(V,[],F)
   for m in M:me.materials.append(m)
-  for p,m in zip(me.polygons,K):p.material_index=m
-  bm=bmesh.new();bm.from_mesh(me);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(me);bm.free()
-  a=bpy.data.objects.new(o,me);C.objects.link(a)
+  for p in me.polygons:p.material_index=j if p.index<2 or k is None else k
+  bm=bmesh.new();bm.from_mesh(me);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(me);bm.free();ob=bpy.data.objects.new(n,me);C.objects.link(ob)
+ def rect(n,x,y,w,h,z,t,j,c=.018,k=None):
+  A=[(x-w+c,y-h),(x+w-c,y-h),(x+w,y-h+c),(x+w,y+h-c),(x+w-c,y+h),(x-w+c,y+h),(x-w,y+h-c),(x-w,y-h+c)]
+  prism(n,A,z,t,j,k)
+ # Bonding bed is inside the original ceiling at its top. Visible below only between the frames.
+ rect('Continuous dark bedding',41.122,58.87,.986,.645,42.861,42.90,3)
+ for s,y in enumerate((58.255,59.485)):
+  rect(f'Long bedding course {s}',41.122,y,.982,.064,42.77,42.89,0)
+  rect(f'Long carved lip {s}',41.122,y,.961,.033,42.743,42.777,1,.017,0)
+ for i,x in enumerate((40.194,40.813,41.431,42.049)):
+  rect(f'Transverse stone frame {i}',x,58.87,.063,.556,42.756,42.891,0)
+  rect(f'Transverse soffit bead {i}',x,58.87,.027,.552,42.727,42.766,1,.012,0)
+ for i,x in enumerate((40.503,41.122,41.740)):
+  for j,y in enumerate((58.57,59.17)):
+   rect(f'Shallow dressed coffer surround {i}-{j}',x,y,.239,.256,42.813,42.889,0,.055,1)
+   rect(f'Seated sodalite stone field {i}-{j}',x,y,.200,.215,42.802,42.824,2,.055)
+   A=[(x+.113*cos(t*pi/4+pi/4),y+.113*sin(t*pi/4+pi/4)) for t in range(8)]
+   prism(f'Octagonal faience tablet {i}-{j}',A,42.79,42.81,4,5)
+   if i==1:
+    for n in range(4):
+     a=n*pi/2;u,v=cos(a),sin(a)
+     prism(f'Compass petal {j}-{n}',[(x+u*r-v*t,y+v*r+u*t) for r,t in ((.017,0),(.045,-.016),(.09,0),(.045,.016))],42.780,42.794,5)
 def qa():
- obs=sorted([o for o in S.objects if o.name.startswith(P)],key=lambda o:['South','Middle','North'].index(o.name[len(P):].split()[0]));assert len(obs)==3
- H=bvh(obs,R);bearing=edge=clear=breaks=0;rise=[]
- for j,o in enumerate(obs):
-  bm=bmesh.new();bm.from_mesh(o.data);assert all(e.is_contiguous and e.is_manifold for e in bm.edges) and bm.calc_volume(signed=True)>1.0,o.name;bm.free()
+ obs=[o for o in S.objects if o.name.startswith(P)];assert len(obs)==39,len(obs)
+ for o in obs:
+  bm=bmesh.new();bm.from_mesh(o.data);assert all(e.is_manifold and e.is_contiguous for e in bm.edges) and bm.calc_volume(signed=True)>1e-9,o.name;bm.free()
   for v in o.data.vertices:
-   x,y,z=v.co;assert 88.5<x<97.8 and -27.0<y<-4.6 and -1.25<z<25,tuple(v.co)
-  A=bvh([o],R);peak=0
-  for i in range(1,91):
-   t=i/91
-   for u in (-.96,-.72,-.41,-.16,.08,.33,.63,.96):
-    x,y,z,h=spot(j,t,u);a=A((x,y,z+2.7),(0,0,-1),3.3);b=A((x,y,z-1.56),(0,0,1),1.50)
-    if not (a and b and abs(a[0][2]-z-h)<.33 and b[0][2]<z-.23):
-     # An original steep break can straddle one model cell. Directly check
-     # the adjacent seated mesh samples whenever the raw edge is discontinuous.
-     neigh=[spot(j,min(.999,t+di/N),max(-.999,min(.999,u+dj*2/W)))[2] for di,dj in ((1,0),(-1,0),(0,1),(0,-1))]
-     assert max(neigh+[z])-min(neigh+[z])>.42,(j,t,u,a,b,neigh)
-     breaks+=1;continue
-    if abs(u)>.95:
-     assert a[0][2]<z+.2;edge+=1
-    peak=max(peak,a[0][2]-z);bearing+=1
-  assert peak>.82;rise.append(round(peak,3))
- for y in (-27.2,-20.42,-20,-19.4,-11.9,-11.45,-10.75,-4.5):
-  for i in range(38):
-   assert not H((88.4+.25*i,y,27),(0,0,-1),28);clear+=1
- for i in range(26):
-  for y in (-25,-22,-17,-14,-9,-6):
-   assert not H((98.0+i*.16,y,27),(0,0,-1),28);clear+=1
- assert breaks<35,breaks
- return dict(stage='S484',rooted_sea_cliff_fins=3,framed_cliff_span_m=21.99,maximum_bedded_rise_m=rise,terrain_bearings=bearing,original_cut_cell_probes=breaks,buried_feather_probes=edge,clear_break_and_open_water_probes=clear,old_mesh_digest=digest())
+   x,y,z=v.co;assert 40.12<x<42.12 and 58.17<y<59.56 and 42.72<z<42.901,(o.name,tuple(v.co))
+ h=bvh(obs,R);fix=clear=0;below=100
+ for i in range(33):
+  x=40.16+i*.059
+  for j in range(21):
+   y=58.25+j*.061
+   assert not h((x,y,40.01),(0,0,1),2.71),(x,y);clear+=1
+   k=h((x,y,42.70),(0,0,1),.22)
+   if k:
+    b=ceiling((x,y,42.69),(0,0,1),.24);assert b and round(b[0][2],2)==42.88,(x,y,b);fix+=1;below=min(below,k[0][2])
+ assert fix>580
+ for y in (58.32,58.46,58.63,58.81,59.0,59.18,59.35,59.50):
+  assert not h((39.60,y,42.71),(1,0,0),.50)
+ return dict(stage='S485',coffers=6,closed_meshes=len(obs),ceiling_backing_checks=fix,clearance_checks=clear,lowest_sampled_soffit_z=below,old_mesh_digest=digest())
 d=digest()
 if not verify:build();bpy.context.view_layer.update()
-q=qa();assert q['old_mesh_digest']==d
+q=qa();assert d==q['old_mesh_digest']
 if not verify:
- S['S484 South-east mineral-banded sea cliff fins']='Three continuous cleavage fins on the east-facing south bluff. Blue grey layers, ochre joints, original sea edge and the cleft route stay open.'
+ S['S485 Lower tower landing ceiling']='Six stone coffers with sea-glazed inserts at the landing turn. Original arch, treads, rails and two north blind bays retain their geometry. The shallow panel does not enter the doorway or flight.'
  bpy.context.preferences.filepaths.save_version=0;bpy.ops.wm.save_as_mainfile(filepath=str(out),compress=True)
 out.with_suffix('.json').write_text(json.dumps(q,indent=2)+'\n')
