@@ -1,5 +1,5 @@
-# S475 · Copper eaves on the eastern covered court
+# S476 · Stranded kelp on the eastern rock bench
 
-Two patinated copper troughs hang from the existing marine-slate court roof. Each has a folded lead-in apron, a rolled lip, nine fascia shoes with wrap straps, a closed high end, and an open flared lower end. The trough falls toward the south. This is static architectural geometry, not modeled drainage beyond the ends.
+Three low drifts of brown kelp sit on the south shoulder of the S449 wave-cut bench. Ruffled blades and small paired bladders settle in the slate folds. The cleft, the north shoulder, both pools and the seaward lip remain open. This is static wrack, not a new water layer or a wave animation.
 
-The original court, roof surfaces, furniture, piers and passage are unchanged. Reopening verifies closed meshes, apron and fascia registration, the trough fall and clear headroom. Matched previews show the same roof and camera; the rest of the castle is hidden only for documentation.
+Each frond follows the evaluated original rock surface. Reopening verifies mesh closure, terrain seating and clear lines over the cleft and the outer water. The matched detail previews hide unrelated objects only for documentation.

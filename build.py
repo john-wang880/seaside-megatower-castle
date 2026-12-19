@@ -1,9 +1,9 @@
-"""S475 paired copper eaves of the eastern covered court."""
+"""S476 drift kelp on S449 outer bench."""
 import bpy,bmesh,sys,math,array,struct,hashlib,json
 from pathlib import Path
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-S=bpy.context.scene;P='S475 | '
+S=bpy.context.scene;P='S476 | '
 
 def digest():
  h=hashlib.sha256()
@@ -34,110 +34,115 @@ def bvh(objs,bounds):
   q,_,i,_=T.ray_cast(Vector(p),Vector(d),s)
   return (tuple(round(v,6) for v in q),n[i]) if q else None
  return hit
-from math import sin,cos,pi
-from mathutils.geometry import tessellate_polygon
-o=Path(sys.argv[sys.argv.index('--')+1]);verify='verify' in sys.argv
-R=((78.03,83.45),(27.35,39.49),(28.2,33.7))
-F=bvh([ob for ob in S.objects if ob.name.startswith('S180 | Battened weather fascia')],R)
-X=((78.525,-1),(82.955,1));south=27.51;north=39.384
-L=north-south
-def rz(y):return 31.982+.063*(y-south)/L
-def cu(y):return .151+.059*max(0,(27.82-y)/.31)**2
-def width(y):return .144+.019*max(0,(27.82-y)/.31)
-def arc(y,th,d=0):
- return cu(y)+(width(y)+d)*cos(th),rz(y)+(.128+d)*sin(th)
-def xval(i,s):return X[i][0]+X[i][1]*s
-def mat(n,c,rough):
- m=bpy.data.materials.new(P+n);m.diffuse_color=(*c,1);m.use_nodes=True
- f=m.node_tree;sh=f.nodes.get('Principled BSDF');sh.inputs['Roughness'].default_value=rough;sh.inputs['Metallic'].default_value=.66
- noise=f.nodes.new('ShaderNodeTexNoise');noise.inputs['Scale'].default_value=14
- tc=f.nodes.new('ShaderNodeTexCoord');f.links.new(tc.outputs['Object'],noise.inputs['Vector'])
- ramp=f.nodes.new('ShaderNodeValToRGB')
- for e,q,k in zip(ramp.color_ramp.elements,(.14,.86),(.68,1.25)):e.position=q;e.color=(*(a*k for a in c),1)
- f.links.new(noise.outputs['Fac'],ramp.inputs['Fac']);f.links.new(ramp.outputs[0],sh.inputs['Base Color'])
- return m
-def build():
- C=bpy.data.collections.new(P+'Eastern covered court | paired hung eaves');S.collection.children.link(C)
- M=[mat('Weathered dark copper',(.264,.252,.179),.53),mat('Pale folded copper apron',(.369,.327,.207),.48),mat('Blue-green patina outside lip',(.167,.306,.275),.56),mat('Chased bronze straps',(.353,.211,.132),.46),mat('Burnished copper rivets',(.534,.319,.180),.42)]
- def shell(i,n,sections,mats):
-  name=P+('West ' if i==0 else 'East ')+n
-  V=[(xval(i,s),y,z) for y,p in sections for s,z in p]
-  l=len(sections[0][1]);assert all(len(p)==l for _,p in sections)
-  faces=[];ids=[]
-  for k in range(len(sections)-1):
-   for j in range(l):
-    a=k*l+j;b=k*l+(j+1)%l
-    faces.append((a,b,b+l,a+l));ids.append(mats[j] if isinstance(mats,list) else mats)
-  # Tessellate the two concave end sections, keeping the section vertices shared.
-  for k in (0,len(sections)-1):
-   v=[Vector(t) for t in V[k*l:(k+1)*l]]
-   ix={tuple(x):k*l+j for j,x in enumerate(v)}
-   for tri in tessellate_polygon([v]):
-    faces.append(tuple(k*l+x if isinstance(x,int) else ix[tuple(x)] for x in tri));ids.append(mats[0] if isinstance(mats,list) else mats)
-  me=bpy.data.meshes.new(name);me.from_pydata(V,[],faces)
+from math import pi,sin,cos,sqrt
+from random import Random
+out=Path(sys.argv[sys.argv.index('--')+1]);verify='verify' in sys.argv
+R=((112.7,120.1),(12.85,23.3),(-2.6,4.8))
+G=bvh([a for a in S.objects if a.name.startswith(('S449 |','V008 | coastal','S250 |','S363 |','S468 |'))],R)
+def oldtop(x,y):
+ q=G((x,y,4.75),(0,0,-1),7.2)
+ return q if q and q[1].startswith('S449 | South') and q[0][2]>.14 else None
+def plan():
+ r=Random(476199);ret=[]
+ for j,(x0,y0,l,w) in enumerate(((113.96,13.91,.37,.32),(114.91,15.23,.32,.41),(116.01,14.11,.43,.47))):
+  dr=[]
+  for _ in range(1700):
+   if len(dr)==16:break
+   th=r.uniform(0,2*pi);d=sqrt(r.random());x=x0+l*d*cos(th);y=y0+w*d*sin(th)
+   if any((x-u[0][2][0])**2+(y-u[0][2][1])**2<.067**2 for u in dr):continue
+   a=r.uniform(-.59,.65)+(.14 if j==0 else -.06);L=r.uniform(.54,1.19);wid=r.uniform(.049,.112);ph=r.uniform(0,2*pi)
+   ca=cos(a);sa=sin(a);pts=[]
+   for i in range(25):
+    t=i/24;k=.09*sin(6*t+ph)*t+.071*t*t
+    tX=x+L*t*ca-k*sa;tY=y+L*t*sa+k*ca
+    W=wid*(.056+.944*sin(pi*t)**.84)*(.60+.40*sin(17*t+ph)**2)
+    m=[]
+    for q in (-1,-.51,0,.51,1):
+     X=tX-sa*W*q;Y=tY+ca*W*q
+     if not(113.38<X<117.26 and 13.28<Y<15.83):break
+     z=oldtop(X,Y)
+     if not z:break
+     z=z[0][2]
+     curl=.018*(abs(q)**1.4)*sin(16*t+ph)*sin(pi*t)
+     rise=.022*sin(pi*t)+.006*sin(12*t+ph)**2
+     at=z+.006+rise+curl
+     if i==0:at=z-.010
+     m.append((X,Y,z,at))
+    if len(m)<5:break
+    if pts and any(abs(u[2]-v[2])>.125 for u,v in zip(m,pts[-1])):break
+    pts.append(m)
+   if len(pts)==25:dr.append(pts)
+  assert len(dr)==16,(j,len(dr))
+  ret.append(dr)
+ return ret
+def build(data):
+ c=bpy.data.collections.new(P+'East rock bench | stranded brown kelp');S.collection.children.link(c)
+ C=[('Near-black olive stipe',(.156,.173,.077)),('Wet dark brown frond',(.206,.174,.078)),('Warm olive frond',(.306,.296,.124)),('Translucent amber rim',(.403,.317,.124)),('Burnt ochre bladders',(.381,.236,.089))]
+ M=[]
+ for n,color in C:
+  m=bpy.data.materials.new(P+n);m.diffuse_color=(*color,1);m.use_nodes=True
+  no=m.node_tree.nodes.get('Principled BSDF');no.inputs['Base Color'].default_value=(*color,1);no.inputs['Roughness'].default_value=.43
+  no.inputs['Coat Weight'].default_value=.23;M.append(m)
+ for j,dr in enumerate(data):
+  V=[];F=[];mat=[]
+  def face(f,m):F.append(tuple(f));mat.append(m)
+  for k,rows in enumerate(dr):
+   b=len(V);n=len(rows);w=len(rows[0]);half=n*w
+   for side in (0,1):
+    V.extend([(x,y,z-0.008*side) for rr in rows for x,y,bed,z in rr])
+   for i in range(n-1):
+    for q in range(w-1):
+     a=b+i*w+q; quad=(a,a+w,a+w+1,a+1)
+     mi=0 if i<3 else (3 if q in (0,3) and ((i+k)%9<3) else (2 if k%4 in (1,2) else 1))
+     face(quad,mi);face([v+half for v in reversed(quad)],0)
+   for i in range(n-1):
+    for q in (0,w-1):
+     a=b+i*w+q;face((a,a+half,a+w+half,a+w),0)
+   for i in (0,n-1):
+    for q in range(w-1):
+     a=b+i*w+q;face((a,a+1,a+1+half,a+half),0)
+   # Small bladder pairs gather just beside the midrib in every third blade.
+   if k%3==0:
+    for i,q in ((9,1),(11,3),(15,1),(17,3)):
+     x,y,z,h=rows[i][q];base=len(V)
+     for ring in (-1,-.53,.25,.82,1):
+      rr=.022*sqrt(max(.009,1-ring*ring))
+      for p in range(8):
+       a=p*pi/4;V.append((x+.030/.022*rr*cos(a),y+rr*sin(a),h+.014 + ring*.026))
+     face(range(base,base+8),0);face(range(base+32,base+40),4)
+     for u in range(4):
+      for p in range(8):
+       q0=(p+1)%8;a=base+u*8
+       face((a+p,a+q0,a+q0+8,a+p+8),4 if p%5 else 3)
+  nm=P+('Inner','Middle','Outer')[j]+' | grounded fluted wrack fan'
+  me=bpy.data.meshes.new(nm);me.from_pydata(V,[],F)
   for m in M:me.materials.append(m)
-  for p,m in zip(me.polygons,ids):p.material_index=m
-  b=bmesh.new();b.from_mesh(me);bmesh.ops.recalc_face_normals(b,faces=list(b.faces));b.to_mesh(me);b.free()
-  ob=bpy.data.objects.new(name,me);C.objects.link(ob)
- def u(y,s=0,t=.011):
-  a=[pi+pi*j/20 for j in range(21)]
-  return [arc(y,v,s) for v in a]+[arc(y,v,s-t) for v in reversed(a)]
- def apron(y):
-  return [(-.091,32.105),(-.006,32.099),(.055,32.074),(.070,32.061),(.069,32.051),(.055,32.048),(.054,32.063),(-.012,32.085),(-.091,32.094)]
- def bead(y):
-  a,b=arc(y,2*pi);return [(a+.015*cos(k*pi/6),b+.015*sin(k*pi/6)) for k in range(12)]
- def cap(y):
-  return [arc(y,pi+pi*j/20,-.005) for j in range(21)]+[(cu(y),rz(y)-.003)]
- def rect(s,S,z,Z):return [(s,z),(S,z),(S,Z),(s,Z)]
- for i in range(2):
-  ys=(south,27.58,27.66,27.73,27.81,28.0,29.3,32.6,36.4,39.0,north)
-  shell(i,'open hemmed copper trough',[(y,u(y)) for y in ys],[2]*20+[3]+[0]*20+[1])
-  shell(i,'rolled outer lip',[(y,bead(y)) for y in ys],2)
-  shell(i,'fixed apron lead-in',[(y,apron(y)) for y in (27.80,39.34)],1)
-  shell(i,'sealed high north end',[(y,cap(y)) for y in (39.357,39.381)],0)
-  for j,y in enumerate((28.23,29.52,30.89,32.23,33.62,35.01,36.34,37.65,38.52)):
-   a,b=y-.027,y+.027
-   shell(i,f'wrap strap {j+1}',[(p,u(p,.007,.011)) for p in (a,b)],3)
-   z=31.943
-   shell(i,f'fixed fascia shoe {j+1}',[(p,rect(-.015,.021,z-.023,z+.075)) for p in (y-.048,y+.048)],3)
-   for k,h in enumerate((31.952,32.004)):
-    ring=lambda f,z:[(.022+f*cos(j*pi/4),z+f*sin(j*pi/4)) for j in range(8)]
-    shell(i,f'fastener {j+1}.{k+1}',[(y-.009,ring(.009,h)),(y,ring(.013,h)),(y+.009,ring(.009,h))],4)
-def qa():
- b=[a for a in S.objects if a.name.startswith(P)];assert len(b)==80,len(b)
- for ob in b:
-  b0=bmesh.new();b0.from_mesh(ob.data);assert all(e.is_manifold and e.is_contiguous for e in b0.edges) and b0.calc_volume(signed=True)>2e-8,ob.name;b0.free()
+  for f,p in zip(me.polygons,mat):f.material_index=p
+  bm=bmesh.new();bm.from_mesh(me);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(me);bm.free()
+  ob=bpy.data.objects.new(nm,me);c.objects.link(ob)
+def qa(data):
+ obs=sorted([a for a in S.objects if a.name.startswith(P)],key=lambda a:a.name);assert len(obs)==3
+ check=bvh(obs,R); count=0; clear=0
+ for ob in obs:
+  bm=bmesh.new();bm.from_mesh(ob.data);assert all(e.is_contiguous and e.is_manifold for e in bm.edges) and bm.calc_volume(signed=True)>1e-4,ob.name;bm.free()
   for v in ob.data.vertices:
-   x,y,z=v.co;assert 78.11<x<83.37 and 27.49<y<39.40 and 31.82<z<32.12 and (x<78.64 or x>82.84),(x,y,z)
- T=bvh(b,R);f=0;crest=0;clear=0;drop=[]
- for i,(x,n) in enumerate(X):
-  g=bvh([a for a in b if 'open hemmed copper trough' in a.name and ('West ' if i==0 else 'East ') in a.name],R)
-  last=None
-  for k in range(121):
-   y=27.53+k*(39.28-27.53)/120
-   y0=max(27.815,min(y,39.325))
-   hit=g((xval(i,cu(y)),y,32.17),(0,0,-1),.43)
-   assert hit and abs(hit[0][2]-(rz(y)-.117))<.006,hit
-   z=hit[0][2]
-   if last is not None:assert z>last+.0002,(i,k,z,last)
-   else:first=z
-   last=z
-   s=.061; a=T((xval(i,s),y0,32.24),(0,0,-1),.35)
-   v=F((xval(i,-.045),y0,32.24),(0,0,-1),.34)
-   assert a and v and 'apron' in a[1] and a[0][2]<v[0][2] and a[0][2]>rz(y0),(a,v);crest+=1
-   for sx in (78.81,79.16,79.69,80.34,81.17,81.99,82.61):
-    assert not T((sx,y,33),(0,0,-1),4);clear+=1
-  drop.append(round(last-first,5))
-  shoe=bvh([u for u in b if 'fixed fascia shoe' in u.name],R)
-  for y in (28.23,29.52,30.89,32.23,33.62,35.01,36.34,37.65,38.52):
-   h=F((xval(i,.25),y,31.97),(-n,0,0),.30)
-   a=shoe((xval(i,.1),y,31.97),(-n,0,0),.2);q=shoe((xval(i,-.04),y,31.97),(n,0,0),.06)
-   assert h and a and q and abs(h[0][0]-x)<.001 and n*(a[0][0]-x)>.018 and n*(q[0][0]-x)<-.012,(h,a,q);f+=1
- return dict(stage='S475',lined_eaves=2,copper_parts=len(b),length_per_side_m=round(L,3),southward_invert_drop_m=drop,apron_drip_probes=crest,fascia_shoe_bearings=f,clear_aisle_probes=clear,old_mesh_digest=digest())
-d=digest()
-if not verify:build();bpy.context.view_layer.update()
-q=qa();assert d==q['old_mesh_digest']
+   x,y,z=v.co;assert 113.34<x<117.30 and 13.24<y<15.87 and .117<z<2.17,(x,y,z)
+ for dr in data:
+  for frond in dr:
+   for i in (0,3,8,13,18,23):
+    x,y,bed,h=frond[i][2]
+    q=check((x,y,h+.23),(0,0,-1),.28)
+    assert q and q[0][2]>=bed-.027,(x,y,bed,h,q)
+    count+=1
+ for j in range(89):
+  x=112.84+j*.080
+  for y in (12.93,13.15,15.98,16.26,16.83,17.75,18.41,19.51,20.72,21.58,22.37):
+   assert not check((x,y,4.7),(0,0,-1),6.9);clear+=1
+ return dict(stage='S476',stranded_kelp_drifts=3,fluted_fronds=sum(map(len,data)),seating_probes=count,clear_sea_and_cleft_probes=clear,old_mesh_digest=digest())
+data=plan();d=digest()
+if not verify:build(data);bpy.context.view_layer.update()
+q=qa(data);assert d==q['old_mesh_digest']
 if not verify:
- S['S475 East court weather eaves']='Paired patinated copper eaves with high closed north heads and open flared south ends on the S180 court roof. These are static architectural details, not a plumbing simulation.'
- bpy.context.preferences.filepaths.save_version=0;bpy.ops.wm.save_as_mainfile(filepath=str(o),compress=True)
-o.with_suffix('.json').write_text(json.dumps(q,indent=2)+'\n')
+ S['S476 Kelp strandline']='Three drifts of stranded ruffled kelp lie on the south S449 bench; floors of both pools, the seaward edge and the cleft remain unchanged.'
+ bpy.context.preferences.filepaths.save_version=0;bpy.ops.wm.save_as_mainfile(filepath=str(out),compress=True)
+out.with_suffix('.json').write_text(json.dumps(q,indent=2)+'\n')
