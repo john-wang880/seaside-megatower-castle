@@ -1,4 +1,4 @@
-# S490 · Low hazel fringe against the north-headland wind
-Two loose clumps of eight low hazels pick out the edge between established beech stands and exposed rock. The rooted stems are swept leeward, and each branch network supports modeled cupped leaf clusters. The glade gap and older trees still read separately. No existing ground or vegetation is changed.
+# S491 · A shellstone wash ledge in the vaulted bath
+Two narrow ledges fit between the old piers and hold shallow sea-green ceramic rests above the existing wall glaze. The stone curves follow the bath edge and the corbels bed into the original ashlar. The central route, existing hand rail, gates, basin and static water are untouched. The matched inspection camera hides the near gate equally in both images to document the fitting.
 
-QA checks original ground seats, separation from established trees, the glade gap, manifold geometry and exact preservation of prior objects. Restore with `python restore.py <exact S489 candidate.blend> <empty output directory>` and use Blender 5.2.3 for native and visual checks.
+QA checks the original wall contact, the bath route and the glaze/waterline space, closed meshes and old geometry. Restore with `python restore.py <exact S490 candidate.blend> <empty output directory>` and use Blender 5.2.3.
