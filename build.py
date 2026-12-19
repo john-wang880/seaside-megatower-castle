@@ -1,9 +1,9 @@
-"""S476 drift kelp on S449 outer bench."""
+"""S477 ceramic bearings and tide legends on atlas wall."""
 import bpy,bmesh,sys,math,array,struct,hashlib,json
 from pathlib import Path
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-S=bpy.context.scene;P='S476 | '
+S=bpy.context.scene;P='S477 | '
 
 def digest():
  h=hashlib.sha256()
@@ -34,115 +34,112 @@ def bvh(objs,bounds):
   q,_,i,_=T.ray_cast(Vector(p),Vector(d),s)
   return (tuple(round(v,6) for v in q),n[i]) if q else None
  return hit
-from math import pi,sin,cos,sqrt
-from random import Random
+from math import pi,sin,cos
+from mathutils.geometry import tessellate_polygon
 out=Path(sys.argv[sys.argv.index('--')+1]);verify='verify' in sys.argv
-R=((112.7,120.1),(12.85,23.3),(-2.6,4.8))
-G=bvh([a for a in S.objects if a.name.startswith(('S449 |','V008 | coastal','S250 |','S363 |','S468 |'))],R)
-def oldtop(x,y):
- q=G((x,y,4.75),(0,0,-1),7.2)
- return q if q and q[1].startswith('S449 | South') and q[0][2]>.14 else None
-def plan():
- r=Random(476199);ret=[]
- for j,(x0,y0,l,w) in enumerate(((113.96,13.91,.37,.32),(114.91,15.23,.32,.41),(116.01,14.11,.43,.47))):
-  dr=[]
-  for _ in range(1700):
-   if len(dr)==16:break
-   th=r.uniform(0,2*pi);d=sqrt(r.random());x=x0+l*d*cos(th);y=y0+w*d*sin(th)
-   if any((x-u[0][2][0])**2+(y-u[0][2][1])**2<.067**2 for u in dr):continue
-   a=r.uniform(-.59,.65)+(.14 if j==0 else -.06);L=r.uniform(.54,1.19);wid=r.uniform(.049,.112);ph=r.uniform(0,2*pi)
-   ca=cos(a);sa=sin(a);pts=[]
-   for i in range(25):
-    t=i/24;k=.09*sin(6*t+ph)*t+.071*t*t
-    tX=x+L*t*ca-k*sa;tY=y+L*t*sa+k*ca
-    W=wid*(.056+.944*sin(pi*t)**.84)*(.60+.40*sin(17*t+ph)**2)
-    m=[]
-    for q in (-1,-.51,0,.51,1):
-     X=tX-sa*W*q;Y=tY+ca*W*q
-     if not(113.38<X<117.26 and 13.28<Y<15.83):break
-     z=oldtop(X,Y)
-     if not z:break
-     z=z[0][2]
-     curl=.018*(abs(q)**1.4)*sin(16*t+ph)*sin(pi*t)
-     rise=.022*sin(pi*t)+.006*sin(12*t+ph)**2
-     at=z+.006+rise+curl
-     if i==0:at=z-.010
-     m.append((X,Y,z,at))
-    if len(m)<5:break
-    if pts and any(abs(u[2]-v[2])>.125 for u,v in zip(m,pts[-1])):break
-    pts.append(m)
-   if len(pts)==25:dr.append(pts)
-  assert len(dr)==16,(j,len(dr))
-  ret.append(dr)
- return ret
-def build(data):
- c=bpy.data.collections.new(P+'East rock bench | stranded brown kelp');S.collection.children.link(c)
- C=[('Near-black olive stipe',(.156,.173,.077)),('Wet dark brown frond',(.206,.174,.078)),('Warm olive frond',(.306,.296,.124)),('Translucent amber rim',(.403,.317,.124)),('Burnt ochre bladders',(.381,.236,.089))]
+R=((26.03,27.32),(52.37,56.33),(41.30,42.34))
+old=[ob for ob in S.objects if not ob.name.startswith(P)]
+wall=bvh([ob for ob in old if ob.name.startswith('S108 | joined three-profile')],R)
+centers=(52.833,55.925);Z=41.816
+def build():
+ C=bpy.data.collections.new(P+'Atlas wall | wind bearing and tide sequence');S.collection.children.link(C)
+ defs=[('Shell-lime mounting bed',(.476,.428,.342),.84),('Carved creamy shellstone',(.566,.513,.402),.71),('Glaze dark teal',(.092,.248,.263),.36),('Marine green enamel',(.160,.354,.331),.44),('Chased antique brass',(.507,.340,.146),.43),('Pale gold mussel edge',(.616,.509,.291),.42),('Indigo enamel',(.123,.188,.257),.45),('Silvery shallow water',(.329,.489,.480),.41)]
  M=[]
- for n,color in C:
-  m=bpy.data.materials.new(P+n);m.diffuse_color=(*color,1);m.use_nodes=True
-  no=m.node_tree.nodes.get('Principled BSDF');no.inputs['Base Color'].default_value=(*color,1);no.inputs['Roughness'].default_value=.43
-  no.inputs['Coat Weight'].default_value=.23;M.append(m)
- for j,dr in enumerate(data):
-  V=[];F=[];mat=[]
-  def face(f,m):F.append(tuple(f));mat.append(m)
-  for k,rows in enumerate(dr):
-   b=len(V);n=len(rows);w=len(rows[0]);half=n*w
-   for side in (0,1):
-    V.extend([(x,y,z-0.008*side) for rr in rows for x,y,bed,z in rr])
-   for i in range(n-1):
-    for q in range(w-1):
-     a=b+i*w+q; quad=(a,a+w,a+w+1,a+1)
-     mi=0 if i<3 else (3 if q in (0,3) and ((i+k)%9<3) else (2 if k%4 in (1,2) else 1))
-     face(quad,mi);face([v+half for v in reversed(quad)],0)
-   for i in range(n-1):
-    for q in (0,w-1):
-     a=b+i*w+q;face((a,a+half,a+w+half,a+w),0)
-   for i in (0,n-1):
-    for q in range(w-1):
-     a=b+i*w+q;face((a,a+1,a+1+half,a+half),0)
-   # Small bladder pairs gather just beside the midrib in every third blade.
-   if k%3==0:
-    for i,q in ((9,1),(11,3),(15,1),(17,3)):
-     x,y,z,h=rows[i][q];base=len(V)
-     for ring in (-1,-.53,.25,.82,1):
-      rr=.022*sqrt(max(.009,1-ring*ring))
-      for p in range(8):
-       a=p*pi/4;V.append((x+.030/.022*rr*cos(a),y+rr*sin(a),h+.014 + ring*.026))
-     face(range(base,base+8),0);face(range(base+32,base+40),4)
-     for u in range(4):
-      for p in range(8):
-       q0=(p+1)%8;a=base+u*8
-       face((a+p,a+q0,a+q0+8,a+p+8),4 if p%5 else 3)
-  nm=P+('Inner','Middle','Outer')[j]+' | grounded fluted wrack fan'
-  me=bpy.data.meshes.new(nm);me.from_pydata(V,[],F)
+ for n,col,rough in defs:
+  m=bpy.data.materials.new(P+n);m.diffuse_color=(*col,1);m.use_nodes=True
+  s=m.node_tree.nodes.get('Principled BSDF');s.inputs['Base Color'].default_value=(*col,1);s.inputs['Roughness'].default_value=rough
+  if n.startswith(('Chased','Pale')):s.inputs['Metallic'].default_value=.54
+  M.append(m)
+ labels=('Wind compass','Tide dial')
+ def panel(i,name,V,F,ms):
+  nm=P+labels[i]+' | '+name;me=bpy.data.meshes.new(nm);me.from_pydata(V,[],F)
   for m in M:me.materials.append(m)
-  for f,p in zip(me.polygons,mat):f.material_index=p
-  bm=bmesh.new();bm.from_mesh(me);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(me);bm.free()
-  ob=bpy.data.objects.new(nm,me);c.objects.link(ob)
-def qa(data):
- obs=sorted([a for a in S.objects if a.name.startswith(P)],key=lambda a:a.name);assert len(obs)==3
- check=bvh(obs,R); count=0; clear=0
+  for p,j in zip(me.polygons,ms):p.material_index=j
+  b=bmesh.new();b.from_mesh(me);bmesh.ops.recalc_face_normals(b,faces=list(b.faces));b.to_mesh(me);b.free()
+  ob=bpy.data.objects.new(nm,me);C.objects.link(ob)
+ def field(i,name,parts):
+  V=[];F=[];Ms=[]
+  for x,X,ring,m in parts:
+   n=len(ring);p=len(V);V.extend((a,centers[i]+y,Z+z) for a in (x,X) for y,z in ring)
+   for u in range(n):
+    v=(u+1)%n;F.append((p+u,p+v,p+v+n,p+u+n));Ms.append(m)
+   qs=[Vector((x,yy,zz)) for yy,zz in ring];ix={tuple(v):j for j,v in enumerate(qs)}
+   for f in tessellate_polygon([qs]):
+    d=[v if isinstance(v,int) else ix[tuple(v)] for v in f]
+    F.extend([tuple(p+v for v in d[::-1]),tuple(p+n+v for v in d)]);Ms.extend([m,m])
+  panel(i,name,V,F,Ms)
+ def cham(y,z,c):
+  return [(-y+c,-z),(y-c,-z),(y,-z+c),(y,z-c),(y-c,z),(-y+c,z),(-y,z-c),(-y,-z+c)]
+ def circ(r,n=48):
+  return [(r*cos(2*pi*j/n),r*sin(2*pi*j/n)) for j in range(n)]
+ def ring(i,n,V0,mats):
+  V=[];F=[];K=[];N=len(V0[0][1])
+  for x,p in V0:V.extend((x,centers[i]+y,Z+z) for y,z in p)
+  for k in range(len(V0)):
+   r=((k+1)%len(V0))*N
+   for u in range(N):
+    v=(u+1)%N
+    F.append((k*N+u,k*N+v,r+v,r+u));K.append(mats[k])
+  panel(i,n,V,F,K)
+ for i in range(2):
+  field(i,'wall-keyed lime bed',[(26.266,26.309,cham(.333,.387,.097),0)])
+  ring(i,'splayed carved octagonal frame',[(26.301,cham(.335,.389,.098)),(26.342,cham(.335,.389,.098)),(26.368,cham(.312,.366,.088)),(26.376,cham(.282,.337,.080)),(26.350,cham(.266,.316,.071)),(26.300,cham(.266,.316,.071))],[0,1,1,5,0,0])
+  field(i,'glazed enamel field behind ring',[(26.305,26.354,cham(.284,.337,.079),2)])
+  ring(i,'thin chased brass circle',[(26.351,circ(.257)),(26.369,circ(.257)),(26.371,circ(.252)),(26.371,circ(.239)),(26.353,circ(.239))],[4,5,4,4,4])
+  B=[];C1=[]
+  for j in range(32):
+   th=j*2*pi/32;c=cos(th);s=sin(th)
+   def dot(r,h):return(r*c-h*s,r*s+h*c)
+   d=.211 if j%8==0 else (.219 if j%4==0 else .227)
+   k=.0048 if j%4==0 else .0029
+   B.append((26.354,26.365,[dot(d,-k),dot(.236,-k),dot(.236,k),dot(d,k)],5 if j%4==0 else 7))
+  for j in (0,1,2,3):
+   y=(-1,1,1,-1)[j]*.221;z=(-1,-1,1,1)[j]*.268
+   B.append((26.354,26.370,[(y-.015,z),(y,z-.022),(y+.015,z),(y,z+.022)],4))
+  if i==0:
+   for j in range(8):
+    t=j*pi/4;c=cos(t);s=sin(t);d=.191 if j%2==0 else .139
+    def f(r,w):return(r*c-w*s,r*s+w*c)
+    B.append((26.354,26.372,[f(.028,0),f(.068,-.018),f(d,0)],4))
+    B.append((26.354,26.372,[f(.028,0),f(d,0),f(.068,.018)],5 if j%2==0 else 7))
+   B.append((26.355,26.378,circ(.039,20),4));B.append((26.376,26.383,circ(.025,16),7))
+  else:
+   for j in range(4):
+    a=-.172+j*.089;z0=-.095+.022*sin(j*pi/2)
+    for k in range(10):
+     y=a+k*.0082;Y=a+(k+1)*.0082
+     lo=lambda t:z0+.023*sin(k*0+t*.92+j*.61)
+     B.append((26.354,26.365,[(y,lo(k)),(Y,lo(k+1)),(Y,lo(k+1)+.011),(y,lo(k)+.011)],7 if j%2==0 else 3))
+    def moon(r,n=24):
+     return [(a+.040+r*cos(2*pi*k/n),.071+r*sin(2*pi*k/n)) for k in range(n)]
+    B.append((26.354,26.368,moon(.030),5));B.append((26.368,26.372,[(y+(.012 if j in (0,2) else -.012),z) for y,z in moon(.021)],6 if j!=1 else 7))
+   for k,z in enumerate((-.159,-.018,.152)):
+    B.append((26.354,26.366,[(-.185,z-.003),(.185,z-.003),(.185,z+.003),(-.185,z+.003)],3 if k%2==0 else 4))
+  field(i,'hand-set indicators and vitreous insets',B)
+def qa():
+ obs=[o for o in S.objects if o.name.startswith(P)];assert len(obs)==10,len(obs)
  for ob in obs:
-  bm=bmesh.new();bm.from_mesh(ob.data);assert all(e.is_contiguous and e.is_manifold for e in bm.edges) and bm.calc_volume(signed=True)>1e-4,ob.name;bm.free()
+  bm=bmesh.new();bm.from_mesh(ob.data);assert all(e.is_contiguous and e.is_manifold for e in bm.edges) and bm.calc_volume(signed=True)>1e-9,ob.name;bm.free()
   for v in ob.data.vertices:
-   x,y,z=v.co;assert 113.34<x<117.30 and 13.24<y<15.87 and .117<z<2.17,(x,y,z)
- for dr in data:
-  for frond in dr:
-   for i in (0,3,8,13,18,23):
-    x,y,bed,h=frond[i][2]
-    q=check((x,y,h+.23),(0,0,-1),.28)
-    assert q and q[0][2]>=bed-.027,(x,y,bed,h,q)
-    count+=1
- for j in range(89):
-  x=112.84+j*.080
-  for y in (12.93,13.15,15.98,16.26,16.83,17.75,18.41,19.51,20.72,21.58,22.37):
-   assert not check((x,y,4.7),(0,0,-1),6.9);clear+=1
- return dict(stage='S476',stranded_kelp_drifts=3,fluted_fronds=sum(map(len,data)),seating_probes=count,clear_sea_and_cleft_probes=clear,old_mesh_digest=digest())
-data=plan();d=digest()
-if not verify:build(data);bpy.context.view_layer.update()
-q=qa(data);assert d==q['old_mesh_digest']
+   x,y,z=v.co;assert 26.262<x<26.385 and 41.421<z<42.210 and (52.494<y<53.171 or 55.587<y<56.263),(x,y,z)
+ G=bvh(obs,R);bed=clear=0
+ for t in centers:
+  for iy in range(11):
+   for iz in range(18):
+    y=t-.225+iy*.045;z=Z-.260+iz*.030
+    h=wall((26.58,y,z),(-1,0,0),.51)
+    q=G((26.21,y,z),(1,0,0),.18)
+    assert h and q and abs(h[0][0]-26.29)<.001 and q[0][0]<26.279,(h,q);bed+=1
+ for iy in range(103):
+  y=53.212+.022*iy
+  for j in range(17):
+   z=41.371+.051*j
+   assert not G((27.18,y,z),(-1,0,0),.96);clear+=1
+ return dict(stage='S477',flanking_enamel_legends=2,closed_panels_and_inserts=len(obs),lime_bed_seating_probes=bed,original_atlas_reading_probes=clear,old_mesh_digest=digest())
+d=digest()
+if not verify:build();bpy.context.view_layer.update()
+q=qa();assert q['old_mesh_digest']==d
 if not verify:
- S['S476 Kelp strandline']='Three drifts of stranded ruffled kelp lie on the south S449 bench; floors of both pools, the seaward edge and the cleft remain unchanged.'
+ S['S477 Atlas wind and tide legends']='A paired wind compass and tide dial rise in shallow sea-green enamel on either flank of the existing west-headland relief. The old maps, shelves, and lanterns remain in use.'
  bpy.context.preferences.filepaths.save_version=0;bpy.ops.wm.save_as_mainfile(filepath=str(out),compress=True)
 out.with_suffix('.json').write_text(json.dumps(q,indent=2)+'\n')
