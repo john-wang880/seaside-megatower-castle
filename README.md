@@ -1,4 +1,4 @@
-# S480 · Three split shoulders below the north alder line
-Three asymmetric shale shoulders make a folded 17.37 m transition from the high alder bank to the older slope slumps. Narrow bands expose differing layers on the seaward face; turf tongues taper into the original ground. Two open cuts keep the shoulders from becoming a continuous barrier. The older slope, slump aprons and alder bases remain intact. This is static sculpted terrain rather than a fluid or erosion simulation.
+# S481 · Three shallow coves at the private crosshall turn
+The previously flat transition to the west end of the residential crosshall now has a three-bay shell-lime cove. Four transverse ribs rise from old stone walls with sea-green spring strips and hand-cut voussoirs. This makes the turn legible without adding a door, hiding a private-room entrance, or narrowing the walking surface. It is static represented architecture.
 
-Build and reopen with the same Blender release. QA tests the terrain bearings, buried outer edges and both breaks, and checks that the original geometry is unchanged. Both previews share the same orthographic camera. The backup restores with `python restore.py <exact S479 candidate.blend> <empty output directory>`.
+Reopen in the recorded Blender release. The QA checks original masonry seats, the free approach and two adjacent doorways, and preservation of existing geometry. Matched corridor camera before and after. Restore with `python restore.py <exact S480 candidate.blend> <empty output directory>`.
