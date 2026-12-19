@@ -1,11 +1,7 @@
-# S472 · Broken shale crests on the windward north ridge
+# S473 · Refectory linen drawers
 
-Two continuous layered shale shoulders emerge below the pine and alder
-line, above the original tide-side rock ribs and inland of the old turf
-slump. The shoulders cover a span of 21.88 m with an open break between
-them. Hard cleavage bands give way to lichen color and buried feathers
-at the edge. Existing trees, slump blocks and shoreline are undisturbed.
+Two fitted smoked-oak drawers seat on the lower shelves of the existing S395 serving station. Scribed fronts, fine dark beads, aged bronze pulls, and small inlaid tide lozenges give the drawers a visual relationship to the sea-glazed recess. The upper storage, serving slab, S451 rack, door approaches and passage remain unchanged.
 
-Starts from exact S471. Reopened QA checks closed geometry, direct bearings
-on V002, buried blend edges and the unobstructed ridge break. The image
-pair uses the same orthographic scene crop. No erosion is simulated.
+Geometry is in meters. The preview is a matched detail view, with unrelated objects hidden only for documentation. Reopening checks mesh closure, runner bearing, upper shelf access and the preserved circulation envelope. All previous scene meshes retain their geometry and transforms.
+
+Restore an exact prior stage using the supplied manifest and restore tools, then reopen with Blender 5.2.3. The paired previews depict the same camera and settings.

@@ -1,9 +1,9 @@
-"""S472 meadow contour tools."""
+"""S473 fitted refectory joinery."""
 import bpy,bmesh,sys,math,array,struct,hashlib,json
 from pathlib import Path
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-S=bpy.context.scene;P='S472 | '
+S=bpy.context.scene;P='S473 | '
 
 def digest():
  h=hashlib.sha256()
@@ -34,121 +34,68 @@ def bvh(objs,bounds):
   q,_,i,_=T.ray_cast(Vector(p),Vector(d),s)
   return (tuple(round(v,6) for v in q),n[i]) if q else None
  return hit
-from math import sin,cos,pi
-out=Path(sys.argv[sys.argv.index('--')+1]);verify='verify' in sys.argv
-old=[o for o in S.objects if not o.name.startswith(P)]
-R=((-216,-190),(149.8,155.8),(35,49))
-G=bvh([o for o in old if o.name.startswith('V002 | western headland')],R)
-C=None;M=[]
-def ground(x,y):
- h=G((x,y,49),(0,0,-1),14)
- assert h,(x,y)
- return h[0][2]
-def mat(n,c):
- m=bpy.data.materials.new(P+n);m.diffuse_color=(*c,1);m.use_nodes=True
- f=m.node_tree;shader=f.nodes.get('Principled BSDF');shader.inputs['Roughness'].default_value=.96
- tex=f.nodes.new('ShaderNodeTexCoord');noi=f.nodes.new('ShaderNodeTexNoise');noi.inputs['Scale'].default_value=13.6;noi.inputs['Detail'].default_value=4.0
- ramp=f.nodes.new('ShaderNodeValToRGB')
- for e,k,p in zip(ramp.color_ramp.elements,(.70,1.23),(.13,.90)):e.position=p;e.color=(*(x*k for x in c),1)
- f.links.new(tex.outputs['Object'],noi.inputs['Vector']);f.links.new(noi.outputs['Fac'],ramp.inputs['Fac']);f.links.new(ramp.outputs[0],shader.inputs['Base Color'])
- bump=f.nodes.new('ShaderNodeBump');bump.inputs['Strength'].default_value=.21;bump.inputs['Distance'].default_value=.071
- f.links.new(noi.outputs['Fac'],bump.inputs['Height']);f.links.new(bump.outputs[0],shader.inputs['Normal'])
- return m
-A=90;B=24
-axes=((-214.52,-205.27,153.02,1.14),(-204.60,-192.64,152.50,1.30))
-def values(Q,t):
- for i in range(len(Q)-1):
-  a,v=Q[i];b,w=Q[i+1]
-  if t<=b:
-   u=(t-a)/(b-a)
-   return (1-u)*v+u*w
- return Q[-1][1]
-def shape(j,t,v):
- a,b,y,w=axes[j]
- phase=1.1*j;tide=sin(pi*t)**.63
- x=a+(b-a)*t
- drift=(((0,.06),(.16,.10),(.44,-.15),(.53,.21),(.76,.29),(1,-.07)),((0,.39),(.17,.27),(.38,-.05),(.57,-.12),(.75,.28),(.93,.05),(1,.10)))[j]
- cut=(((0,.57),(.17,.74),(.29,.61),(.49,1.03),(.58,.82),(.73,.99),(.83,.62),(1,.61)),((0,.62),(.19,.86),(.34,.69),(.48,1.04),(.65,.83),(.79,.93),(.94,.59),(1,.57)))[j]
- c=y+values(drift,t)+.047*cos(24*t+phase)
- Sth=min(c-(151.50 if not j else 150.75),.44+w*tide*(.54+.18*sin(t*6.8+phase)))
- Nth=min(154.43-c,.35+w*tide*values(cut,t))
- y=c+(Sth if v<0 else Nth)*v
- z=ground(x,y)
- # Angular weathering terraces, asymmetric toward the sea.
- bands=((-1,-.024),(-.70,.050),(-.35,.234),(-.07,.588),(.14,1.00),(.30,.955),(.43,.756),(.52,.731),(.66,.42),(.77,.429),(.92,.133),(1,-.03))
- k=next((i for i in range(len(bands)-1) if bands[i][0]<=v<=bands[i+1][0]),len(bands)-2)
- q,h=bands[k];p,H=bands[k+1];u=(v-q)/(p-q)
- keys=(((0,.86),(.19,1.08),(.37,.92),(.52,1.24),(.72,1.19),(.88,.85),(1,.67)),((0,.58),(.12,.91),(.30,1.15),(.46,1.09),(.58,.74),(.79,1.26),(.91,.88),(1,.70)))[j]
- amp=values(keys,t)*tide
- seam=(.13+.11*cos(24*t+phase)**2) if (abs(t-(.39 if j else .53))<.025) else 0
- dz=((1-u)*h+u*H)*(amp-seam)+.043*sin(t*78+v*8.0)*tide*(1-v*v)-.024
- return x,y,z,dz
-def ledge(j):
- V=[];F=[];K=[];d=(A+1)*(B+1)
- for layer in (0,1):
-  for i in range(A+1):
-   t=i/A
-   for k in range(B+1):
-    v=2*k/B-1;x,y,z,h=shape(j,t,v)
-    V.append((x,y,z+(h if layer==0 else -.34-.12*sin(pi*t))))
- for i in range(A):
-  for k in range(B):
-   v=2*(k+.5)/B-1;a=i*(B+1)+k
-   q=(a,a+B+1,a+B+2,a+1);F.extend([q,tuple(d+h for h in q[::-1])])
-   n=.10*sin(i*1.307+k*.61)+.083*cos(i*.526-k*.82)
-   mat=(4 if v<-.72 else 3 if v<-.30 else 2 if v<.38 else 1 if v<.55 else 3 if v<.68 else 2 if v<.81 else 0)
-   if mat in (2,3,4) and n>.13:mat=5
-   if .52<v<.81 and n<-.126:mat=1
-   K.extend([mat,0])
- for i in range(A):
-  for k in (0,B):
-   a=i*(B+1)+k;F.append((a,a+d,a+d+B+1,a+B+1));K.append(0)
- for i in (0,A):
-  for k in range(B):
-   a=i*(B+1)+k;F.append((a,a+1,a+1+d,a+d));K.append(0)
- m=bpy.data.meshes.new(P+'weathered crest '+str(j+1));m.from_pydata(V,[],F)
- for a in M:m.materials.append(a)
- for p,n in zip(m.polygons,K):p.material_index=n
- b=bmesh.new();b.from_mesh(m);bmesh.ops.recalc_face_normals(b,faces=list(b.faces));b.to_mesh(m);b.free()
- o=bpy.data.objects.new(P+('West' if not j else 'East')+' continuous jointed shale crown',m);C.objects.link(o)
+args=sys.argv[sys.argv.index('--')+1:];out=Path(args[0]);verify=len(args)>1
+bounds=((31.30,31.77),(51.53,53.11),(29.19,29.57)); bays=((51.706,52.229),(52.396,52.936))
 def build():
- global C,M
- C=bpy.data.collections.new(P+'North ridge | twin broken shale crests');S.collection.children.link(C)
- M=[mat('Iron-gray shale toe',(.266,.270,.248)),mat('Cold open joint',(.220,.245,.246)),
-    mat('Cleaved slate bedding',(.283,.310,.303)),mat('Pale wind-worn crown',(.341,.351,.316)),
-    mat('Fine weathered turf edge',(.321,.352,.242)),mat('Lichen-grey old surface',(.373,.381,.303))]
- ledge(0);ledge(1)
+ c=bpy.data.collections.new(P+'Refectory linen drawers | S395 lower bays');S.collection.children.link(c)
+ colors=[('Smoked oak end grain',(.234,.122,.061)),('Quartered honey oak',(.452,.262,.119)),('Dark sealed oak',(.143,.067,.034)),('Green-black bronze',(.145,.227,.173)),('Brass rivet and lozenge',(.537,.333,.132)),('Sea-glass enamel',(.092,.311,.276))]
+ mats=[]
+ for n,col in colors:
+  m=bpy.data.materials.new(P+n);m.diffuse_color=(*col,1);m.metallic=.55 if 'bronze' in n or 'Brass' in n else .02;m.roughness=.48;m.use_nodes=True
+  node=m.node_tree.nodes.get("Principled BSDF");node.inputs["Base Color"].default_value=(*col,1);node.inputs["Metallic"].default_value=m.metallic;node.inputs["Roughness"].default_value=m.roughness;mats.append(m)
+ def prism(n,a,b,ring,m):
+  k=len(ring);me=bpy.data.meshes.new(P+n);me.from_pydata([(x,y,z) for x in (a,b) for y,z in ring],[],[tuple(range(k)),tuple(range(k,k*2))]+[(i,(i+1)%k,(i+1)%k+k,i+k) for i in range(k)])
+  bm=bmesh.new();bm.from_mesh(me);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(me);bm.free();me.update()
+  o=bpy.data.objects.new(P+n,me);c.objects.link(o);o.data.materials.append(mats[m])
+ def panel(n,a,b,y,Y,z,Z,m,ch=0):
+  if ch: ring=[(y+ch,z),(Y-ch,z),(Y,z+ch),(Y,Z-ch),(Y-ch,Z),(y+ch,Z),(y,Z-ch),(y,z+ch)]
+  else:ring=[(y,z),(Y,z),(Y,Z),(y,Z)]
+  prism(n,a,b,ring,m)
+ for i,(a,b) in enumerate(bays):
+  def obj(n,x,X,y,Y,z,Z,m,ch=0):panel(f'{i+1} {n}',x,X,y,Y,z,Z,m,ch)
+  z=29.233;c0=(a+b)/2
+  for q in (a+.039,b-.067):obj('oak slip runner',31.421,31.709,q,q+.028,z,z+.022,2)
+  obj('linen drawer bottom',31.396,31.708,a+.018,b-.018,z+.02,z+.039,0)
+  for q in (a+.014,b-.033):obj('drawer side',31.397,31.708,q,q+.019,z+.037,z+.224,0)
+  obj('joined rear wall',31.688,31.711,a+.029,b-.029,z+.035,z+.23,0)
+  obj('scribed oak front',31.382,31.423,a,b,z+.020,z+.271,0,.014)
+  obj('beveled raised central panel',31.363,31.386,a+.015,b-.015,z+.040,z+.250,1,.013)
+  for t in (.057,.233):obj('fine dark edge bead',31.359,31.368,a+.034,b-.034,z+t,z+t+.004,2,.001)
+  obj('bronze recessed pull field',31.355,31.367,c0-.072,c0+.072,z+.107,z+.182,3,.012)
+  for f in (-1,1):
+   q=c0+f*.056
+   obj('cast pull shoe',31.344,31.357,q-.007,q+.007,z+.123,z+.165,4,.004)
+   q=c0+f*.148
+   for d,r,m in ((.023,.014,4),(.014,.009,5)):
+    prism(f'{i+1} tide lozenge {f} {m}',31.349 if m==5 else 31.352,31.365,[(q-d,z+.145),(q,z+.145-r),(q+d,z+.145),(q,z+.145+r)],m)
+  obj('smooth forged hand grip',31.337,31.348,c0-.062,c0+.062,z+.137,z+.151,3,.005)
+
 def qa():
- o=sorted([o for o in S.objects if o.name.startswith(P)],key=lambda k:k.name,reverse=True);assert len(o)==2
- T=bvh(o,R);bear=seat=gap=0
- for j,p in enumerate(o):
-  b=bmesh.new();b.from_mesh(p.data);assert all(e.is_manifold and e.is_contiguous for e in b.edges) and b.calc_volume(signed=True)>1,b.calc_volume(signed=True);b.free()
-  for q in p.data.vertices:
-   x,y,z=q.co;assert -214.54<x<-192.62 and 150.73<y<154.46 and 37<z<47.45,(p.name,tuple(q.co))
-  t0=bvh([p],R)
-  for i in range(101):
-   t=(i+.52)/102
-   for v in (-.78,-.50,-.25,.0,.25,.5,.75):
-    x,y,z,h=shape(j,t,v);top=t0((x,y,z+1.7),(0,0,-1),2);root=t0((x,y,z-.60),(0,0,1),.59)
-    assert top and root and abs((top[0][2]-z)-h)<.16 and root[0][2]<z-.28,(j,t,v,top,root)
-    bear+=1
-   for v in (-.998,.998):
-    x,y,z,_=shape(j,t,v);q=t0((x,y,z+1.7),(0,0,-1),2)
-    if q:assert q[0][2]<z+.04;seat+=1
- for i in range(113):
-  x=-214.8+i*.20
-  for y in (150.59,150.70,154.5,154.67,155.04):
-   assert not T((x,y,49),(0,0,-1),14);gap+=1
- for i in range(28):
-  y=150.70+i*.139
-  for x in (-205.22,-205.04,-204.93,-204.75,-204.65):
-   assert not T((x,y,49),(0,0,-1),14);gap+=1
- assert seat>145,seat
- return dict(stage='S472',rooted_shale_crests=2,stone_span_m=21.88,actual_terrain_seatings=bear,buried_outer_feathers=seat,untouched_crests_and_gaps=gap,old_mesh_digest=digest())
+ obs=[o for o in S.objects if o.name.startswith(P)]; assert len(obs)==36,len(obs)
+ for o in obs:
+  bm=bmesh.new();bm.from_mesh(o.data);assert all(e.is_manifold and e.is_contiguous for e in bm.edges) and bm.calc_volume(signed=True)>1e-10,o.name;bm.free()
+  for v in o.data.vertices:
+   x,y,z=v.co
+   assert 31.336<x<31.715 and 51.704<y<52.937 and 29.231<z<29.505
+ new=bvh(obs,bounds);old=bvh([o for o in S.objects if o.name.startswith('S395 |')],bounds)
+ ng=0;clear=0
+ for a,b in bays:
+  for q in (a+.046,b-.05):
+   for i in range(20):
+    x=31.448+i*.012
+    h=old((x,q,29.245),(0,0,-1),.06);j=new((x,q,29.20),(0,0,1),.055)
+    assert h and j and abs(h[0][2]-29.235)<.002 and j[0][2]<h[0][2],(h,j);ng+=1
+  for i in range(20):
+   y=a+(b-a)*(i+.4)/20
+   for z in (29.509,29.516,29.523,29.55,29.58,29.64,29.76):
+    assert not new((31.29,y,z),(1,0,0),.448);clear+=1
+   for z in (29.25,29.36,29.48):
+    assert not new((31.18,y,z),(1,0,0),.156);clear+=1
+ return dict(stage='S473',drawer_sets=2,closed_joinery_parts=len(obs),shelf_runner_seating_probes=ng,clear_shelf_and_passing_probes=clear,old_mesh_digest=digest())
 d=digest()
 if not verify:build();bpy.context.view_layer.update()
-q=qa();assert d==q['old_mesh_digest']
+q=qa();assert q['old_mesh_digest']==d
 if not verify:
- S['S472 Twin shale crest']='Two layered old shale crests emerge above S401 and beside the north woods on actual V002 ground. The existing turf-slump and open crest gap are retained.'
+ S['S473 Refectory linen drawers']='Two scribed smoked-oak linen drawers with tide lozenges and bronze pulls slot into the bottom S395 bays; plates, hot trays and all routes remain clear.'
  bpy.context.preferences.filepaths.save_version=0;bpy.ops.wm.save_as_mainfile(filepath=str(out),compress=True)
 out.with_suffix('.json').write_text(json.dumps(q,indent=2)+'\n')

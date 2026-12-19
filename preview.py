@@ -1,18 +1,17 @@
 import bpy,sys
 from mathutils import Vector
-S=bpy.context.scene;C=bpy.data.cameras.new('Matched northern shale crest documentation');c=bpy.data.objects.new('Temporary northern shale ridge camera',C);S.collection.objects.link(c);S.camera=c
-c.location=(-204.8,170.2,59.92);c.rotation_euler=(Vector((-203.47,151.4,43.7))-c.location).to_track_quat('-Z','Y').to_euler();C.type='ORTHO';C.ortho_scale=28.3;C.clip_end=51
-keep=('V002 | western headland','S246 |','S254 |','S399 |','S401 |','S426 |','S472 |','Open sea |')
+S=bpy.context.scene;C=bpy.data.cameras.new('Matched refectory casework documentation');c=bpy.data.objects.new('Temporary refectory detail camera',C);S.collection.objects.link(c);S.camera=c
+c.location=(28.83,50.46,30.60);c.rotation_euler=(Vector((31.55,52.32,30.05))-c.location).to_track_quat('-Z','Y').to_euler();C.type='ORTHO';C.ortho_scale=2.96;C.clip_end=5.5
+keep=('S395 |','S451 |','S473 |')
 for o in S.objects:
  if o.type!='MESH' or o.hide_render:continue
  if not o.name.startswith(keep):o.hide_render=True;continue
- if o.name.startswith('S472 |'):continue
+ if o.name.startswith('S473 |'):continue
  for slot in o.material_slots:
   if not slot.material:continue
   m=slot.material.copy()
-  if o.name.startswith('V002 |'):t=(.351,.365,.298)
-  elif o.name.startswith('Open sea |'):t=(.131,.258,.260)
-  else:t=tuple(.74*v+.047 for v in m.diffuse_color[:3])
+  if 'rear wall' in o.name:t=(.458,.431,.375)
+  else:t=tuple(.79*v+.045 for v in m.diffuse_color[:3])
   m.diffuse_color=(*t,1);slot.link='OBJECT';slot.material=m
 S.render.engine='BLENDER_WORKBENCH';q=S.display.shading
 q.light='STUDIO';q.studio_light='paint.sl';q.color_type='MATERIAL';q.show_shadows=False;q.show_cavity=True;q.cavity_type='BOTH';q.show_object_outline=False
