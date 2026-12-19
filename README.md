@@ -1,4 +1,4 @@
-# S483 · Four braced roof bays over the covered court
-Two long tenoned chestnut binders and sixteen raking braces read across the inherited shaped rafters under the marine slate. Pegged laps and patinated joining ferrules articulate their bearings. The intervention leaves the rain trough, cleared service aisle, lower bundle shelves, roof pitches and outside bypass untouched. It is detailed static architecture, not a load analysis.
+# S484 · Mineral-banded fins above the southeast shore
+Three tapering fins break up 22 m of the southeast bluff. Pale blue-green cleavage alternates with darker exposed joints and traces of ochre, joined back into the original rock at each end. Open breaks still separate the fins, the higher bluff is preserved, and nothing new extends out into the water. This is modeled rock, not simulated erosion.
 
-Inspect paired views from the same covered court entrance. Reopened QA checks the old rafter seats, uninterrupted walk envelope, and new timber under the existing roof plane. Restore with `python restore.py <exact S482 candidate.blend> <empty output directory>`.
+Reopened QA checks closure, cliff seating, feathered edges and open breaks. Matched orthographic view before and after. Restore with `python restore.py <exact S483 candidate.blend> <empty output directory>`.
