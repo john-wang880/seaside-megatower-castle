@@ -1,4 +1,4 @@
-# S494 · Foxglove drifts above the west lee hollow
-Three separate colonies of summer foxgloves pick out the brighter gaps below the sheltered woodland. Thirty-eight anchored stalks support fine basal leaves, rising buds, and bells in rose, lilac and wine, with scalloped lips and flecked interiors. The lower sedge banks, tree trunks and two open forest breaks are preserved. This is static modeled vegetation, with no alterations to terrain or water.
+# S495 · Daybreak and moon tide in the lower tower
+Two slim cloisonné-like enamel panels fill the former blank backs of the existing blind bays, not their stone openings. Hand-set facets draw the same coastal water under rising sun and a sliver of moon, with picked bronze rims and chased shell-colored brass fixings. The old frame, lantern-height void, stair, slate pavement and already finished sea-glass ceiling remain intact. This is modeled decoration, not glazing in an exterior opening.
 
-Reopened checks sample the roots, existing tree clearance, open glade strips and manifold plant geometry. The matched orthographic previews show the surrounding branches and meadow together with the upper slope. Restore with `python restore.py <exact S493 candidate.blend> <empty output directory>` and verify with Blender 5.2.3.
+The reopened model is checked against original wall seats and a clear landing volume. Witness views have the same cutaway, with the turn opening kept legible. Restore with `python restore.py <exact S494 candidate.blend> <empty output directory>` and verify in Blender 5.2.3.

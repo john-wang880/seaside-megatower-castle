@@ -1,9 +1,9 @@
-"""S494 meadow contour tools."""
+"""S495 meadow contour tools."""
 import bpy,bmesh,sys,math,array,struct,hashlib,json
 from pathlib import Path
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-S=bpy.context.scene;P='S494 | '
+S=bpy.context.scene;P='S495 | '
 
 def digest():
  h=hashlib.sha256()
@@ -34,168 +34,125 @@ def bvh(objs,bounds):
   q,_,i,_=T.ray_cast(Vector(p),Vector(d),s)
   return (tuple(round(v,6) for v in q),n[i]) if q else None
  return hit
-from math import sin,cos,pi,sqrt,tau
+from math import sin,cos,pi,exp,sqrt,tau
 from random import Random
 out=Path(sys.argv[sys.argv.index('--')+1]);verify='verify' in sys.argv
-R=((-171,-145),(-86,-60),(12,34))
+R=((40.265,42.188),(58.10,59.75),(40.01,42.73))
 old=[o for o in S.objects if not o.name.startswith(P)]
-G=bvh([o for o in old if o.name.startswith('V002 | western headland')],R)
-def ground(x,y):
- a=G((x,y,33),(0,0,-1),23)
- assert a,(x,y);return a[0][2]
-def A(x,y,z):return Vector((x,y,z))
-def offsets(j,cx,cy,rx,ry,Y,L):
- r=Random(j+494)
- Q=[];tries=0
- while len(Q)<L:
-  tries+=1;assert tries<5000
-  t=r.uniform(0,tau);v=sqrt(r.random())
-  u=rx*v*cos(t);w=ry*v*sin(t)
-  x=cx+u*cos(Y)-w*sin(Y);y=cy+u*sin(Y)+w*cos(Y)
-  if any((a-x)**2+(b-y)**2<.42**2 for a,b,*_ in Q):continue
-  h=r.uniform(.90,1.72)*(.90+.13*(1-v));phase=r.uniform(0,tau);color=r.randrange(4)
-  Q.append((x,y,h,phase,color))
- return Q
-def materials():
- M=[]
- for n,col,rough in [
- ('Dark roots and stems',(.103,.186,.071),.85),('Bronze leaf veins',(.26,.32,.11),.83),('Leaf upper sage',(.194,.342,.124),.81),('Leaf upper shaded',(.149,.273,.119),.86),('Leaf lower pale',(.291,.379,.194),.87),('Spring salmon buds',(.476,.226,.220),.77),('Rose-quartz outer bells',(.606,.230,.338),.77),('Wine outer bells',(.469,.135,.270),.78),('Lilac outer bells',(.475,.255,.458),.78),('Warm milk petal edges',(.738,.505,.479),.79),('Petal throat cream',(.783,.635,.510),.81),('Deep flecked throat',(.239,.078,.162),.80)]:
-  m=bpy.data.materials.new(P+n);m.diffuse_color=(*col,1);m.use_nodes=True
-  T=m.node_tree;bs=T.nodes.get('Principled BSDF');bs.inputs['Roughness'].default_value=rough
-  C=T.nodes.new('ShaderNodeTexCoord');H=T.nodes.new('ShaderNodeTexNoise');H.inputs['Scale'].default_value=76;H.inputs['Detail'].default_value=2.6
-  V=T.nodes.new('ShaderNodeValToRGB')
-  for e,k in zip(V.color_ramp.elements,(.78,1.14)):e.color=(*(v*k for v in col),1)
-  T.links.new(C.outputs['Object'],H.inputs['Vector']);T.links.new(H.outputs['Fac'],V.inputs[0]);T.links.new(V.outputs[0],bs.inputs['Base Color']);M.append(m)
- return M
-class Batch:
- def __init__(self):self.V=[];self.F=[];self.K=[]
- def loft(self,rings,cs,ends=(0,0)):
-  N=len(rings[0]);q=len(rings);o=len(self.V);self.V.extend(sum(rings,[]))
-  self.F.append(tuple(o+r for r in reversed(range(N))));self.K.append(ends[0])
-  for j in range(q-1):
-   for i in range(N):
-    k=(i+1)%N;a=o+j*N
-    self.F.append((a+i,a+k,a+k+N,a+i+N));self.K.append(cs(j,i) if callable(cs) else cs)
-  self.F.append(tuple(o+(q-1)*N+i for i in range(N)));self.K.append(ends[1])
- def tube(self,p,rad,col,N=8):
-  R=[]
-  for i,(X,d) in enumerate(zip(p,rad)):
-   u=(p[min(i+1,len(p)-1)]-p[max(i-1,0)]).normalized()
-   v=u.cross(A(0,1,0) if abs(u.y)<.85 else A(1,0,0)).normalized();w=u.cross(v)
-   R.append([X+d*(cos(tau*k/N)*v+sin(tau*k/N)*w) for k in range(N)])
-  self.loft(R,col,(col,col))
- def leaf(self,p,len0,width,heading,up,col,phase):
-  D=A(cos(heading),sin(heading),0);T=A(-sin(heading),cos(heading),0)
-  V=[];N=19;M=8
-  for layer in (-1,1):
-   for i in range(N+1):
-    t=i/N
-    q=p+D*(len0*t)+A(0,0,up*t+.09*sin(pi*t))
-    span=width*(.035+.965*sin(pi*t)**.68)*(1+.085*cos(i*pi))
-    for k in range(M+1):
-     u=k*2/M-1
-     V.append(q+T*(span*u)+A(0,0,-abs(u)*span*.39+.014*sin(u*3+i*.8+phase)*u+layer*.0016))
-  Q=(N+1)*(M+1);F=[];K=[]
-  for j in range(N):
-   for k in range(M):
-    a=j*(M+1)+k;f=(a,a+1,a+M+2,a+M+1)
-    F.extend((f,tuple(i+Q for i in f[::-1])));K.extend((4,1 if k==4 and j<12 else col))
-  edge=list(range(M+1))+[j*(M+1)+M for j in range(1,N+1)]+[N*(M+1)+i for i in range(M-1,-1,-1)]+[j*(M+1) for j in range(N-1,0,-1)]
-  for x,y in zip(edge,edge[1:]+edge[:1]):F.append((x,x+Q,y+Q,y));K.append(col)
-  a=len(self.V);self.V.extend(V);self.F.extend(tuple(i+a for i in f) for f in F);self.K.extend(K)
- def flower(self,p,u,length,w,col,phase):
-  N=18;v=u.cross(A(0,0,1)).normalized();q=u.cross(v)
-  # Bell shell turns at rim and returns down to the sealed throat.
-  rings=[]
-  for j,(t,r) in enumerate([(0,.16),(.12,.35),(.34,.57),(.65,.81),(.86,.99),(1,1.03),(.99,.88),(.85,.82),(.65,.62),(.35,.41),(.15,.18)]):
-   R=[]
-   for k in range(N):
-    d=tau*k/N
-    harm=cos(5*d+phase)*.08*sin(pi*t/2)+.030*cos(3*d)
-    lip=(.032*cos(5*d+phase)+.02*cos(2*d))*min(1,(t/.85)**4)
-    R.append(p+u*((t+lip)*length)+w*r*(1+harm)*(v*cos(d)+q*sin(d)*1.03)+A(0,0,-.065*t*t))
-   rings.append(R)
-  def material(j,k):
-   if j==0:return 5
-   if j<5:return 9 if j==4 and (k+2)%5<2 else col
-   if j<8:return 11 if j>5 and (k*7+j*4+int(phase*20))%13 in (1,3) else 10
-   return 11 if (j%3==0 or k%5==0) else 9
-  self.loft(rings,material,(5,11))
- def object(self,name,C,M):
-  m=bpy.data.meshes.new(P+name);m.from_pydata(self.V,[],self.F)
-  for a in M:m.materials.append(a)
-  for f,k in zip(m.polygons,self.K):f.material_index=k
-  bm=bmesh.new();bm.from_mesh(m);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(m);bm.free()
-  o=bpy.data.objects.new(P+name,m);C.objects.link(o);return o
-drifts=[(-164.45,-77.0,2.10,1.28,-.38,13),(-157.03,-78.0,2.05,1.12,.29,12),(-150.93,-76.12,2.07,1.27,.36,13)]
-def data(j):return offsets(j,*drifts[j])
+G=bvh([o for o in old if o.name.startswith('S392 | Recessed blue-grey field')],R)
+A=bvh([o for o in old if o.name.startswith(('S392 | Blind bay stone arch','S392 | Seated ashlar pier','S392 | Stone backing toe'))],R)
+fields=[(40.756,.342,40.485,41.964,.415),(41.7005,.324,40.485,41.964,.415)]
+def profile(x,w,z0,s,r):
+ return s+r*sqrt(max(0,1-(x/w)**2))
+def arch(x,w,z0,s,r,N=38):
+ return [(x-w+.022,z0),(x+w-.022,z0),(x+w,z0+.028)]+[(x+w*cos(pi*k/N),s+r*sin(pi*k/N)) for k in range(N+1)]+[(x-w,z0+.028)]
 def build():
- C=bpy.data.collections.new(P+'Foxglove constellations above the lee hollow');S.collection.children.link(C);M=materials()
- for j in range(len(drifts)):
-  stems=Batch();leaf=Batch();flower=Batch()
-  for k,(x,y,h,phi,c) in enumerate(data(j)):
-   r=Random((k+1)*876+493*j)
-   z=ground(x,y)
-   a=A(cos(.27+phi*.2),sin(.27+phi*.2),0)
-   a2=A(-a.y,a.x,0)
-   start=A(x,y,z)
-   def path(t):
-    return start+(a*.17*t*t+a2*.048*sin(pi*t)*t)*h+A(0,0,h*t)
-   q=[start+A(0,0,-.096)]+[path(i/22) for i in range(23)]
-   rr=[.019]+[.017-.0129*i/22 for i in range(23)]
-   stems.tube(q,rr,0,9)
-   for i in range(7):
-    p=start+A(0,0,.044+.016*i)
-    a0=phi+i*2.39996+r.uniform(-.17,.17)
-    l=r.uniform(.25,.48)*(h/1.45)**.55;w=r.uniform(.034,.067)
-    leaf.leaf(p,l,w,a0,.060+.017*i,2+(i%3==1),phi+r.uniform(-1,1))
-   for i in range(3):
-    t=.25+.084*i;a0=phi+1.94*i
-    leaf.leaf(path(t),.142+r.random()*.065,.025,a0,.040+i*.005,2,phi)
-   for b in range(12):
-    t=.49+.0386*b;p=path(t);a0=phi+b*.79-.37*sin(b*1.2+phi)
-    u=A(cos(a0),sin(a0),-.29-.08*sin(b)).normalized()
-    L=(.139-.068*b/11)*r.uniform(.83,1.13)*(h/1.46)**.48
-    ss=p+u*(.024+r.random()*.012)+A(0,0,.010)
-    stems.tube([p,p.lerp(ss,.55)+A(0,0,.009),ss],[.0051,.0041,.0022],0,7)
-    flower.flower(ss,u,L,.033*(1-.51*b/11)*r.uniform(.89,1.11),[6,7,8,6][c],phi+.347*b)
-   for i in range(3):
-    t=.938+.025*i
-    U=A(cos(phi+i),sin(phi+i),.57).normalized()
-    flower.flower(path(t),U,.053-i*.012,.012-i*.0011,5,phi)
-  for suffix,B in [('rooted stem frames',stems),('rippled basal and stem leaves',leaf),('open speckled bells and closed-height buds',flower)]:
-   B.object(f'Drift {j+1} | {suffix}',C,M)
+ C=bpy.data.collections.new(P+'Daybreak and moon tide | the lower turning bay');S.collection.children.link(C)
+ M=[]
+ for i,(n,col,rough,metal) in enumerate([
+ ('Blackened marine bronze',(.215,.145,.074),.46,.67),('Picked brass edge',(.58,.386,.156),.43,.75),('Shell lime bed',(.25,.261,.211),.88,0),
+ ('North dusk deep lapis',(.078,.184,.249),.36,0),('North dusk middle indigo',(.116,.254,.345),.38,0),('North dusk pale plum',(.232,.330,.434),.41,0),('North dusk upper blue',(.163,.295,.397),.39,0),
+ ('Dawn violet glaze',(.352,.337,.431),.42,0),('Dawn young amber sky',(.696,.449,.282),.42,0),('Dawn rose shell scarlet',(.660,.359,.3),.4,0),('Dawn soft apricot',(.72,.516,.37),.4,0),
+ ('Lagoon deep teal',(.103,.287,.311),.39,0),('Lagoon surf jade',(.237,.496,.472),.4,0),('Lagoon pale foam',(.534,.685,.605),.39,0),('Blue near-water plank',(.11,.223,.29),.39,0),
+ ('Bone moon and shell star',(.809,.772,.568),.38,0),('Set gold morning sun',(.858,.674,.319),.39,0),('Low silver horizon',(.362,.515,.510),.39,0),
+ ('Old gold flecks',(.705,.515,.212),.42,.58),('Glazed evening pale violet',(.327,.399,.495),.39,0),
+ ('Dawn aqua reflection',(.282,.447,.452),.41,0),('Dawn copper water',(.534,.349,.254),.40,0)]):
+  m=bpy.data.materials.new(P+n);m.diffuse_color=(*col,1);m.use_nodes=True
+  T=m.node_tree;s=T.nodes.get('Principled BSDF');s.inputs['Metallic'].default_value=metal;s.inputs['Roughness'].default_value=rough
+  co=T.nodes.new('ShaderNodeTexCoord');no=T.nodes.new('ShaderNodeTexNoise');no.inputs['Scale'].default_value=87;no.inputs['Detail'].default_value=2.8
+  q=T.nodes.new('ShaderNodeValToRGB')
+  for e,k in zip(q.color_ramp.elements,(.82,1.13)):e.color=(*(v*k for v in col),1)
+  bu=T.nodes.new('ShaderNodeBump');bu.inputs['Distance'].default_value=.004;bu.inputs['Strength'].default_value=.20
+  T.links.new(co.outputs['Object'],no.inputs['Vector']);T.links.new(no.outputs['Fac'],q.inputs[0]);T.links.new(q.outputs[0],s.inputs['Base Color']);T.links.new(no.outputs['Fac'],bu.inputs['Height']);T.links.new(bu.outputs[0],s.inputs['Normal']);M.append(m)
+ def mesh(n,V,F,K):
+  me=bpy.data.meshes.new(P+n);me.from_pydata(V,[],F)
+  for m in M:me.materials.append(m)
+  for p,k in zip(me.polygons,K):p.material_index=k
+  bm=bmesh.new();bm.from_mesh(me);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(me);bm.free()
+  ob=bpy.data.objects.new(P+n,me);C.objects.link(ob)
+ def prism(n,pts,lo,hi,col,bevel=None):
+  L=len(pts);V=[(x,y,z)for y in (lo,hi) for x,z in pts];F=[tuple(reversed(range(L))),tuple(range(L,L*2))]+[(k,(k+1)%L,(k+1)%L+L,k+L)for k in range(L)]
+  mesh(n,V,F,[col,col]+[col if bevel is None else bevel]*L)
+ def trim(n,path,r,yy,col):
+  N=10;V=[];F=[]
+  for i,(x,z) in enumerate(path):
+   a,b=path[(i-1)%len(path)];c,d=path[(i+1)%len(path)];dx,dz=c-a,d-b;Q=sqrt(dx*dx+dz*dz)
+   V.extend((x-dz/Q*r*cos(tau*k/N),yy-r*sin(tau*k/N),z+dx/Q*r*cos(tau*k/N)) for k in range(N))
+  for i in range(len(path)):
+   j=(i+1)%len(path)
+   for k in range(N):l=(k+1)%N;F.append((i*N+k,i*N+l,j*N+l,j*N+k))
+  mesh(n,V,F,[col]*len(F))
+ for j,(x,w,z,s,q) in enumerate(fields):
+  name=('Dawn','Moon tide')[j]
+  prism(f'{name} | lime-bedded arch tablet',arch(x,w,z,s,q),59.658,59.694,2)
+  trim(f'{name} | cast bronze outside arris',arch(x,w-.008,z+.010,s-.004,q-.005),.018,59.648,0)
+  trim(f'{name} | chased brass lip',arch(x,w-.023,z+.024,s-.009,q-.015),.0085,59.635,1)
+  a=w-.045;zl=z+.051;V=[];F=[];K=[];N=20;D=.035;rng=Random(119+j)
+  def water(v):return 41.19+.069*sin(8*v+.65*j)+.055*sin(18*v-.31*j)+.048*exp(-((v-.10)/.098)**2)
+  for l in range(53):
+   Z=zl+(l+.5)*D
+   if Z>42.355:break
+   for n in range(N):
+    dx=(n+(0.30 if l%2 else 0))*(2*a/N)+a/N-a
+    if abs(dx)>.983*a or Z+.019>profile(dx,w-.040,z,s-.016,q-.033):continue
+    Z1=Z+.0042*sin(dx*19+l*.7)
+    m=rng.random()
+    border=water(dx)
+    y=59.651+rng.uniform(-.0032,.005)
+    if Z1<border:
+     dy=border-Z1
+     k=(13 if dy<.034 else 11 if m<.40 else 12) if (dy%(.117+.022*sin(dx*13)))<.047 else (14 if m<.56 else 11)
+     if j==0:
+      if dy<.385 and abs(dx+.031-.039*sin(l*1.67))<(.20-dy*.34) and m>.50:k=21 if dy>.13 else 16
+      elif m>.81:k=20
+     elif dy<.32 and abs(dx-.052)<(.13-dy*.26) and m>.67:k=17
+    else:
+     t=max(0,min(1,(Z1-border)/1.02))
+     if j==0:k=(8 if m<.48 else 10) if t<.37 else ((9 if m<.52 else 10) if t<.72 else (7 if m<.73 else 9))
+     else:k=(5 if m>.48 else 4) if t<.41 else (6 if m>.21 else 19) if t<.76 else (3 if m>.35 else 4)
+     c=(dx+(.026 if j==0 else -.071),Z1-(41.65 if j==0 else 41.81))
+     if abs(c[0])>.25 or abs(c[1])>.25:pass
+     elif j==0 and c[0]**2+c[1]**2 < .119**2:k=16
+     elif j==1 and c[0]**2+c[1]**2<.115**2 and (c[0]+.044)**2+(c[1]-.025)**2 > .092**2:k=15
+     elif j==1 and any((dx-xc)**2+(Z1-zc)**2<.019**2 for xc,zc in [(-.19,41.65),(.17,42.13),(.221,41.71),(-.105,42.11),(-.19,41.91)]):k=18
+    w1=a/N-.0022;h1=(D-.0047)/2
+    pts=[(dx-w1+.003,Z1-h1),(dx+w1-.003,Z1-h1),(dx+w1,Z1-h1+.003),(dx+w1,Z1+h1-.003),(dx+w1-.003,Z1+h1),(dx-w1+.003,Z1+h1),(dx-w1,Z1+h1-.003),(dx-w1,Z1-h1+.003)]
+    a0=len(V);V.extend((x+X,f,z0)for f in (y,y+.010) for X,z0 in pts)
+    F.extend((tuple(a0+i for i in reversed(range(8))),tuple(a0+8+i for i in range(8))));K.extend((k,k))
+    for b in range(8):
+     c=(b+1)%8;F.append((a0+b,a0+c,a0+8+c,a0+8+b));K.append(2 if rng.random()<.27 else k)
+  mesh(f'{name} | hand-set arched enamel tesserae',V,F,K)
+  for l,(u,k) in enumerate(((-w+.055,z+.078),(w-.055,z+.078),(-w+.049,s-.009),(w-.049,s-.009))):
+   PTS=[(x+u+.017*cos(tau*i/16),k+.017*sin(tau*i/16))for i in range(16)]
+   prism(f'{name} | brass fixing rosette {l+1}',PTS,59.624,59.661,18,1)
 def qa():
- obs=[o for o in S.objects if o.name.startswith(P)];assert len(obs)==9,len(obs)
- Anew=bvh(obs,R)
- tree=bvh([o for o in old if o.name.startswith(('S129 |','S450 |','S268 |')) and any(w in o.name for w in ('branchwood','grown branch frame','russet limbs'))],R)
- cross=clear=0
- for j in range(len(drifts)):
-  stem=bpy.data.objects[P+f'Drift {j+1} | rooted stem frames']
-  T=bvh([stem],R)
-  for x,y,h,phi,c in data(j):
-   z=ground(x,y)
-   a=T((x,y,z-.16),(0,0,1),.15)
-   assert a and abs(a[0][2]-(z-.096))<.004,(j,x,y,a)
-   for t in range(9):
-    k=tree((x+.21*cos(tau*t/9),y+.21*sin(tau*t/9),z-.04),(0,0,1),h+.09)
-    assert not k,(j,x,y,k)
-    cross+=1
- for a,b,c,d in ((-171,-167.05,-84,-62),(-161.55,-159.85,-83,-72),(-154.39,-153.51,-81,-73.0)):
-  for i in range(13):
-   for j in range(39):
-    x=a+(b-a)*i/12;y=c+(d-c)*j/38
-    assert not Anew((x,y,26),(0,0,-1),14),(x,y)
-    clear+=1
- faces=0
+ obs=[o for o in S.objects if o.name.startswith(P)];assert len(obs)==16,len(obs)
+ H=bvh(obs,R);seat=clear=0
+ for j,(x,w,z,s,r) in enumerate(fields):
+  for i in range(15):
+   u=-.93*w+1.86*w*i/14
+   for l in range(27):
+    k=z+.05+(profile(u,w,z,s,r)-z-.10)*l/26
+    q=H((x+u,59.596,k),(0,1,0),.13);a=G((x+u,59.595,k),(0,1,0),.142);b=A((x+u,59.595,k),(0,1,0),.145)
+    assert q and a and a[0][1]>q[0][1]+.012,(j,u,k,q,a)
+    assert not b or b[0][1]>q[0][1]+.007,(j,u,k,q,b)
+    seat+=1
+ for i in range(31):
+  for j in range(18):
+   x=40.28+.062*i;z=40.035+.145*j
+   assert not H((x,59.1,z),(0,1,0),.492);clear+=1
+ faces=0;miny=100.0
  for o in obs:
-  bm=bmesh.new();bm.from_mesh(o.data);assert bm.calc_volume(signed=True)>.001 and all(e.is_manifold and e.is_contiguous for e in bm.edges),o.name
+  bm=bmesh.new();bm.from_mesh(o.data);assert bm.calc_volume(signed=True)>1e-7 and all(e.is_manifold and e.is_contiguous for e in bm.edges),o.name
   faces+=len(bm.faces);bm.free()
- return dict(stage='S494',foxglove_clumps=3,rooted_stems=sum(len(data(j)) for j in range(3)),modeled_bell_shells=sum(len(data(j)) for j in range(3))*15,closed_mesh_batches=9,old_tree_clearance_probes=cross,clear_dell_and_glade_probes=clear,display_faces=faces,old_mesh_digest=digest())
+  for v in o.data.vertices:
+   x,y,z=v.co;miny=min(y,miny)
+   assert 40.40<x<42.05 and 59.614<y<59.702 and 40.45<z<42.41,(o.name,x,y,z)
+ return dict(stage='S495',matched_blind_bay_tablets=2,closed_mesh_batches=len(obs),masonry_bearing_probes=seat,clear_original_landing_probes=clear,mosaic_mesh_faces=faces,nearest_landing_y=round(miny,5),old_mesh_digest=digest())
 d=digest()
 if not verify:build();bpy.context.view_layer.update()
-q=qa();assert q['old_mesh_digest']==d
+q=qa();assert d==q['old_mesh_digest']
 if not verify:
- S['S494 Woodland foxglove drifts']='Three distinct pockets above the west lee hollow, mottled pink and violet bell flowers nestled between the established alder and pine stems, with clear breaks.'
+ S['S495 Daybreak and moon-tide cloisonne landing tablets']='Two enamel mosaic reliefs in the original blind bays below the tower stair, rendered with dawn light and night water motifs. Existing walls and approaches stay in place.'
  bpy.context.preferences.filepaths.save_version=0;bpy.ops.wm.save_as_mainfile(filepath=str(out),compress=True)
 out.with_suffix('.json').write_text(json.dumps(q,indent=2)+'\n')
