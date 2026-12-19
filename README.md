@@ -1,4 +1,4 @@
-# S481 · Three shallow coves at the private crosshall turn
-The previously flat transition to the west end of the residential crosshall now has a three-bay shell-lime cove. Four transverse ribs rise from old stone walls with sea-green spring strips and hand-cut voussoirs. This makes the turn legible without adding a door, hiding a private-room entrance, or narrowing the walking surface. It is static represented architecture.
+# S482 · Seasonal sedge hollow below the west lee terrace
+Two curved peat-and-moss banks cradle 19.4 m of exposed original low ground. Irregular bands of rooted sedges and dry bronze seed tips read as a damp habitat between mature trees, not as a raised path. Both banks taper out before the uphill woodrush terrace and the downhill tree line. The channel itself is unchanged ground, with no added water or simulation.
 
-Reopen in the recorded Blender release. The QA checks original masonry seats, the free approach and two adjacent doorways, and preservation of existing geometry. Matched corridor camera before and after. Restore with `python restore.py <exact S480 candidate.blend> <empty output directory>`.
+Validate with the Blender version in the package. QA measures fitted low banks and clear channel, and checks that older objects remain unchanged. Matched orthographic comparisons. Restore with `python restore.py <exact S481 candidate.blend> <empty output directory>`.
