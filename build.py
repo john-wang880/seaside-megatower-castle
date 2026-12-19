@@ -1,9 +1,9 @@
-"""S491: two raised ceramic rests along vaulted bath wall."""
+"""S492 meadow contour tools."""
 import bpy,bmesh,sys,math,array,struct,hashlib,json
 from pathlib import Path
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-S=bpy.context.scene;P='S491 | '
+S=bpy.context.scene;P='S492 | '
 
 def digest():
  h=hashlib.sha256()
@@ -35,82 +35,114 @@ def bvh(objs,bounds):
   return (tuple(round(v,6) for v in q),n[i]) if q else None
  return hit
 from math import sin,cos,pi
+from random import Random
 out=Path(sys.argv[sys.argv.index('--')+1]);verify='verify' in sys.argv
-R=((30.04,31.76),(59.82,62.78),(29,31.22))
+R=((100,128),(45.4,63),(-4,10.7))
 old=[o for o in S.objects if not o.name.startswith(P)]
-wall=bvh([o for o in old if o.name.startswith('S100 | east wall staggered face course')],R)
-Y=(60.818,61.413,61.797)
+G=bvh([o for o in old if o.name.startswith('V008 | coastal rock')],R)
+K=bvh([o for o in old if o.name.startswith(('S384 |','V007 |','S89 |'))],R)
+seats=[
+ ('Outer island, leaning quartz crown',118.83,48.35,2.30,1.16,.055,1.64,.28),
+ ('Outer island, northern split',116.71,50.56,1.83,.67,.13,.72,.70),
+ ('Outer island, broken eastern toe',121.18,47.91,.66,.57,-.29,.53,1.0),
+ ('Northern shoal, fractured slate back',103.92,57.81,1.77,1.09,.22,1.26,1.63),
+ ('Northern shoal, west cleave',102.02,58.09,.62,.61,-.26,.56,2.10),
+ ('Northern shoal, wave-side spur',104.42,59.30,1.14,.57,-.20,.64,2.46),
+ ('Detached skerry, three-faced crown',110.04,59.93,.65,1.27,.01,.74,3.68)]
+sections=[(-.42,.78),(.06,1),(.31,.95),(.37,.94),(.43,.88),(.64,.83),(.67,.77),(.87,.75),(.985,.62),(1.02,.31)]
+def zground(x,y):
+ h=G((x,y,9.6),(0,0,-1),12);return h[0][2] if h else None
+def offset(t,rx,ry,rot,s):
+ u=cos(t)*rx*s;v=sin(t)*ry*s
+ return cos(rot)*u-sin(rot)*v,sin(rot)*u+cos(rot)*v
 def build():
- C=bpy.data.collections.new(P+'Vaulted bath | fitted wash ledge');S.collection.children.link(C);M=[]
- for n,c,r,m in [('Pale wet-shell limestone',(.596,.542,.432),.67,0),('Ivory wear band',(.716,.651,.51),.57,0),('Blue gray joint recess',(.278,.383,.382),.82,0),('Deep green vitreous ceramic',(.177,.414,.352),.28,0),('Lighter rim glaze',(.36,.624,.514),.32,0),('Bronze pin ends',(.563,.366,.184),.48,.44),('Soapstone ivory tablet',(.711,.690,.564),.69,0)]:
-  q=bpy.data.materials.new(P+n);q.diffuse_color=(*c,1);q.use_nodes=True;s=q.node_tree.nodes.get('Principled BSDF');s.inputs['Base Color'].default_value=(*c,1);s.inputs['Roughness'].default_value=r;s.inputs['Metallic'].default_value=m;M.append(q)
- def mesh(n,V,F,K,sm=False):
-  n=P+n;me=bpy.data.meshes.new(n);me.from_pydata(V,[],F)
+ C=bpy.data.collections.new(P+'Northeast skerries | split quartz and slate');S.collection.children.link(C)
+ M=[]
+ for i,(n,rgb,rgh) in enumerate([
+ ('Cool, salt-wet slate',(.149,.203,.215),.81),
+ ('Fresh blue-grey fracture',(.222,.266,.286),.90),
+ ('Weathered olive-grey crust',(.277,.306,.267),.92),
+ ('Thin ivory quartz vein',(.478,.471,.419),.87),
+ ('Warm sand in the seam',(.334,.287,.209),.91),
+ ('Shadowed notch',(.129,.182,.193),.88),
+ ('Pale upper stone',(.349,.381,.375),.89)]):
+  m=bpy.data.materials.new(P+n);m.diffuse_color=(*rgb,1);m.use_nodes=True
+  T=m.node_tree;bs=T.nodes.get('Principled BSDF');bs.inputs['Roughness'].default_value=rgh
+  co=T.nodes.new('ShaderNodeTexCoord');no=T.nodes.new('ShaderNodeTexNoise');no.inputs['Scale'].default_value=17;no.inputs['Detail'].default_value=3.1
+  cr=T.nodes.new('ShaderNodeValToRGB')
+  for e,s in zip(cr.color_ramp.elements,(.73,1.19)):e.color=(*(c*s for c in rgb),1)
+  b=T.nodes.new('ShaderNodeBump');b.inputs['Strength'].default_value=.22;b.inputs['Distance'].default_value=.038
+  T.links.new(co.outputs['Object'],no.inputs['Vector']);T.links.new(no.outputs['Fac'],cr.inputs['Fac']);T.links.new(cr.outputs[0],bs.inputs['Base Color']);T.links.new(no.outputs['Fac'],b.inputs['Height']);T.links.new(b.outputs[0],bs.inputs['Normal']);M.append(m)
+ for j,(n,x,y,rx,ry,a,h,phase) in enumerate(seats):
+  Q=24;r=Random(9381+j);V=[];F=[];Kidx=[]
+  g0=zground(x,y);assert g0 and g0>.8,n
+  az=[2*pi*(k+.15*sin(1.33*k+phase))/Q for k in range(Q)]
+  radii=[.79+.16*cos(3*t+phase)+.081*cos(5*t-phase)+r.uniform(.02,.12) for t in az]
+  for factor in (1.,.92,.84,.76,.66,.55,.46):
+   z0=[]
+   for k,t in enumerate(az):
+    u,v=offset(t,rx*factor,ry*factor,a,radii[k]);z0.append(zground(x+u,y+v))
+   if not all(g is not None and g>.08 for g in z0):continue
+   def placed(i,k):
+    lev,s=sections[i];u,v=offset(az[k],rx*factor,ry*factor,a,radii[k]*s);l=max(0.,lev)*rx*factor*.16
+    return x+u+l,y+v+.12*l
+   if all((g:=zground(*placed(i,k))) is not None and g>0 for i in range(len(sections)) for k in range(Q)):break
+  else:raise RuntimeError(f'No continuous seat for {n}')
+  rx*=factor;ry*=factor
+  for i,(lev,s) in enumerate(sections):
+   for k,t in enumerate(az):
+    u,v=offset(t,rx,ry,a,radii[k]*s)
+    lean=max(0.,lev)*rx*.16
+    X,Y=x+u+lean,y+v+.12*lean
+    g=zground(X,Y);assert g is not None and g>0,(n,i,k,X,Y,g)
+    tip=.12*cos(t+phase)+.105*sin(3*t+1.2*phase)+.033*cos(8*t)
+    if i==0:Z=g-.45
+    else:
+     dip=.112*cos(t-.42+j*.21)+.062*cos(2*t+phase)+.055*sin(5*t+phase)
+     vein=(dip if i in (2,3,4) else -.64*dip if i in (5,6) else .22*dip)*min(1.,lev+.22)
+     Z=max(g-.22,g0*.32+z0[k]*.68)+h*(lev+min(1.,lev+.09)*tip+vein)
+    V.append((X,Y,Z))
+  for i in range(len(sections)-1):
+   for k,t in enumerate(az):
+    l=(k+1)%Q;F.append((i*Q+k,i*Q+l,(i+1)*Q+l,(i+1)*Q+k))
+    if i==2:m=3 if cos(t+phase*.8)+.37*sin(3*t+phase)>-.37 else (4 if k%3==0 else 1)
+    elif i==5:m=3 if sin(t+phase*1.1)+.34*cos(4*t+phase)>.22 else (5 if cos(t*2+phase)>.25 else 1)
+    elif i in (3,6):m=5 if sin(2*t+phase)>.28 else 1
+    elif i<2:m=0 if sin(4*t+phase)>.25 else 1
+    else:m=(6 if sin(3*t+phase)>.30 else 2) if i>=7 else (1 if k%5 else 4)
+    Kidx.append(m)
+  F.append(tuple(reversed(range(Q))));Kidx.append(0)
+  F.append(tuple(range((len(sections)-1)*Q,len(sections)*Q)));Kidx.append(6 if j%2==0 else 2)
+  me=bpy.data.meshes.new(P+n);me.from_pydata(V,[],F)
   for m in M:me.materials.append(m)
-  for p,k in zip(me.polygons,K):p.material_index=k;p.use_smooth=sm and len(p.vertices)==4
-  b=bmesh.new();b.from_mesh(me);bmesh.ops.recalc_face_normals(b,faces=list(b.faces));b.to_mesh(me);b.free();o=bpy.data.objects.new(n,me);C.objects.link(o)
- def prism(n,A,lo,hi,j,k=None,axis='y'):
-  L=len(A);V=[(u,v,d) if axis=='z' else ((u,d,v) if axis=='y' else (d,u,v)) for d in (lo,hi) for u,v in A];F=[tuple(range(L-1,-1,-1)),tuple(range(L,2*L))]+[(i,(i+1)%L,(i+1)%L+L,i+L) for i in range(L)]
-  mesh(n,V,F,[j,j]+[j if k is None else k]*L)
- bays=((60.662,60.959),(61.274,61.954))
- def sight(A,y0,y1):
-  return [(x,y0+(y1-y0)*t) for x,t in A]
- for i,(lo,hi) in enumerate(bays):
-  A=[(31.684,0),(31.622,.01),(31.573,.04),(31.538,.10),(31.528,.20),(31.528,.80),(31.539,.90),(31.567,.97),(31.618,.996),(31.684,1),(31.696,.976),(31.696,.024)]
-  prism(f'Dressed shellstone between piers {i}',sight(A,lo,hi),30.714,30.783,0,0,'z')
-  B=[(31.538,.19),(31.553,.15),(31.568,.145),(31.564,.206),(31.564,.79),(31.579,.851),(31.560,.891),(31.541,.839)]
-  prism(f'Ivory front wearing edge {i}',sight(B,lo,hi),30.774,30.791,1,0,'z')
- for i,y in enumerate(Y):
-  a=[(31.695,30.766),(31.624,30.766),(31.565,30.754),(31.561,30.716),(31.589,30.693),(31.62,30.685),(31.65,30.658),(31.664,30.596),(31.691,30.582),(31.696,30.605)]
-  prism(f'Seated carved corbel {i}',a,y-.045,y+.045,0,1)
-  a=[(y-.018,30.711),(y,30.68),(y+.018,30.711),(y,30.737)]
-  prism(f'Green corbel inlay {i}',a,31.556,31.567,3,4,'x')
-  for z in (30.629,):
-   a=[(y+.010*cos(j*pi/8),z+.010*sin(j*pi/8)) for j in range(16)]
-   prism(f'Bronze set pin {i}',a,31.652,31.672,5,2,'x')
- for i,y in enumerate((60.816,61.611)):
-  # A single watertight cup mesh with a visibly hollow interior.
-  x=31.609;N=32;V=[];F=[];K=[]
-  rows=[(.87,30.779),(.99,30.795),(1.02,30.818),(.93,30.83),(.77,30.828),(.69,30.806),(.61,30.799)]
-  for a,(r,z) in enumerate(rows):
-   for j in range(N):
-    h=j*2*pi/N;q=1+.028*cos(8*h)
-    V.append((x+.070*r*q*cos(h),y+(.111 if i==0 else .180)*r*q*sin(h),z+.0017*sin(2*h+i)))
-  F.append(tuple(range(N-1,-1,-1)));K.append(3)
-  for a in range(len(rows)-1):
-   for k in range(N):
-    p=a*N;n=(k+1)%N
-    F.append((p+k,p+n,p+n+N,p+k+N));K.append(4 if a in (2,3) else 3)
-  F.append(tuple((len(rows)-1)*N+j for j in range(N)));K.append(3)
-  mesh(f'Shallow scalloped glazed rest {i}',V,F,K,True)
- p=[(31.609+.041*cos(j*pi/8),60.816+.055*sin(j*pi/8)) for j in range(16)]
- prism('Single pale soap tablet',p,30.798,30.835,6,1,'z')
+  for p,m in zip(me.polygons,Kidx):p.material_index=m
+  bm=bmesh.new();bm.from_mesh(me);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(me);bm.free()
+  ob=bpy.data.objects.new(P+n,me);C.objects.link(ob)
 def qa():
- obs=[o for o in S.objects if o.name.startswith(P)];assert len(obs)==16,len(obs)
- for o in obs:
-  b=bmesh.new();b.from_mesh(o.data);assert all(e.is_manifold and e.is_contiguous and e.calc_length()>1e-6 for e in b.edges) and b.calc_volume(signed=True)>1e-9,o.name;b.free()
-  for v in o.data.vertices:
-   x,y,z=v.co;assert 31.524<x<31.702 and 60.658<y<61.958 and 30.577<z<30.84,(o.name,tuple(v.co))
-  a=[v.co.y for v in o.data.vertices];assert max(a)<60.961 or min(a)>61.271,o.name
- H=bvh(obs,R);b=c=d=0
- for y in Y:
-  for j in range(13):
-   yy=y-.026+j*.0042
-   for z in (30.611,30.634,30.652):
-    w=wall((31.52,yy,z),(1,0,0),.2);h=H((31.52,yy,z),(1,0,0),.2)
-    assert w and h and abs(w[0][0]-31.672)<.004 and h[0][0]<w[0][0],(yy,z,w,h);b+=1
- for i in range(47):
-  y=59.88+.06*i
-  for j in range(24):
-   x=30.26+.053*j
-   assert not H((x,y,29.3),(0,0,1),1.86),(x,y);c+=1
-  for z in (29.3,29.5,29.7,29.9,30.1,30.25,30.38,30.5):
-   assert not H((31.46,y,z),(1,0,0),.29),(y,z);d+=1
- return dict(stage='S491',closed_meshes=len(obs),fitted_shellstone_ledges=2,ceramic_rests=2,old_wall_bearings=b,clear_bath_path_rays=c,clear_waterline_and_glaze=d,old_mesh_digest=digest())
+ obs=[bpy.data.objects[P+s[0]] for s in seats];H=bvh(obs,R)
+ anchors=land=clear=0;peaks=[]
+ for j,o in enumerate(obs):
+  bm=bmesh.new();bm.from_mesh(o.data);assert all(e.is_contiguous and e.is_manifold for e in bm.edges) and bm.calc_volume(signed=True)>.10,o.name;bm.free()
+  for i,v in enumerate(o.data.vertices):
+   x,y,z=v.co;g=zground(x,y)
+   assert g is not None and g>0 and z>-1,(o.name,i,x,y,z,g)
+   q=K((x,y,10),(0,0,-1),10)
+   assert not q or z>q[0][2]+.08,(o.name,i,z,q)
+   land+=1
+   if i<24:
+    assert .38<g-z<.52,(o.name,i,g,z)
+    anchors+=1
+  x,y=seats[j][1:3];h=bvh([o],R)((x,y,9.5),(0,0,-1),10);assert h and h[0][2]>zground(x,y)+.23
+  peaks.append(round(h[0][2]-zground(x,y),3))
+ for a,b,c,d in ((111.85,113.55,47.6,52.25),(106.2,108.65,57.3,61.25),(105.15,109.85,45.6,53.9),(121.2,126.3,53.3,55.2)):
+  for i in range(17):
+   for k in range(11):
+    assert not H((a+(b-a)*i/16,c+(d-c)*k/10,9.5),(0,0,-1),12);clear+=1
+ return dict(stage='S492',rooted_skerry_forms=len(obs),ground_footprint_probes=land,embedded_base_probes=anchors,open_gully_and_cleft_probes=clear,raised_crown_relief_m=peaks,old_mesh_digest=digest())
 d=digest()
 if not verify:build();bpy.context.view_layer.update()
-q=qa();assert d==q['old_mesh_digest']
+q=qa();assert q['old_mesh_digest']==d
 if not verify:
- S['S491 Slate bath fitted wash ledge']='Two shallow stone ledges fit between existing piers above the emerald course, each with a hollow glazed rest. Existing water and hardware remain, as do the original walking and sight lines.'
+ S['S492 Northeast quartz-skerry crowns']='Three northeastern skerries with broken quartz bands and rooted slate crowns; original reef, cleft, surf, and open sea preserved.'
  bpy.context.preferences.filepaths.save_version=0;bpy.ops.wm.save_as_mainfile(filepath=str(out),compress=True)
 out.with_suffix('.json').write_text(json.dumps(q,indent=2)+'\n')
