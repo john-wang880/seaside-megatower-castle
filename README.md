@@ -1,4 +1,4 @@
-# S482 · Seasonal sedge hollow below the west lee terrace
-Two curved peat-and-moss banks cradle 19.4 m of exposed original low ground. Irregular bands of rooted sedges and dry bronze seed tips read as a damp habitat between mature trees, not as a raised path. Both banks taper out before the uphill woodrush terrace and the downhill tree line. The channel itself is unchanged ground, with no added water or simulation.
+# S483 · Four braced roof bays over the covered court
+Two long tenoned chestnut binders and sixteen raking braces read across the inherited shaped rafters under the marine slate. Pegged laps and patinated joining ferrules articulate their bearings. The intervention leaves the rain trough, cleared service aisle, lower bundle shelves, roof pitches and outside bypass untouched. It is detailed static architecture, not a load analysis.
 
-Validate with the Blender version in the package. QA measures fitted low banks and clear channel, and checks that older objects remain unchanged. Matched orthographic comparisons. Restore with `python restore.py <exact S481 candidate.blend> <empty output directory>`.
+Inspect paired views from the same covered court entrance. Reopened QA checks the old rafter seats, uninterrupted walk envelope, and new timber under the existing roof plane. Restore with `python restore.py <exact S482 candidate.blend> <empty output directory>`.
