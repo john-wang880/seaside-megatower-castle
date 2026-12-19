@@ -1,5 +1,5 @@
-# S474 · Seed drifts at the southern storm run
+# S475 · Copper eaves on the eastern covered court
 
-Five separated groups of low coastal plantain sit on the original headland beside the southern storm-run ribbon. Narrow curved leaves catch the light beneath ribbed wheat-colored seed spikes. The plants occupy the damp margins rather than the drainage bed, leaving all six shingle pockets and the center ribbon open.
+Two patinated copper troughs hang from the existing marine-slate court roof. Each has a folded lead-in apron, a rolled lip, nine fascia shoes with wrap straps, a closed high end, and an open flared lower end. The trough falls toward the south. This is static architectural geometry, not modeled drainage beyond the ends.
 
-The mesh uses meters. Roots follow the evaluated headland surface. Reopening verifies closed leaves and stems, grounded rosettes and the unobstructed runoff envelope. The paired previews use the same camera, with unrelated objects hidden only for documentation.
+The original court, roof surfaces, furniture, piers and passage are unchanged. Reopening verifies closed meshes, apron and fascia registration, the trough fall and clear headroom. Matched previews show the same roof and camera; the rest of the castle is hidden only for documentation.

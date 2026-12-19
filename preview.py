@@ -1,12 +1,12 @@
 import bpy,sys
 from mathutils import Vector
-S=bpy.context.scene;C=bpy.data.cameras.new('Matched southern storm-run habitat documentation');c=bpy.data.objects.new('Temporary storm-run margin camera',C);S.collection.objects.link(c);S.camera=c
-c.location=(-99.13,-151.76,23.8);c.rotation_euler=(Vector((-96.37,-138.96,10.22))-c.location).to_track_quat('-Z','Y').to_euler();C.type='ORTHO';C.ortho_scale=14.5;C.clip_end=43
-keep=('V002 | western headland','S452 |','S284 |','S474 |')
+S=bpy.context.scene;C=bpy.data.cameras.new('Matched covered court copper eaves documentation');c=bpy.data.objects.new('Temporary copper court camera',C);S.collection.objects.link(c);S.camera=c
+c.location=(89.55,20.12,37.23);c.rotation_euler=(Vector((80.74,33.51,31.35))-c.location).to_track_quat('-Z','Y').to_euler();C.type='ORTHO';C.ortho_scale=15.1;C.clip_end=35
+keep=('S180 |','S441 |','S475 |')
 for o in S.objects:
  if o.type!='MESH' or o.hide_render:continue
  if not o.name.startswith(keep):o.hide_render=True;continue
- if o.name.startswith('S474 |'):continue
+ if o.name.startswith('S475 |'):continue
  for slot in o.material_slots:
   if not slot.material:continue
   m=slot.material.copy()
