@@ -1,4 +1,4 @@
-# S488 · Wind-scoured shell-grit on the south bluff
-Two feathered shell-sand tongues and sparse embedded flint and shell chips mark the space between the existing shingle banks. The exposed middle swale and margins stay open. No existing ground, strandline, channel, or water geometry was modified; this is static landscape work.
+# S489 · Carved head over the three refectory dispatch bays
+A fitted stone canopy joins the three existing service arches. Stacked bowls, a wave and a barley stem appear in separate green ceramic fields above the counter. The wall-founded header leaves the worktop and the clear face of every arched bay untouched.
 
-QA checks closed meshes, contacts with the old slope, old bank separation, retained open swale and an unchanged old geometry digest. To restore, run `python restore.py <exact S487 candidate.blend> <empty output directory>` and verify with Blender 5.2.3.
+QA verifies seating against the original crosshall wall, existing service volume and closed meshes, and the original scene digest. Restore using `python restore.py <exact S488 candidate.blend> <empty output directory>` and verify in Blender 5.2.3.

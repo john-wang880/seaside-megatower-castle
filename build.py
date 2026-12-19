@@ -1,9 +1,9 @@
-"""S488: south bluff worn shell-grit tongues."""
+"""S489 domestic dispatch stone canopy and ceramic signs."""
 import bpy,bmesh,sys,math,array,struct,hashlib,json
 from pathlib import Path
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-S=bpy.context.scene;P='S488 | '
+S=bpy.context.scene;P='S489 | '
 
 def digest():
  h=hashlib.sha256()
@@ -35,95 +35,80 @@ def bvh(objs,bounds):
   return (tuple(round(v,6) for v in q),n[i]) if q else None
  return hit
 from math import sin,cos,pi
-from random import Random
 out=Path(sys.argv[sys.argv.index('--')+1]);verify='verify' in sys.argv
-R=((-115,-91),(-167,-155),(3.,9.))
+R=((26.4,31.17),(52.84,53.77),(29,32.08))
 old=[o for o in S.objects if not o.name.startswith(P)]
-G=bvh([o for o in old if o.name.startswith('V002 | western headland')],R)
-B=bvh([o for o in old if o.name.startswith(('S414 |','S327 |','S452 |','S202 |','S379 |','S222 |','S388 |','S444 |'))],R)
-def ground(x,y):
- h=G((x,y,8.95),(0,0,-1),5.92);assert h,(x,y);return h[0][2]
-def mid(x):return -161.26+.12*sin((x+108)*.42)+.085*cos((x+108)*.94)
-def point(k,t,u):
- x=-108.7+13.75*t+(k*.42)*(1-2*t)
- f=(sin(pi*t)**.70);a=.49+.085*sin(t*13+k)+.065*cos(t*24-k)
- y=mid(x)+(-1 if k==0 else 1)*(.397+a*(.08+.92*f)*u+.065*sin(9*t+k))
- z=ground(x,y)
- h=(.21+.067*sin(12*t+k)+.04*sin(34*t))*(sin(pi*u)**.84)*f-.023
- return x,y,z,h
+wall=bvh([o for o in old if o.name=='S89 | south rooms crosshall wall end'],R)
+XA=(26.55,27.99,29.51,31.066); X=(27.27,28.75,30.27)
 def build():
- C=bpy.data.collections.new(P+'South bluff | shell-grit drifts');S.collection.children.link(C);M=[]
- for n,c in [('Shelly damp sand',(.531,.434,.297)),('Pale flake silt',(.624,.547,.400)),('Brown exposed crust',(.420,.340,.242)),('Mixed grain gray umber',(.478,.434,.331)),('Old charcoal shingle',(.278,.291,.267)),('Pale calcareous chips',(.667,.599,.446)),('Rose shell fragment',(.620,.459,.362)),('Ochre broken glaze-like natural shell',(.575,.418,.273))]:
-  m=bpy.data.materials.new(P+n);m.diffuse_color=(*c,1);m.use_nodes=True;s=m.node_tree.nodes.get('Principled BSDF');s.inputs['Base Color'].default_value=(*c,1);s.inputs['Roughness'].default_value=.87;M.append(m)
- def mesh(n,V,F,K):
-  n=P+n;m=bpy.data.meshes.new(n);m.from_pydata(V,[],F)
-  for a in M:m.materials.append(a)
-  for f,k in zip(m.polygons,K):f.material_index=k
-  b=bmesh.new();b.from_mesh(m);bmesh.ops.recalc_face_normals(b,faces=list(b.faces));b.to_mesh(m);b.free();o=bpy.data.objects.new(n,m);C.objects.link(o)
- N=180;Y=20
- for k in (0,1):
-  V=[];F=[];K=[]
-  for i in range(N+1):
-   for j in range(Y+1):
-    x,y,z,h=point(k,i/N,j/Y);V.append((x,y,z+h))
-  L=len(V);V.extend((x,y,ground(x,y)-.19) for x,y,z in V.copy())
-  for i in range(N):
-   t=i/N
-   for j in range(Y):
-    a=i*(Y+1)+j;q=(a,a+Y+1,a+Y+2,a+1);F.extend([q,tuple(L+b for b in q[::-1])])
-    w=j+4.5*sin(i*.049+k)+2.1*sin(i*.144+j*.18)
-    K.extend([2 if w<4.5 else (1 if 8.0<w<13.7 else (3 if w>17 else 0)),2])
-  for i in range(N):
-   for j in (0,Y):
-    a=i*(Y+1)+j;F.append((a,a+L,a+L+Y+1,a+Y+1));K.append(2)
-  for i in (0,N):
-   for j in range(Y):
-    a=i*(Y+1)+j;F.append((a,a+1,a+1+L,a+L));K.append(2)
-  mesh(f'Feather-edged shell-sand tongue {k+1}',V,F,K)
-  rng=Random(48831+k);V=[];F=[];K=[]
-  for q in range(184):
-   t=rng.uniform(.035,.974);u=rng.uniform(.11,.9)
-   x,y,z,h=point(k,t,u)
-   w=rng.uniform(.019,.084);v=w*rng.uniform(.31,.64);th=rng.uniform(-.31,.35)
-   p=len(V);mat=rng.choice((4,4,5,5,6,7));fac=rng.uniform(.66,1.45)
-   for row,(rr,b) in enumerate(((.68,-.022),(1.0,.006),(.46,.022*fac))):
-    for a in range(7):
-     A=2*pi*a/7
-     a1=w*(1+.11*cos(A*2+q))*cos(A)*rr;a2=v*sin(A)*rr
-     X=x+a1*cos(th)-a2*sin(th);Y1=y+a1*sin(th)+a2*cos(th)
-     V.append((X,Y1,ground(X,Y1)+h+b+.004*sin(A+row+q)))
-   F.append(tuple(p+i for i in range(6,-1,-1)));K.append(2)
-   for l in (0,7):
-    for i in range(7):
-     j=(i+1)%7;F.append((p+l+i,p+l+j,p+l+7+j,p+l+7+i));K.append(mat if l else (3 if mat==4 else 7))
-   F.append(tuple(p+14+i for i in range(7)));K.append(mat)
-  mesh(f'Rooted shell and flint scatter {k+1}',V,F,K)
+ C=bpy.data.collections.new(P+'Refectory dispatch | stone head and ceramic signs');S.collection.children.link(C);M=[]
+ for n,c in [('Shell-lime dressed ashlar',(.575,.499,.371)),('Bevel cream',(.678,.599,.467)),('Gray-blue recessed cover',(.325,.424,.424)),('Marine green enamel',(.206,.417,.365)),('Light cream clay',(.733,.682,.524)),('Oxidized copper',(.557,.364,.202)),('Deep shadow seam',(.242,.260,.218))]:
+  m=bpy.data.materials.new(P+n);m.diffuse_color=(*c,1);m.use_nodes=True;s=m.node_tree.nodes.get('Principled BSDF');s.inputs['Base Color'].default_value=(*c,1);s.inputs['Roughness'].default_value=.43 if n.endswith('enamel') else .77;M.append(m)
+ def obj(n,V,F,K):
+  n=P+n;me=bpy.data.meshes.new(n);me.from_pydata(V,[],F)
+  for m in M:me.materials.append(m)
+  for f,k in zip(me.polygons,K):f.material_index=k
+  b=bmesh.new();b.from_mesh(me);bmesh.ops.recalc_face_normals(b,faces=list(b.faces));b.to_mesh(me);b.free();o=bpy.data.objects.new(n,me);C.objects.link(o)
+ def prism(n,A,y0,y1,j,k=None,axis='y'):
+  L=len(A);V=[(u,y,v) if axis=='y' else (y,u,v) for y in (y0,y1) for u,v in A]
+  F=[tuple(range(L-1,-1,-1)),tuple(range(L,2*L))]+[(i,(i+1)%L,(i+1)%L+L,i+L) for i in range(L)]
+  obj(n,V,F,[j,j]+[j if k is None else k]*L)
+ def rect(n,x0,x1,z0,z1,y0,y1,j,k=None,r=.019):
+  A=[(x0+r,z0),(x1-r,z0),(x1,z0+r),(x1,z1-r),(x1-r,z1),(x0+r,z1),(x0,z1-r),(x0,z0+r)]
+  prism(n,A,y0,y1,j,k)
+ rect('Continuous stone header bedding',26.512,31.104,31.426,31.942,53.383,53.719,0,1)
+ rect('Continuous cut shoulder of cornice',26.485,31.125,31.877,31.984,53.265,53.715,1,0)
+ rect('Under-cut lower cornice edge',26.503,31.107,31.471,31.543,53.287,53.418,1,0)
+ rect('Lower shallow shadow line',26.536,31.074,31.533,31.558,53.285,53.394,6,6,.007)
+ rect('Upper continuous glazed seam',26.518,31.091,31.852,31.885,53.302,53.424,3,5,.006)
+ for i,x in enumerate(XA):
+  A=[(53.242,31.511),(53.273,31.563),(53.455,31.589),(53.691,31.561),(53.711,31.498),(53.696,31.393),(53.505,31.385),(53.448,31.419),(53.363,31.431),(53.319,31.485)]
+  prism(f'Side corbel seat {i}',A,x-.056,x+.056,0,1,'x')
+  rect(f'Beveled upright with inlay seat {i}',x-.060,x+.060,31.532,31.882,53.31,53.401,0,1)
+  prism(f'Inlaid bronze upright notch {i}',[(x-.017,31.718),(x,31.676),(x+.017,31.718),(x,31.760)],53.304,53.316,5)
+ def stroke(n,pts,w,dep,j):
+  for s,((a,b),(c,d)) in enumerate(zip(pts,pts[1:])):
+   L=((c-a)**2+(d-b)**2)**.5;u=-(d-b)/L*w;v=(c-a)/L*w
+   prism(n+' '+str(s),[(a+u,b+v),(c+u,d+v),(c-u,d-v),(a-u,b-v)],dep,dep+.009,j)
+ for i,(x,x0,x1) in enumerate(zip(X,XA,XA[1:])):
+  rect(f'Framed ashlar panel {i}',x0+.09,x1-.088,31.566,31.843,53.352,53.395,2,1)
+  rect(f'Fitted enamel sign field {i}',x-.218,x+.218,31.593,31.813,53.321,53.36,3,5,.030)
+  z=31.704
+  if i==0:
+   for d in (-.034,.026):
+    stroke('Stacked bowl relief',[(x-.105,z+d+.027),(x-.073,z+d-.009),(x-.037,z+d-.025),(x+.037,z+d-.025),(x+.073,z+d-.009),(x+.105,z+d+.027)],.008,53.305,4)
+  elif i==1:
+   for d in (-.025,.027):
+    stroke('Wave relief',[(x+u*.030,z+d+.018*sin(u*1.1)) for u in range(-4,5)],.007,53.305,4)
+  else:
+   stroke('Grain center stem',[(x,z-.078),(x,z+.076)],.007,53.306,4)
+   for q in range(3):
+    for s in (-1,1):
+     b=z-.049+.047*q
+     prism(f'Barley kernel {q}-{s}',[(x,b),(x+s*.032,b+.007),(x+s*.053,b+.032),(x+s*.024,b+.029)],53.304,53.316,4,5)
 def qa():
- obs=[o for o in S.objects if o.name.startswith(P)];assert len(obs)==4
+ obs=[o for o in S.objects if o.name.startswith(P)]; assert len(obs)==56,len(obs)
  for o in obs:
   b=bmesh.new();b.from_mesh(o.data);assert all(e.is_manifold and e.is_contiguous and e.calc_length()>1e-6 for e in b.edges) and b.calc_volume(signed=True)>1e-9,o.name;b.free()
   for v in o.data.vertices:
-   x,y,z=v.co;assert -108.76<x<-94.89 and -162.44<y<-160.03 and 3.5<z<6.2,(o.name,tuple(v.co))
- H=bvh(obs,R);T=bvh([o for o in obs if 'sand tongue' in o.name],R)
- a=b=c=0
- for k in (0,1):
-  for i in range(2,126):
-   t=i/128
-   for u in (.13,.32,.5,.71,.91):
-    x,y,z,h=point(k,t,u);hi=T((x,y,z+.61),(0,0,-1),.91);lo=T((x,y,z-.29),(0,0,1),.25)
-    assert hi and lo and abs(hi[0][2]-z-h)<.045 and lo[0][2]<z-.12,(x,y,hi,lo);a+=1
-    rr=B((x,y,8.97),(0,0,-1),5.92)
-    assert not rr or rr[0][2]<z-.29,(x,y,rr);b+=1
- for i in range(131):
-  x=-109+i*.11
-  for j in (-.23,-.11,0,.11,.23):
-   y=mid(x)+j;z=ground(x,y)
-   assert not H((x,y,z+.66),(0,0,-1),.96),(x,y);c+=1
- return dict(stage='S488',shell_grit_tongues=2,grounded_chips=368,bearing_checks=a,old_bank_separation_checks=b,clear_swale_probes=c,old_mesh_digest=digest())
+   x,y,z=v.co;assert 26.47<x<31.14 and 53.23<y<53.726 and 31.381<z<31.990,(o.name,tuple(v.co))
+ h=bvh(obs,R);a=b=0
+ for i in range(73):
+  x=26.54+.062*i
+  for z in (31.60,31.72,31.83,31.91):
+   p=wall((x,53.05,z),(0,1,0),.71); k=h((x,53.05,z),(0,1,0),.71)
+   assert p and k and abs(p[0][1]-53.7)<.003 and k[0][1]<p[0][1],(x,z,p,k);a+=1
+ for xx in X:
+  for i in range(25):
+   x=xx-.45+.0375*i
+   for j in range(23):
+    z=29.947+j*.062
+    assert not h((x,52.88,z),(0,1,0),.85),(x,z);b+=1
+ return dict(stage='S489',three_service_bays=3,closed_meshes=len(obs),old_wall_bearing_rays=a,clear_service_bay_rays=b,old_mesh_digest=digest())
 d=digest()
 if not verify:build();bpy.context.view_layer.update()
 q=qa();assert d==q['old_mesh_digest']
 if not verify:
- S['S488 South shore shell-grit tongues']='Two low wind-worn shell-sand ribbons in the open pocket between S414 shingle banks, with a retained exposed central swale and its existing fall. No new water or flow simulation.'
+ S['S489 Refectory dispatch canopy']='One continuous carved stone head unifies existing service bays. Three inset ceramic motifs distinguish them without occupying the worktop or restricting the existing openings.'
  bpy.context.preferences.filepaths.save_version=0;bpy.ops.wm.save_as_mainfile(filepath=str(out),compress=True)
 out.with_suffix('.json').write_text(json.dumps(q,indent=2)+'\n')
