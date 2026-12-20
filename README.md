@@ -1,4 +1,4 @@
-# S506 · A coppiced oak shelterbelt along the west lee
-Three oak stools with spreading buried roots and repeated rising stems run along the former open slope below the old conifers. Wind-sheared, differently leveled foliage extends the green edge without filling the stair-side break. Existing trees, terrain and needle-bank undergrowth are not replaced. No growth simulation is implied.
+# S507 · Rain drops at the covered east court
+Both open southern gutter ends now discharge into flared copper hoppers and hollow bent pipes, held by three bronze stays apiece against the old entrance piers. At the foot, shallow shellstone runoff shoes slope out to open south lips. They sit outside the court approach and east bypass. The original gutters, piers, deck, working ledge and roof are unchanged. This is modeled drainage geometry, not a claim about real rainfall capacity or site outfall.
 
-The matched Workbench views isolate this part of the woodland, with the same neighboring trees and ground in each. Verification covers closed wood and foliage meshes, ground-seated roots, proximity to old trunks and the clear north break. Restore the supplied recovery kit against the exact S505 native file.
+Matched views isolate the court. Reopened checks sample the old gutter over each inlet, pipe lumens, pier stays, ground bearing, open stone lips and protected walking strips. Restore from exact S506 with the attached kit.
