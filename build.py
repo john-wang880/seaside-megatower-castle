@@ -1,9 +1,9 @@
-"""S510 coast geometry."""
+"""S511 coast geometry."""
 import bpy,bmesh,sys,math,array,struct,hashlib,json
 from pathlib import Path
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-S=bpy.context.scene;P='S510 | '
+S=bpy.context.scene;P='S511 | '
 
 def digest():
  h=hashlib.sha256()
@@ -34,121 +34,109 @@ def bvh(objs,bounds):
   q,_,i,_=T.ray_cast(Vector(p),Vector(d),s)
   return (tuple(round(v,6) for v in q),n[i]) if q else None
  return hit
-from math import cos,sin,pi
-from random import Random
+from math import sin,cos,pi
 out=Path(sys.argv[sys.argv.index('--')+1]);verify='verify' in sys.argv
-R=((-49,-34),(-122,-107.5),(0,9))
+R=((-71.7,-68.25),(-24.30,-20.82),(19.70,22.91))
 old=[o for o in S.objects if not o.name.startswith(P)]
-G=bvh([o for o in old if o.name.startswith('V002 | western headland')],R)
-O=bvh([o for o in old if not o.name.startswith('V002 | western headland') and not any(t in o.name for t in ('S104 | old meadow','ocean','Open sea','Broken coastal surf'))],R)
-D=[(-44.55,-117.16,2.04,3.36,1.10,-.14),(-45.57,-111.04,2.24,2.37,.94,.17)]
-def ground(x,y):
- h=G((x,y,9),(0,0,-1),8);assert h,(x,y)
- return h[0][2]
-def dune(i,r,a):
- x,y,rx,ry,h,p=D[i]
- u=r*cos(a);v=r*sin(a)
- xx=x+rx*(u*(1+.11*sin(3*a+i)*r)+p*v+.15*v*v)
- yy=y+ry*(v+.09*u*v+.04*r*r*cos(4*a))
- g=ground(xx,yy)
- relief=h*max(0,1-r*r)**1.58*(.89-.20*u+.12*v+.08*sin(7*r+3*a)*r)
- return xx,yy,g+relief-.057*r**7,g
-def add(a,v,f,m):
- l=len(a[0]);a[0].extend(v);a[1].extend(tuple(j+l for j in q) for q in f);a[2].extend([m]*len(f) if type(m)==int else m)
-def mesh(name,a,col,ms):
- me=bpy.data.meshes.new(P+name);me.from_pydata(a[0],[],a[1]);me.update();assert not me.validate()
- for m in ms:me.materials.append(m)
- for p,ix in zip(me.polygons,a[2]):p.material_index=ix
- b=bmesh.new();b.from_mesh(me);bmesh.ops.recalc_face_normals(b,faces=list(b.faces));b.to_mesh(me);b.free()
- ob=bpy.data.objects.new(P+name,me);col.objects.link(ob)
-def tufts():
- for i in range(2):
-  rnd=Random(2420+i)
-  for j in range((24,19)[i]):
-   a=2*pi*j/.618034+rnd.uniform(-.35,.35)
-   r=rnd.uniform(.13,.73)
-   if cos(a)>.50:r*=.75
-   x,y,_,_=dune(i,r,a)
-   yield i,x,y,rnd
+posts=[o for o in old if o.name.startswith('S453 |') and 'carved oak post' in o.name]
+Post=bvh(posts,R)
+Floor=bvh([o for o in old if o.name.startswith(('S97 | contour walk','S97 | entry stair','S98 | restored','S98 | recessed'))],R)
+xs=(-70.82,-69.02)
+sides=[('South',-24.02,1),('North',-21.15,-1)]
+def rail(x,y,s):
+ u=(x+71.19)/2.61
+ rise=21.262-.144*u
+ k=min(1,(u/.156),((1-u)/.18));k=max(0,k)
+ return Vector((x,y+s*(.26+.105*u+.038*sin(u*pi)-.038*(1-k)**2),rise-.117*(1-k)**2))
+def mount(x,y,s):
+ q=rail(x,y,s);z=q.z-.163
+ p=Post((x,y+s*.52,z),(0,-s,0),.62);assert p and 'carved oak post' in p[1],(x,y,s,z,p)
+ return (q,p[0][1],z)
+def add(a,vs,fs,m,skin=False):
+ k=len(a[0]);a[0].extend(vs);a[1].extend(tuple(i+k for i in f) for f in fs);a[2].extend([m]*len(fs));a[3].extend([skin]*len(fs))
+def tube(a,pts,radii,m,orientation,steps=20):
+ rings=[]
+ for i,p in enumerate(pts):
+  t=(pts[min(len(pts)-1,i+1)]-pts[max(0,i-1)]).normalized()
+  v=t.cross(orientation).normalized();w=t.cross(v).normalized()
+  ry,rz=radii[i]
+  rings.extend([tuple(p+ry*cos(2*pi*k/steps)*v+rz*sin(2*pi*k/steps)*w) for k in range(steps)])
+ f=[tuple(reversed(range(steps)))]
+ for i in range(len(pts)-1):
+  for j in range(steps):
+   x=i*steps+j;y=i*steps+(j+1)%steps
+   f.append((x,y,y+steps,x+steps))
+ f.append(tuple(range(len(rings)-steps,len(rings))))
+ add(a,rings,f,m,True)
 def build():
- col=bpy.data.collections.new(P+'East inlet foredune');S.collection.children.link(col)
+ col=bpy.data.collections.new(P+'Paired handholds under the west contour hood');S.collection.children.link(col)
  mats=[]
- for n,c in [('dry grey gold sand',(.491,.427,.292)),('windward pale drift',(.548,.485,.329)),('fine ochre ridge',(.469,.390,.257)),('dark lag rim',(.386,.355,.249)),('grey green marram',(.264,.342,.141)),('bleached marram',(.425,.421,.224)),('deep bent leaf',(.185,.261,.102))]:
-  m=bpy.data.materials.new(P+n);m.diffuse_color=(*c,1);mats.append(m)
- for i in range(2):
-  N=15;K=60
-  V=[];F=[];M=[]
-  for bot in (False,True):
-   for j in range(N+1):
-    for k in range(1 if j==0 else K):
-     x,y,z,g=dune(i,j/N,2*pi*k/K);V.append((x,y,g-.30) if bot else (x,y,z))
-  C=1+N*K
-  def q(f,m):
-   F.append(tuple(f));M.append(m)
-  for l in range(K):
-   n=(l+1)%K;q((0,1+l,1+n),0);q((C,1+n+C,1+l+C),3)
-   for j in range(1,N):
-    a=1+(j-1)*K+l;b=a-l+n;c=b+K;d=a+K
-    ang=2*pi*(l+.5)/K
-    w=(j+.77*sin(3*ang)+.30*sin(7*ang))/N
-    m=3 if w>.929 else (1 if .47<w<.58 and cos(ang)>.18 else (2 if .72<w<.87 and cos(ang)<.43 else 0))
-    q((a,d,c,b),m);q((b+C,c+C,d+C,a+C),3)
-   a=1+(N-1)*K+l;b=a-l+n;q((a,b,b+C,a+C),3)
-  mesh(('Seaward' if not i else 'Upper')+' asymmetric sand shoulder',[V,F,M],col,mats)
- bpy.context.view_layer.update()
- B=bvh([o for o in col.objects],R)
- for i in range(2):
-  pack=[[],[],[]]
-  for z0,x,y,rnd in tufts():
-   if z0!=i:continue
-   for j in range(rnd.randint(7,11)):
-    a=2*pi*j/.618034+rnd.uniform(-.4,.4)
-    X=x+rnd.uniform(-.125,.125);Y=y+rnd.uniform(-.125,.125)
-    q=B((X,Y,8),(0,0,-1),7);assert q
-    Z=q[0][2]-.028
-    l=rnd.uniform(.23,.66);d=rnd.uniform(.11,.34);w=rnd.uniform(.009,.021)
-    vs=[]
-    for t in (0,.22,.51,.77,1):
-     c=Vector((X+d*(.67*cos(a)*t+.55*t*t),Y+d*sin(a)*t,Z+l*(1.55*t-.68*t*t)))
-     p=Vector((-sin(a),cos(a),0))*w*(1-.90*t);b=Vector((0,0,.004*(1-.82*t)))
-     vs.extend((c-p-b,c+p-b,c+p+b,c-p+b))
-    fs=[(3,2,1,0),(16,17,18,19)]
-    for k in range(4):
-     for n in range(4):
-      u=4*k+n;v=4*k+(n+1)%4;fs.append((u,v,v+4,u+4))
-    add(pack,vs,fs,4+(j%3))
-  mesh(('Seaward' if not i else 'Upper')+' wind-laid marram colony',pack,col,mats)
+ for n,rgb in [('caramel oiled chestnut',(.417,.229,.100)),('bronze verdigris',(.212,.344,.294)),('rubbed bronze pins',(.467,.343,.153)),('brown inset fittings',(.280,.237,.124))]:
+  m=bpy.data.materials.new(P+n);m.diffuse_color=(*rgb,1)
+  m.use_nodes=True;bs=m.node_tree.nodes.get('Principled BSDF');bs.inputs['Base Color'].default_value=(*rgb,1);bs.inputs['Roughness'].default_value=.64 if n.startswith('caramel') else .51
+  mats.append(m)
+ def mesh(name,a):
+  me=bpy.data.meshes.new(P+name);me.from_pydata(a[0],[],a[1]);me.update();assert not me.validate()
+  for m in mats:me.materials.append(m)
+  for p,ix,sm in zip(me.polygons,a[2],a[3]):p.material_index=ix;p.use_smooth=sm and len(p.vertices)==4
+  b=bmesh.new();b.from_mesh(me);bmesh.ops.recalc_face_normals(b,faces=list(b.faces));b.to_mesh(me);b.free()
+  o=bpy.data.objects.new(P+name,me);col.objects.link(o)
+ for n,y,s in sides:
+  A=[[],[],[],[]]
+  knots=[.0,.004,.010,.021]+[i/68 for i in range(2,67)]+[.979,.990,.996,1.]
+  points=[rail(-71.19+2.61*t,y,s) for t in knots]
+  radii=[((.014+.038*min(1,(min(t,1-t)/.022)**.56)),(.011+.029*min(1,(min(t,1-t)/.022)**.56))) for t in knots]
+  tube(A,points,radii,0,Vector((0,0,1)),28)
+  mesh(n+' continuous weather-smoothed chestnut grip',A)
+  A=[[],[],[],[]]
+  for x in xs:
+   q,py,z=mount(x,y,s)
+   def point(yy,zz):return Vector((x,yy,zz))
+   # Oval bearing plate seats on existing post face; centerline curls into the underside of the grip.
+   tube(A,[point(py-s*.016,z),point(py+s*.003,z),point(py+s*.012,z)],[(.039,.082),(.051,.093),(.044,.081)],1,Vector((0,0,1)),24)
+   D=[(py+s*.007,z),(py+s*.045,z+.003),(py+s*.097,z+.011),(py+s*.157,z+.038),(q.y-s*.027,q.z-.066),(q.y-s*.006,q.z-.033),(q.y,q.z-.012)]
+   tube(A,[point(*p) for p in D],[(.026,.022),(.029,.023),(.031,.024),(.028,.023),(.025,.023),(.024,.023),(.026,.024)],1,Vector((1,0,0)),20)
+   for off in (-.055,.054):
+    tube(A,[point(py-s*.026,z+off),point(py+s*.006,z+off),point(py+s*.019,z+off)],[(.011,.011),(.014,.014),(.010,.010)],2,Vector((0,0,1)),16)
+  mesh(n+' pair of curved bronze post joins',A)
 def qa():
- objs=[o for o in S.objects if o.name.startswith(P)];assert len(objs)==4
- for o in objs:
+ ob=[o for o in S.objects if o.name.startswith(P)];assert len(ob)==4
+ for o in ob:
   b=bmesh.new();b.from_mesh(o.data);assert all(e.is_manifold and e.is_contiguous for e in b.edges) and b.calc_volume(signed=True)>0,o.name;b.free()
-  assert all(-48.85<v.co.x<-42.05 and -121<v.co.y<-108.18 and 2.<v.co.z<7.4 for v in o.data.vertices),o.name
- B=bvh([o for o in objs if 'sand shoulder' in o.name],R);T=bvh(objs,R)
- bearing=margin=crest=protected=roots=oldclear=0
- for i in range(2):
-  for j in range(36):
-   a=2*pi*(j+.26)/36
-   for r in (.22,.45,.64,.79,.985):
-    x,y,z,g=dune(i,r,a)
-    q=B((x,y,8),(0,0,-1),7);assert q,(i,j,r,x,y)
-    if r<.8 and q[0][2]>g+.065:bearing+=1
-    if r>.98 and q[0][2]<g+.021:margin+=1
-    h=O((x,y,8),(0,0,-1),7)
-    assert not h or h[0][2]<g+.028,(i,j,r,h,g);oldclear+=1
-    if r==.22 and q[0][2]>g+.54:crest+=1
- for i,x,y,_ in tufts():
-  g=B((x,y,8),(0,0,-1),7);assert g and g[0][2]>ground(x,y)+.11;roots+=1
- for j in range(61):
-  y=-120.82+j*.2
-  for k in range(17):
-   x=-41.83+.37*k
-   assert not T((x,y,8),(0,0,-1),7);protected+=1
- assert bearing>250 and margin>=52 and crest>=66
- return dict(stage='S510',closed_batches=4,foredune_shoulders=2,marram_root_groups=roots,buried_margin_probes=margin,exposed_deposition_probes=bearing,crest_relief_probes=crest,old_feature_separation_probes=oldclear,protected_path_and_foreshore_probes=protected,old_mesh_digest=digest())
+  assert all(-71.255<v.co.x<-68.51 and -24.07<v.co.y<-21.102 and 20.84<v.co.z<21.33 for v in o.data.vertices),o.name
+ H=bvh(ob,R);route=grip=board=seat=join=0
+ for n,y,s in sides:
+  W=bvh([o for o in ob if n in o.name and 'chestnut' in o.name],R)
+  M=bvh([o for o in ob if n in o.name and 'bronze' in o.name],R)
+  for k in range(62):
+   x=-71.167+.042*k;q=rail(x,y,s)
+   h=W((x,q.y,q.z+.072),(0,0,-1),.12);assert h and h[0][2]>q.z+.008,(n,x,h)
+   grip+=1
+   g=Floor((x,-22.57,21.0),(0,0,-1),1.29)
+   if g:
+    assert .78<q.z-g[0][2]<1.24,(n,x,q,g)
+    board+=1
+  for x in xs:
+   q,py,z=mount(x,y,s)
+   for off in (-.055,-.028,0,.028,.054):
+    h=M((x,py-s*.041,z+off),(0,s,0),.12)
+    assert h and (py-h[0][1])*s>.005,(n,x,off,h,py);seat+=1
+   for ox in (-.010,0,.010):
+    h=M((x+ox,q.y,q.z+.024),(0,0,-1),.118)
+    g=W((x+ox,q.y,q.z-.078),(0,0,1),.105)
+    assert h and g and h[0][2]>g[0][2]+.007,(n,x,h,g);join+=1
+ for j in range(41):
+  x=-71.32+j*.074
+  for i in range(31):
+   y=-23.43+i*.056
+   assert not H((x,y,22.15),(0,0,-1),2.33),(x,y)
+   route+=1
+ assert board>=90,board
+ return dict(stage='S511',closed_batches=4,continuous_grips=2,grip_length_m=2.61,metal_to_post_overlap_probes=seat,metal_to_grip_overlap_probes=join,continuous_grip_probes=grip,stair_height_relationship_samples=board,protected_approach_probes=route,old_mesh_digest=digest())
 d=digest()
 if not verify:build();bpy.context.view_layer.update()
 q=qa();assert d==q['old_mesh_digest']
 if not verify:
- S['S510 East inlet foredune']='Two asymmetrical grounded sand shoulders with wind-laid marram on the landward side of the east inlet footpath. Old path, shingle and drainage gaps retained. Static scene.'
+ S['S511 West weather hood handrails']='Two continuous rails, paired curved bronze mounts on existing posts, and clear approach at the S97 contour stair. Static architectural model.'
  bpy.context.preferences.filepaths.save_version=0;bpy.ops.wm.save_as_mainfile(filepath=str(out),compress=True)
 out.with_suffix('.json').write_text(json.dumps(q,indent=2)+'\n')

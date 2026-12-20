@@ -1,5 +1,5 @@
-# S510 · East inlet backshore foredune
+# S511 · Handrails under the west contour stair hood
 
-Two asymmetrical sand shoulders rise behind the contour footpath, with pale windward material, darker lag at the margins and two loose groups of wind-laid marram. The profile is taller on the landward flank and the shoulders keep an open break between them. The path, laid slate shoulder, older storm ridge and wave-sorted depositional fans retain their original geometry. This is static landscape modeling, not a sediment, wind, or tide simulation.
+Two weather-smoothed chestnut handholds run down either side of the S97 entry beneath the S453 weather hood. The ends soften and bend down. Rounded bronze brackets attach to the old timber posts so there is no new obstruction on the stone treads. Existing paving, cheek stones, eaves, and the central approach are unchanged. This is static castle geometry, not a statement of construction-code compliance.
 
-Rebuild from the verified S509 native, or use the bundled delta. The matched documentation cameras isolate this section of shore. Reopened auditing checks the closed meshes, seating, rooted grass, crest relief, and lack of encroachment on the path and foreshore.
+Rebuild from verified S510 or apply the bundled delta. Reopen the model to check captured joints, modeled rail continuity, width of the sampled approach, and the matched documentary view.
