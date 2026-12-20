@@ -1,4 +1,4 @@
-# S505 · Guest sea-window settle
-A 1.9 m built-in window seat joins the shellstone lining beneath the guest-room opening. The waxed oak seat and two low green flax pads sit below the sill. Two open stone-and-oak bays hold boots or traveling bags without cabinet doors in the guest's way. The existing desk, bed, folding privacy screen and window opening stay put, with a clear strip behind the screen.
+# S506 · A coppiced oak shelterbelt along the west lee
+Three oak stools with spreading buried roots and repeated rising stems run along the former open slope below the old conifers. Wind-sheared, differently leveled foliage extends the green edge without filling the stair-side break. Existing trees, terrain and needle-bank undergrowth are not replaced. No growth simulation is implied.
 
-Matched inspection views omit the near partition and ceiling to show the original working and crossing space. Tests cover original floor and wall bearing, open storage, protected crossing, existing furniture separation, clear window mouth and unchanged old geometry. The furnishings and openings are static model geometry. Restore from exact S504 with the supplied kit.
+The matched Workbench views isolate this part of the woodland, with the same neighboring trees and ground in each. Verification covers closed wood and foliage meshes, ground-seated roots, proximity to old trunks and the clear north break. Restore the supplied recovery kit against the exact S505 native file.
