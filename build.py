@@ -1,9 +1,9 @@
-"""S503 coast geometry."""
+"""S504 coast geometry."""
 import bpy,bmesh,sys,math,array,struct,hashlib,json
 from pathlib import Path
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-S=bpy.context.scene;P='S503 | '
+S=bpy.context.scene;P='S504 | '
 
 def digest():
  h=hashlib.sha256()
@@ -36,111 +36,101 @@ def bvh(objs,bounds):
  return hit
 from math import sin,cos,pi
 from random import Random
-out=Path(sys.argv[sys.argv.index('--')+1]); verify='verify' in sys.argv
-R=((-60,-55.8),(-65.32,-61.84),(12.6,16.5))
+out=Path(sys.argv[sys.argv.index('--')+1]);verify='verify' in sys.argv
+R=((73,94),(-31,-12),(8,38))
 old=[o for o in S.objects if not o.name.startswith(P)]
-G=bvh([o for o in old if o.name.startswith('V002 | western headland')],R)
-A=bvh([o for o in old if o.name.startswith('S111 |') and 'deck' in o.name],R)
+natural=('V008 | coastal rock','V010 | headland','V002 | western headland')
+G=bvh([o for o in old if o.name.startswith(natural)],R)
+E=bvh([o for o in old if not o.name.startswith(natural)],R)
 def ground(x,y):
- h=G((x,y,15.9),(0,0,-1),3.3);assert h,(x,y);return h[0][2]
-# The two runs leave the old 1 m stone approach on the west, and end short of the north cistern.
-D=[('South',1.95,((.40,.62),(1.20,1.42))),('East',2.30,((.81,1.03),(1.70,1.92)))]
-def xy(k,s,t):
- if k==0:return (-58.502+s,-64.52-t)
- return (-56.52+t,-64.52+s)
-def zbed(k,s):return ground(*xy(k,s,.056))
-def top(k,s):return 14.360+.005*sin(9*s+1.4*k)
-def breakz(k,s):return zbed(k,s)+.51*(top(k,s)-zbed(k,s))
+ h=G((x,y,37),(0,0,-1),29);assert h,(x,y);return h[0][2]
+def surf(t,u):
+ a=.7+.20*sin(t*8+.3)
+ f=(sin(pi*t)**.76)
+ w=(.34+2.12*(sin(pi*t)**.61)*(t**.57))*(.62+.38*min(t/.29,1))
+ x=79.78+6.76*t+.41*sin(6.3*t)+u*w*.91
+ y=-14.0-9.75*t+.54*sin(3.7*t+.15)+u*w*.39
+ g=ground(x,y)
+ s=(cos(u*pi/2)**1.07)
+ v=f*s*(a+.095*sin(t*18+3*u)+.062*cos(t*36-u*5))-.035
+ return x,y,g,v
 def build():
- C=bpy.data.collections.new(P+'Harvest sorting shelter | drained stone plinth');S.collection.children.link(C);M=[]
- for n,c,r in [('Slate rubble foundation',(.279,.275,.235),.91),('Sand-lime setting bed',(.462,.418,.331),.86),('Honey-grey shell limestone',(.535,.492,.400),.88),('Salt-worn bone limestone',(.586,.542,.445),.86),('Cool grey limestone',(.443,.448,.396),.91),('Dressed tawny sill strip',(.564,.477,.350),.77)]:
-  m=bpy.data.materials.new(P+n);m.diffuse_color=(*c,1);m.use_nodes=True;bs=m.node_tree.nodes.get('Principled BSDF');bs.inputs['Base Color'].default_value=(*c,1);bs.inputs['Roughness'].default_value=r;M.append(m)
- def make(n,V,F,K):
+ C=bpy.data.collections.new(P+'Southeast shoulder | sorted slate scree');S.collection.children.link(C);M=[]
+ for n,c in [('Clay slate fines',(.334,.337,.297)),('Lichen silver slate',(.375,.388,.350)),('Dark fresh slate',(.296,.325,.321)),('Weathered iron mica',(.393,.352,.298)),('Old shoulder transition',(.318,.349,.267)),('Shadow at break',(.234,.241,.236)),('Pale quartz seal',(.548,.533,.472)),('Dry grass rust',(.451,.405,.227))]:
+  a=bpy.data.materials.new(P+n);a.diffuse_color=(*c,1);a.use_nodes=True;s=a.node_tree.nodes.get('Principled BSDF');s.inputs['Base Color'].default_value=(*c,1);s.inputs['Roughness'].default_value=.89;M.append(a)
+ def pack(n,V,F,K):
   n=P+n;m=bpy.data.meshes.new(n);m.from_pydata(V,[],F)
   for a in M:m.materials.append(a)
   for f,k in zip(m.polygons,K):f.material_index=k
   b=bmesh.new();b.from_mesh(m);bmesh.ops.recalc_face_normals(b,faces=list(b.faces));b.to_mesh(m);b.free();o=bpy.data.objects.new(n,m);C.objects.link(o)
- def st(k,l,r,a,b,lo,hi,V,F,K,m,bevel=.019):
-  # Cross-sections of solid bevelled ashlar follow the near face with slight joint variations.
-  width=r-l;depth=b-a;bevel=min(bevel,width*.22,depth*.22)
-  shape=[(l+bevel,a),(r-bevel*.74,a),(r,a+bevel),(r,b-bevel),(r-bevel,b),(l+bevel*.8,b),(l,b-bevel),(l,a+bevel)]
-  n=len(V)
-  for i,t in enumerate((0,.124,.871,1)):
-   for j,(s,d) in enumerate(shape):
-    f=.88 if i in (0,3) else 1
-    X,Y=xy(k,(l+r)/2+f*(s-(l+r)/2),(a+b)/2+f*(d-(a+b)/2))
-    h0,h1=lo(s),hi(s);z=h0+(h1-h0)*t
-    V.append((X,Y,z))
-  F.append(tuple(n+j for j in range(8)));K.append(m)
-  for i in range(3):
-   for j in range(8):
-    q=n+8*i+j;v=n+8*i+(j+1)%8;F.append((q,v,v+8,q+8));K.append(m if i==1 else min(m+1,5))
-  F.append(tuple(n+24+j for j in range(8)));K.append(m)
- def covered(L,holes):
-  a=0;O=[]
-  for l,r in holes:O.append((a,l));a=r
-  O.append((a,L));return O
- for k,(name,L,holes) in enumerate(D):
-  V,F,K=[],[],[];rng=Random(50311+k)
-  V0,F0,K0=[],[],[]
-  for l,r in covered(L,holes):
-   st(k,l,r,-.014,.112,lambda s:zbed(k,s)-.13,lambda s:breakz(k,s)+.022,V0,F0,K0,1,.012)
-   n=max(2,round((r-l)/.264));ends=[l]+[l+(r-l)*i/n+rng.uniform(-.023,.023) for i in range(1,n)]+[r]
-   for a,b in zip(ends,ends[1:]):
-    st(k,a+.007,b-.007,-.005,.153+rng.uniform(-.007,.017),lambda s:zbed(k,s)-.072,lambda s:breakz(k,s)-.008,V,F,K,rng.choice([2,2,3,4]))
-  # A continuous deeper upper backing spans each vent without closing the bottom channel.
-  st(k,0,L,-.031,.104,lambda s:breakz(k,s)-.014,lambda s:top(k,s)+.011,V0,F0,K0,1,.009)
-  make(name+' fitted limestone bedding',V0,F0,K0)
-  n=8 if k==0 else 9
-  ends=[0]+[L*i/n+rng.uniform(-.037,.037) for i in range(1,n)]+[L]
-  for a,b in zip(ends,ends[1:]):
-   st(k,a+.006,b-.006,-.025,.142+rng.uniform(-.007,.013),lambda s:breakz(k,s)+.003,lambda s:top(k,s)-.013,V,F,K,rng.choice([2,2,3,4]))
-  make(name+' jointed ashlar courses',V,F,K)
-  V,F,K=[],[],[]
-  for i in range(4 if k==0 else 5):
-   n=4 if k==0 else 5;l=L*i/n;r=L*(i+1)/n
-   st(k,l+.005,r-.005,-.062,.187,lambda s:top(k,s)-.033,lambda s:14.413+.004*sin(12*s),V,F,K,5)
-  make(name+' drip-shouldered capstones',V,F,K)
+ N=278;W=80;V=[];F=[];K=[]
+ for i in range(N+1):
+  for j in range(W+1):
+   x,y,g,z=surf(i/N,2*j/W-1);V.append((x,y,g+z))
+ L=len(V);V.extend((x,y,ground(x,y)-.69) for x,y,z in V.copy())
+ for i in range(N):
+  for j in range(W):
+   a=i*(W+1)+j;q=(a,a+W+1,a+W+2,a+1);F.extend([q,tuple(L+b for b in q[::-1])])
+   p=sin(i*.139+j*.211)+.61*sin(i*.31-j*.41)+.24*sin(i*.59+j*.47)
+   edge=min(i/N,1-i/N,j/W,1-j/W)
+   K.extend([4 if edge<.067+.03*sin(j*.36+i*1.77) else (2 if p>.65 else 1 if p<-.61 else 3 if p<-.21 else 0),5])
+ for i in range(N):
+  for j in (0,W):
+   a=i*(W+1)+j;F.append((a,a+L,a+L+W+1,a+W+1));K.append(5)
+ for i in (0,N):
+  for j in range(W):
+   a=i*(W+1)+j;F.append((a,a+1,a+L+1,a+L));K.append(5)
+ pack('Ground-fitted continuous scree tongue',V,F,K)
+ H=bvh([o for o in S.objects if o.name.startswith(P)],R)
+ for label,lo,hi,num,seed in [('Angular upper shelf breaks',.15,.62,83,31),('Mingled lower apron chips',.43,.87,160,77)]:
+  V,F,K=[],[],[];rng=Random(50400+seed)
+  for j in range(num):
+   t=rng.uniform(lo,hi);u=max(-.82,min(.82,rng.gauss(.35*sin(t*21),.28)))
+   x,y,g,z=surf(t,u);a=-1.04+rng.uniform(-.81,.81)
+   ln=(rng.uniform(.10,.36) if j%19 else rng.uniform(.38,.52))*(.64+.62*t)
+   wd=ln*rng.uniform(.51,.79);h=ln*rng.uniform(.16,.36);n=rng.choice((5,6,7));v=len(V)
+   radii=[rng.uniform(.73,1.13) for s in range(n)]
+   mat=rng.choice((1,1,2,2,2,3,3,5,6))
+   for level,(r,zoff) in enumerate(((.83,-.034),(1.0,.012),(.57,h))):
+    for i in range(n):
+     p=2*pi*i/n+.14*sin(i*2)
+     a0=r*ln*radii[i]*cos(p);b0=r*wd*radii[i]*sin(p);X=x+a0*cos(a)-b0*sin(a);Y=y+a0*sin(a)+b0*cos(a)
+     q=H((X,Y,ground(X,Y)+1.4),(0,0,-1),1.8)
+     base=q[0][2] if q else ground(X,Y)
+     V.append((X,Y,base+zoff+(0 if level==0 else .055*h*sin(i*2.1))))
+   F.append(tuple(v+i for i in range(n)));K.append(5)
+   for lev in range(2):
+    for i in range(n):
+     a1=v+n*lev+i;b1=v+n*lev+(i+1)%n;F.append((a1,b1,b1+n,a1+n));K.append(5 if lev==0 else mat)
+   F.append(tuple(v+2*n+i for i in range(n)));K.append(mat)
+  pack(label,V,F,K)
 def qa():
- obs=[o for o in S.objects if o.name.startswith(P)];assert len(obs)==6
+ obs=[o for o in S.objects if o.name.startswith(P)];assert len(obs)==3
  for o in obs:
   b=bmesh.new();b.from_mesh(o.data);assert all(e.is_manifold and e.is_contiguous for e in b.edges) and b.calc_volume(signed=True)>1e-8,o.name;b.free()
   for v in o.data.vertices:
-   x,y,z=v.co;assert -58.505<x<-56.30 and -64.72<y<-62.19 and 13.22<z<14.423,(o.name,tuple(v.co))
- H=bvh(obs,R)
- bearing=cap=vents=paths=0
- for k,(_,L,holes) in enumerate(D):
-  for j in range(1,99):
-   s=L*j/100
-   x,y=xy(k,s,.061);g=ground(x,y)
-   q=H((x,y,14.45),(0,0,-1),.115)
-   assert q and 14.343<q[0][2]<14.424,(k,s,q)
-   a=A((*xy(k,s,-.026),14.51),(0,0,-1),.18)
-   assert a and abs(a[0][2]-14.45)<.015,(k,s,a);cap+=1
-   if not any(l-.01<s<r+.01 for l,r in holes):
-    q=H((x,y,g-.16),(0,0,1),.175)
-    assert q and q[0][2]<g+.005,(k,s,q,g);bearing+=1
-  for l,r in holes:
-   for j in range(13):
-    s=l+.042+(r-l-.084)*j/12
-    for w in (.22,.34,.46,.60,.72):
-     x,y=xy(k,s,.20);z=zbed(k,s)+w*(breakz(k,s)-zbed(k,s))
-     h=H((x,y,z),((0,1,0) if k==0 else (-1,0,0)),.19)
-     assert not h,(k,s,w,h);vents+=1
- for i in range(24):
-  for j in range(56):
-   x=-59.49+i*.0405;y=-65.18+j*.059
-   assert not H((x,y,16.3),(0,0,-1),3.6),(x,y);paths+=1
- # Adjacent garden circulation remains outside the modeled perimeter.
- for i in range(42):
-  for j in range(14):
-   x=-59.49+i*.086;y=-65.21+j*.027
-   assert not H((x,y,16.3),(0,0,-1),3.6),(x,y);paths+=1
- return dict(stage='S503',stone_assemblies=len(obs),vent_and_drain_openings=4,terrain_bearing_probes=bearing,cap_deck_separation_probes=cap,clear_vent_probes=vents,clear_routes_probes=paths,old_mesh_digest=digest())
+   x,y,z=v.co;assert 78.0<x<88.25 and -29.2<y<-13.4 and 8.15<z<31,(o.name,tuple(v.co))
+ T=bvh([o for o in obs if 'continuous' in o.name],R);H=bvh(obs,R)
+ bearing=crest=clear=separation=0; anomalies=[]; contacts=[]
+ for i in range(1,130):
+  for u in (-.92,-.67,-.35,0,.35,.67,.92):
+   x,y,g,z=surf(i/130,u)
+   hi=T((x,y,g+1.25),(0,0,-1),1.66);lo=T((x,y,g-1.32),(0,0,1),1.23)
+   if not (hi and lo and abs(hi[0][2]-g-z)<.52 and lo[0][2]<g-.089):anomalies.append((i,u,x,y,g,z,hi,lo))
+   bearing+=1;crest+=z>.18
+   p=E((x,y,g-.035),(0,0,1),1.2)
+   if p:contacts.append((i,u,x,y,p))
+   clear+=1
+ assert not anomalies and not contacts,(len(anomalies),anomalies[:14],len(contacts),contacts[:14])
+ for i in range(19):
+  for j in range(58):
+   assert not H((89.0+i*.20,-30.1+j*.293,37),(0,0,-1),29),(i,j)
+   separation+=1
+ return dict(stage='S504',scree_tongues=1,sorted_slate_chips=243,terrain_bearing_probes=bearing,visible_relief_probes=crest,old_feature_clearance_probes=clear,lower_fin_clearance_probes=separation,old_mesh_digest=digest())
 d=digest()
 if not verify:build();bpy.context.view_layer.update()
 q=qa();assert d==q['old_mesh_digest']
 if not verify:
- S['S503 Harvest shelter plinth']='Fitted south and east limestone courses below the old sorting deck; four open low gaps in the plinth for drainage and ventilation. Original ramp, roof and cistern unchanged.'
+ S['S504 Southeast scree tongue']='A diagonal tongue of slate talus connects the high shoulder visually to the lower southeast mineral bluff without touching its existing fins or paths. Angular chips are graded downslope.'
  bpy.context.preferences.filepaths.save_version=0;bpy.ops.wm.save_as_mainfile(filepath=str(out),compress=True)
 out.with_suffix('.json').write_text(json.dumps(q,indent=2)+'\n')
