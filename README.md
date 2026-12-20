@@ -1,4 +1,4 @@
-# S504 · Diagonal slate scree tongue on the southeast shoulder
-A ground-fitted ribbon of dark slate and iron-weathered fragments descends from the upper saddle and spreads into a lower apron. Larger angular shelf breaks grade into a denser patch of chips. This connects the high ground to the older southeast bluff visually without remeshing the slope, moving in-place vegetation, or covering the existing lower mineral fins.
+# S505 · Guest sea-window settle
+A 1.9 m built-in window seat joins the shellstone lining beneath the guest-room opening. The waxed oak seat and two low green flax pads sit below the sill. Two open stone-and-oak bays hold boots or traveling bags without cabinet doors in the guest's way. The existing desk, bed, folding privacy screen and window opening stay put, with a clear strip behind the screen.
 
-The two inspection views isolate the same southeast portion of the headland. Verification includes closed mesh checks, evaluated-terrain bearing, old-feature separation, a protected strip beside the lower fins, and the unchanged previous scene digest. Restore with the supplied kit and exact S503 native file.
+Matched inspection views omit the near partition and ceiling to show the original working and crossing space. Tests cover original floor and wall bearing, open storage, protected crossing, existing furniture separation, clear window mouth and unchanged old geometry. The furnishings and openings are static model geometry. Restore from exact S504 with the supplied kit.
