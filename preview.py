@@ -1,25 +1,27 @@
 import bpy,sys
 from mathutils import Vector
-S=bpy.context.scene;C=bpy.data.cameras.new('Matched north headland heath shoulder camera');c=bpy.data.objects.new('Temporary S502 record view',C);S.collection.objects.link(c);S.camera=c
-c.location=(-184.6,166.4,59.3);c.rotation_euler=(Vector((-178.1,146.2,46.2))-c.location).to_track_quat('-Z','Y').to_euler();C.type='ORTHO';C.ortho_scale=27.8;C.clip_end=56
-keep=('V002 | western headland','S416 |','S246 |','S480 |','S490 |','S502 |')
-copies={}
+S=bpy.context.scene
+c=bpy.data.objects.new('Temporary harvest plinth inspection',bpy.data.cameras.new('Matched harvest lens'));S.collection.objects.link(c);S.camera=c
+c.location=(-52.75,-68.35,16.20);c.rotation_euler=(Vector((-57.98,-63.24,14.57))-c.location).to_track_quat('-Z','Y').to_euler();c.data.type='ORTHO';c.data.ortho_scale=6.75;c.data.clip_end=22
 for o in S.objects:
  if o.type!='MESH' or o.hide_render:continue
- if not o.name.startswith(keep):o.hide_render=True;continue
- if o.name.startswith(('S490 |','S502 |')):continue
+ n=o.name.lower()
+ if 'weather roof' in n:o.hide_render=True;continue
+ if n.startswith(('s446 |','s503 |')):continue
+ if not n.startswith(('s111 |','s381 |','s425 |','v002 | western headland','s396 |')):o.hide_render=True;continue
  for slot in o.material_slots:
   if not slot.material:continue
-  key=(slot.material.name,o.name.split(' |')[0],o.name.endswith(' wood'));m=copies.get(key)
-  if m is not None:slot.link='OBJECT';slot.material=m;continue
-  m=slot.material.copy();copies[key]=m
-  if o.name.startswith(('V002 |',)):t=(.318,.349,.267)
-  elif 'trunk' in o.name.lower() or 'fork' in o.name.lower():t=(.257,.196,.133)
-  elif o.name.startswith(('S104 |','V023 candidate |')):t=(.425,.382,.315)
-  else:t=tuple(.76*v+.049 for v in m.diffuse_color[:3])
+  m=slot.material.copy()
+  if 'weather roof' in n:t=(.223,.427,.405)
+  elif 'eave bearing' in n or 'roof frame' in n:t=(.353,.215,.097)
+  elif 'oak working' in n or 'turning head' in n or 'sorting' in n:t=(.440,.304,.170)
+  elif 'downpipe' in n or 'copper' in n:t=(.440,.357,.223)
+  elif n.startswith('v002 |'):t=(.308,.360,.256)
+  elif n.startswith('s425 |') or 'reed' in n or 'water' in n:t=tuple(.82*x+.052 for x in m.diffuse_color[:3])
+  else:t=(.516,.444,.352)
   m.diffuse_color=(*t,1);slot.link='OBJECT';slot.material=m
 S.render.engine='BLENDER_WORKBENCH';q=S.display.shading
 q.light='STUDIO';q.studio_light='paint.sl';q.color_type='MATERIAL';q.show_shadows=False;q.show_cavity=True;q.cavity_type='BOTH';q.show_object_outline=False
-S.render.resolution_x=1220;S.render.resolution_y=800;S.render.resolution_percentage=100
+S.render.resolution_x=1410;S.render.resolution_y=950;S.render.resolution_percentage=100
 S.render.image_settings.file_format='PNG';S.render.image_settings.color_mode='RGB';S.render.filepath=sys.argv[sys.argv.index('--')+1]
 bpy.ops.render.render(write_still=True)

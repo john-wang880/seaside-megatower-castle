@@ -1,9 +1,9 @@
-"""S502 coast geometry."""
+"""S503 coast geometry."""
 import bpy,bmesh,sys,math,array,struct,hashlib,json
 from pathlib import Path
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-S=bpy.context.scene;P='S502 | '
+S=bpy.context.scene;P='S503 | '
 
 def digest():
  h=hashlib.sha256()
@@ -37,99 +37,110 @@ def bvh(objs,bounds):
 from math import sin,cos,pi
 from random import Random
 out=Path(sys.argv[sys.argv.index('--')+1]); verify='verify' in sys.argv
-R=((-190,-166),(139,152),(34,57))
+R=((-60,-55.8),(-65.32,-61.84),(12.6,16.5))
 old=[o for o in S.objects if not o.name.startswith(P)]
 G=bvh([o for o in old if o.name.startswith('V002 | western headland')],R)
-O=bvh([o for o in old if not o.name.startswith('V002 | western headland')],R)
+A=bvh([o for o in old if o.name.startswith('S111 |') and 'deck' in o.name],R)
 def ground(x,y):
- q=G((x,y,56),(0,0,-1),22);assert q,(x,y);return q[0][2]
-D=[(-187.6,-181.48,147.85,1.36,.76,1.3),(-178.68,-167.58,147.98,1.45,.91,3.2)]
-def surf(k,t,u):
- a,b,c,w,h,p=D[k];f=sin(pi*t)**.7
- x=a+(b-a)*t
- y=c+.54*sin(4.1*t+p)+.17*sin(13*t+p)+u*w*(.28+.72*f)
- g=ground(x,y)
- crest=f*(1-u*u)**1.22
- v=h*(.82+.19*sin(16*t+p)+.07*sin(42*t+u*4))*crest-.035
- return x,y,g,v
+ h=G((x,y,15.9),(0,0,-1),3.3);assert h,(x,y);return h[0][2]
+# The two runs leave the old 1 m stone approach on the west, and end short of the north cistern.
+D=[('South',1.95,((.40,.62),(1.20,1.42))),('East',2.30,((.81,1.03),(1.70,1.92)))]
+def xy(k,s,t):
+ if k==0:return (-58.502+s,-64.52-t)
+ return (-56.52+t,-64.52+s)
+def zbed(k,s):return ground(*xy(k,s,.056))
+def top(k,s):return 14.360+.005*sin(9*s+1.4*k)
+def breakz(k,s):return zbed(k,s)+.51*(top(k,s)-zbed(k,s))
 def build():
- C=bpy.data.collections.new(P+'North glade | wind-cut heath shoulders');S.collection.children.link(C)
- M=[]
- for name,c in [('Heather peat',(.257,.196,.139)),('Weathered bronze duff',(.342,.316,.225)),('Crowberry green',(.253,.341,.151)),('Moor grass',(.370,.398,.253)),('Stone seam',(.346,.355,.316)),('Wine heath',(.390,.217,.308)),('Lilac heath',(.522,.324,.449)),('Heath twigs',(.304,.265,.165)),('Young gold tips',(.477,.422,.214)),('Undisturbed ground transition',(.318,.349,.267))]:
-  m=bpy.data.materials.new(P+name);m.diffuse_color=(*c,1);m.use_nodes=True
-  s=m.node_tree.nodes.get('Principled BSDF');s.inputs['Base Color'].default_value=m.diffuse_color;s.inputs['Roughness'].default_value=.93;M.append(m)
- def mesh(n,V,F,K):
+ C=bpy.data.collections.new(P+'Harvest sorting shelter | drained stone plinth');S.collection.children.link(C);M=[]
+ for n,c,r in [('Slate rubble foundation',(.279,.275,.235),.91),('Sand-lime setting bed',(.462,.418,.331),.86),('Honey-grey shell limestone',(.535,.492,.400),.88),('Salt-worn bone limestone',(.586,.542,.445),.86),('Cool grey limestone',(.443,.448,.396),.91),('Dressed tawny sill strip',(.564,.477,.350),.77)]:
+  m=bpy.data.materials.new(P+n);m.diffuse_color=(*c,1);m.use_nodes=True;bs=m.node_tree.nodes.get('Principled BSDF');bs.inputs['Base Color'].default_value=(*c,1);bs.inputs['Roughness'].default_value=r;M.append(m)
+ def make(n,V,F,K):
   n=P+n;m=bpy.data.meshes.new(n);m.from_pydata(V,[],F)
   for a in M:m.materials.append(a)
   for f,k in zip(m.polygons,K):f.material_index=k
   b=bmesh.new();b.from_mesh(m);bmesh.ops.recalc_face_normals(b,faces=list(b.faces));b.to_mesh(m);b.free();o=bpy.data.objects.new(n,m);C.objects.link(o)
- N=106;B=30
- for k in range(2):
-  V=[];F=[];K=[]
-  for i in range(N+1):
-   for j in range(B+1):
-    x,y,g,h=surf(k,i/N,2*j/B-1);V.append((x,y,g+h))
-  L=len(V);V.extend((x,y,ground(x,y)-.29) for x,y,z in V.copy())
-  for i in range(N):
-   for j in range(B):
-    a=i*(B+1)+j;f=(a,a+B+1,a+B+2,a+1);F.extend([f,tuple(L+b for b in f[::-1])])
-    q=sin(i*.125+j*.33)+.48*sin(i*.53-j*.79)+.22*sin(i*1.26+j*.44)
-    fade=min(i/N,1-i/N,j/B,1-j/B);margin=.058+.035*sin(j*.47+i*.23)+.024*sin(i*.52-j*.58)
-    K.extend([9 if fade<margin else (4 if j>=24 and q<-.27 else (2 if q>.41 else (3 if q>.20 else (0 if q<-.7 else 1)))),0])
-  for i in range(N):
-   for j in (0,B):
-    a=i*(B+1)+j;F.append((a,a+L,a+L+B+1,a+B+1));K.append(0)
-  for i in (0,N):
-   for j in range(B):
-    a=i*(B+1)+j;F.append((a,a+1,a+L+1,a+L));K.append(0)
-  mesh(f'Scalloped peat shoulder {k+1}',V,F,K)
-  V,F,K=[],[],[];rng=Random(50208+k)
-  def sprig(x,y,z,L,H,A,f):
-   v=(cos(A),sin(A));w=(-v[1],v[0]);n=len(V)
-   for j in range(5):
-    t=j/4;xc=x+L*t**1.16*v[0];yc=y+L*t**1.16*v[1];zc=z+H*(1.61*t-.69*t*t)
-    r=.004+(.014 if f else .009)*sin(pi*t)**.8
-    for l in range(4):
-     a=pi*l/2+.37;V.append((xc+r*(w[0]*sin(a)+.53*v[0]*cos(a)),yc+r*(w[1]*sin(a)+.53*v[1]*cos(a)),zc-r*.78*cos(a)))
-   F.append(tuple(n+l for l in range(3,-1,-1)));K.append(7)
-   for j in range(4):
-    for l in range(4):
-     a=n+4*j+l;b=n+4*j+(l+1)%4;F.append((a,b,b+4,a+4));K.append(f if j>=1 else 7)
-   F.append(tuple(n+16+l for l in range(4)));K.append(f)
-  groups=[(.15,.28,35),(.31,.61,96),(.66,.94,92)] if k else [(.13,.37,57),(.40,.60,49),(.66,.90,68)]
-  for a,b,n in groups:
-   for i in range(n):
-    t=rng.uniform(a,b);u=max(-.81,min(.81,rng.gauss(.44*sin(26*t+1.4*k),.15)))
-    x,y,g,h=surf(k,t,u)
-    for j in range(6):
-     z=g+h-.025
-     f=rng.choice((5,5,6,2,3,8));sprig(x,y,z,rng.uniform(.11,.24),rng.uniform(.095,.21),.45*j+rng.uniform(-.4,.4),f)
-  mesh(f'Wind-laid heather and crowberry {k+1}',V,F,K)
+ def st(k,l,r,a,b,lo,hi,V,F,K,m,bevel=.019):
+  # Cross-sections of solid bevelled ashlar follow the near face with slight joint variations.
+  width=r-l;depth=b-a;bevel=min(bevel,width*.22,depth*.22)
+  shape=[(l+bevel,a),(r-bevel*.74,a),(r,a+bevel),(r,b-bevel),(r-bevel,b),(l+bevel*.8,b),(l,b-bevel),(l,a+bevel)]
+  n=len(V)
+  for i,t in enumerate((0,.124,.871,1)):
+   for j,(s,d) in enumerate(shape):
+    f=.88 if i in (0,3) else 1
+    X,Y=xy(k,(l+r)/2+f*(s-(l+r)/2),(a+b)/2+f*(d-(a+b)/2))
+    h0,h1=lo(s),hi(s);z=h0+(h1-h0)*t
+    V.append((X,Y,z))
+  F.append(tuple(n+j for j in range(8)));K.append(m)
+  for i in range(3):
+   for j in range(8):
+    q=n+8*i+j;v=n+8*i+(j+1)%8;F.append((q,v,v+8,q+8));K.append(m if i==1 else min(m+1,5))
+  F.append(tuple(n+24+j for j in range(8)));K.append(m)
+ def covered(L,holes):
+  a=0;O=[]
+  for l,r in holes:O.append((a,l));a=r
+  O.append((a,L));return O
+ for k,(name,L,holes) in enumerate(D):
+  V,F,K=[],[],[];rng=Random(50311+k)
+  V0,F0,K0=[],[],[]
+  for l,r in covered(L,holes):
+   st(k,l,r,-.014,.112,lambda s:zbed(k,s)-.13,lambda s:breakz(k,s)+.022,V0,F0,K0,1,.012)
+   n=max(2,round((r-l)/.264));ends=[l]+[l+(r-l)*i/n+rng.uniform(-.023,.023) for i in range(1,n)]+[r]
+   for a,b in zip(ends,ends[1:]):
+    st(k,a+.007,b-.007,-.005,.153+rng.uniform(-.007,.017),lambda s:zbed(k,s)-.072,lambda s:breakz(k,s)-.008,V,F,K,rng.choice([2,2,3,4]))
+  # A continuous deeper upper backing spans each vent without closing the bottom channel.
+  st(k,0,L,-.031,.104,lambda s:breakz(k,s)-.014,lambda s:top(k,s)+.011,V0,F0,K0,1,.009)
+  make(name+' fitted limestone bedding',V0,F0,K0)
+  n=8 if k==0 else 9
+  ends=[0]+[L*i/n+rng.uniform(-.037,.037) for i in range(1,n)]+[L]
+  for a,b in zip(ends,ends[1:]):
+   st(k,a+.006,b-.006,-.025,.142+rng.uniform(-.007,.013),lambda s:breakz(k,s)+.003,lambda s:top(k,s)-.013,V,F,K,rng.choice([2,2,3,4]))
+  make(name+' jointed ashlar courses',V,F,K)
+  V,F,K=[],[],[]
+  for i in range(4 if k==0 else 5):
+   n=4 if k==0 else 5;l=L*i/n;r=L*(i+1)/n
+   st(k,l+.005,r-.005,-.062,.187,lambda s:top(k,s)-.033,lambda s:14.413+.004*sin(12*s),V,F,K,5)
+  make(name+' drip-shouldered capstones',V,F,K)
 def qa():
- obs=[o for o in S.objects if o.name.startswith(P)];assert len(obs)==4
+ obs=[o for o in S.objects if o.name.startswith(P)];assert len(obs)==6
  for o in obs:
   b=bmesh.new();b.from_mesh(o.data);assert all(e.is_manifold and e.is_contiguous for e in b.edges) and b.calc_volume(signed=True)>1e-8,o.name;b.free()
-  assert all(-188<v.co.x<-167.26 and 145.5<v.co.y<150.1 for v in o.data.vertices),o.name
- H=bvh(obs,R);T=bvh([o for o in obs if 'Scalloped' in o.name],R)
- seat=crest=oldclear=gap=0
- for k in range(2):
-  for i in range(2,100,2):
-   for u in (-.94,-.70,-.42,0,.42,.70,.94):
-    x,y,z,h=surf(k,i/100,u);hi=T((x,y,z+1.25),(0,0,-1),1.6);lo=T((x,y,z-.47),(0,0,1),.36)
-    assert hi and lo and abs(hi[0][2]-z-h)<.072 and lo[0][2]<z-.18,(x,y,z,h,hi,lo)
-    seat+=1;crest+=h>.20
-    q=O((x,y,z+.024),(0,0,1),1.16)
-    assert not q,(x,y,q)
-    oldclear+=1
- for i in range(22):
-  for j in range(39):
-   assert not H((-181.39+i*.121,143.3+j*.19,56),(0,0,-1),22),(i,j)
-   gap+=1
- return dict(stage='S502',peat_shoulders=2,heath_clumps=397,open_glade_window_m=2.6,old_bedding_probes=seat,exposed_surface_probes=crest,existing_feature_probes=oldclear,open_glade_probes=gap,old_mesh_digest=digest())
+  for v in o.data.vertices:
+   x,y,z=v.co;assert -58.505<x<-56.30 and -64.72<y<-62.19 and 13.22<z<14.423,(o.name,tuple(v.co))
+ H=bvh(obs,R)
+ bearing=cap=vents=paths=0
+ for k,(_,L,holes) in enumerate(D):
+  for j in range(1,99):
+   s=L*j/100
+   x,y=xy(k,s,.061);g=ground(x,y)
+   q=H((x,y,14.45),(0,0,-1),.115)
+   assert q and 14.343<q[0][2]<14.424,(k,s,q)
+   a=A((*xy(k,s,-.026),14.51),(0,0,-1),.18)
+   assert a and abs(a[0][2]-14.45)<.015,(k,s,a);cap+=1
+   if not any(l-.01<s<r+.01 for l,r in holes):
+    q=H((x,y,g-.16),(0,0,1),.175)
+    assert q and q[0][2]<g+.005,(k,s,q,g);bearing+=1
+  for l,r in holes:
+   for j in range(13):
+    s=l+.042+(r-l-.084)*j/12
+    for w in (.22,.34,.46,.60,.72):
+     x,y=xy(k,s,.20);z=zbed(k,s)+w*(breakz(k,s)-zbed(k,s))
+     h=H((x,y,z),((0,1,0) if k==0 else (-1,0,0)),.19)
+     assert not h,(k,s,w,h);vents+=1
+ for i in range(24):
+  for j in range(56):
+   x=-59.49+i*.0405;y=-65.18+j*.059
+   assert not H((x,y,16.3),(0,0,-1),3.6),(x,y);paths+=1
+ # Adjacent garden circulation remains outside the modeled perimeter.
+ for i in range(42):
+  for j in range(14):
+   x=-59.49+i*.086;y=-65.21+j*.027
+   assert not H((x,y,16.3),(0,0,-1),3.6),(x,y);paths+=1
+ return dict(stage='S503',stone_assemblies=len(obs),vent_and_drain_openings=4,terrain_bearing_probes=bearing,cap_deck_separation_probes=cap,clear_vent_probes=vents,clear_routes_probes=paths,old_mesh_digest=digest())
 d=digest()
 if not verify:build();bpy.context.view_layer.update()
 q=qa();assert d==q['old_mesh_digest']
 if not verify:
- S['S502 North glade terraces']='Twin scalloped wind-cut peat shoulders with bronze duff and mauve heath, behind existing hazels. Glade window and earlier rock folds preserved.'
+ S['S503 Harvest shelter plinth']='Fitted south and east limestone courses below the old sorting deck; four open low gaps in the plinth for drainage and ventilation. Original ramp, roof and cistern unchanged.'
  bpy.context.preferences.filepaths.save_version=0;bpy.ops.wm.save_as_mainfile(filepath=str(out),compress=True)
 out.with_suffix('.json').write_text(json.dumps(q,indent=2)+'\n')

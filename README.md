@@ -1,4 +1,4 @@
-# S502 · Wind-cut heath shoulders north of the hazel glade
-A pair of irregular peat shoulders give the north headland a scalloped brow behind the established hazels. Bronze leaf-duff, stone seams and wind-laid purple heath read as a single low heathland landform rather than a line of beds. The central 2.6 m glade window and existing ground, shrubs and lower rock folds are unchanged.
+# S503 · Drained limestone plinth beneath the harvest shelter
+Two low ashlar courses replace the bare under-deck sightline on the south and east faces of the original sorting shelter. Pale dressed capstones sit beneath the timber edge, and four deliberate lower openings leave paths for splash drainage and airflow. The fitted stone follows the old ground without entering the working deck, stone approach, garden walk or cistern. This is static modeled architecture, not a hydraulic or structural simulation.
 
-Matched Workbench views isolate this portion of the headland with identical framing. Checks include manifold mesh, actual evaluated-ground bedding, old feature intersections, clear glade window, and unchanged old scene geometry. Restore with the supplied kit against the exact S501 native in Blender 5.2.3.
+Matched inspection previews omit the shelter's roof cover in both images to show the deck and its base. Rebuild using the supplied kit against the exact S502 native project. Checks cover closed meshes, evaluated terrain contact, deck adjacency, lower openings, both original approach zones and the unchanged previous scene digest.
