@@ -1,5 +1,12 @@
-# S508 · North bluff runoff cleft
+# S509 · Raised ventilated pantry receiving plinth
 
-Below the earlier north-headland slump blocks, two rough slate shoulders expose a narrow central bed with a wet-dark finish. Edges are buried in evaluated terrain and the gap follows the original fall down the bluff. The result is static topography, not a fluid simulation. The older slump, crowns, bluff and site layout remain intact.
+Two open oak decks now keep low incoming and kitchen-bound baskets off
+the stone paving below the load pocket. Three arch-cut shellstone sleepers
+support the deck, with gaps to ventilate and sweep. Blue-green enamel and
+bronze marks distinguish the two bays without labels. The existing
+paving, weighing ledge, scale, cabinets, fixtures and passage remain.
+No moving mechanism or housekeeping simulation is added.
 
-Run the bundled build script with the exact S507 native as its input, then re-open the resulting native and run its verification mode. The matched documentary previews use a temporary isolated viewport only; the saved scene retains its full geometry and visibility.
+Rebuild from verified S508 or use the delta restore. Reopened audits
+verify prior meshes, sleeper bedding and apertures, slat support and
+vent slots, and unchanged open approach and protected zone at the ledge.

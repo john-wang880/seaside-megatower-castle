@@ -1,9 +1,9 @@
-"""S508 coast geometry."""
+"""S509 coast geometry."""
 import bpy,bmesh,sys,math,array,struct,hashlib,json
 from pathlib import Path
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-S=bpy.context.scene;P='S508 | '
+S=bpy.context.scene;P='S509 | '
 
 def digest():
  h=hashlib.sha256()
@@ -36,96 +36,119 @@ def bvh(objs,bounds):
  return hit
 from math import sin,cos,pi
 out=Path(sys.argv[sys.argv.index('--')+1]);verify='verify' in sys.argv
-R=((-179,-164),(164.70,174.45),(4,25))
-terrain='V002 | western headland'
+R=((22.54,24.045),(39.42,41.04),(28.807,31.29))
 old=[o for o in S.objects if not o.name.startswith(P)]
-G=bvh([o for o in old if o.name.startswith(terrain)],R)
-E=bvh([o for o in old if not o.name.startswith(terrain)],R)
-def ground(x,y):
- h=G((x,y,26),(0,0,-1),23);assert h,(x,y)
- return h[0][2]
-def center(t):
- return -173.1+.94*t+.36*sin(pi*t),165.66+6.63*t
-def shape(which,t,u):
- x,y=center(t); envelope=sin(pi*t)**.7
- if which==0:
-  width=.48+.52*t+.16*sin(pi*t);dx=width*u
-  lift=.173*envelope*(1-u*u)**.84
- else:
-  side=which;cent=1.36+.72*t+.22*sin(2*pi*t+.3*side)
-  width=(.54+.25*t+.13*cos(2*pi*t+side))*envelope+.24
-  dx=side*cent+width*u
-  corrug=.72+.20*cos(6*pi*t+.55*side)+.08*sin(17*pi*t+u*2.2)
-  lift=(1.32 if side<0 else 1.07)*envelope*corrug*max(0,1-u*u)**1.42
-  y+=side*.13*sin(pi*t)+.17*u*sin(pi*t)
- x+=dx
- g=ground(x,y)
- return (x,y,g+lift-.035*(1-envelope)-.059*abs(u)**7),g
-names=['Wet slate in the natural cleft','Northwest fractured shoulder','Southeast fractured shoulder']
+Floor=bvh([o for o in old if o.name.startswith(('S117 | zero-rise','S211 | Paving','S211 | Continuous'))],R)
+O=bvh(old,R)
+Z0=29.005
+Y=[(39.565,40.202),(40.277,40.911)]
+Ylegs=(39.616,40.2395,40.852)
+def batches():return [[],[],[],[]]
+def add(a,vs,fs,mi):
+ w=len(a[0]);a[0].extend(vs);a[1].extend(tuple(i+w for i in f) for f in fs);a[2].extend([mi]*len(fs))
+def profile(a,p,lo,hi,mi,axis='y'):
+ k=len(p)
+ if axis=='y':v=[(u,t,z) for t in (lo,hi) for u,z in p]
+ else:v=[(x,y,t) for t in (lo,hi) for x,y in p]
+ f=[tuple(reversed(range(k))),tuple(range(k,2*k))]+[(i,(i+1)%k,(i+1)%k+k,i+k) for i in range(k)]
+ add(a,v,f,mi)
+def cutbox(a,x,X,y,Y,z,Z,mi,c=.018):
+ c=min(c,.25*(X-x),.25*(Y-y))
+ profile(a,[(x+c,y),(X-c,y),(X,y+c),(X,Y-c),(X-c,Y),(x+c,Y),(x,Y-c),(x,y+c)],z,Z,mi,'z')
 def build():
- cs=bpy.data.collections.new(P+'North bluff rain cleft');S.collection.children.link(cs)
+ col=bpy.data.collections.new(P+'Raised ventilated stone and oak receiving deck');S.collection.children.link(col)
  mats=[]
- for name,rgb in [('wet shadow slate',(.150,.184,.180)),('wet green-black slate',(.158,.190,.183)),('fractured blue slate',(.251,.315,.327)),('grey slate strata',(.322,.362,.351)),('dull ochre lamina',(.411,.353,.252))]:
-  m=bpy.data.materials.new(P+name);m.diffuse_color=(*rgb,1);mats.append(m)
- for which,name in zip((0,-1,1),names):
-  N=96 if not which else 48;M=30 if not which else 16;v=[];f=[];mi=[]
-  for bottom in (False,True):
-   for i in range(N+1):
-    for j in range(M+1):
-     p,g=shape(which,i/N,-1+2*j/M);v.append((p[0],p[1],g-.31) if bottom else p)
-  k=(N+1)*(M+1)
-  def face(a,m):
-   f.append(tuple(a));mi.append(m)
-  for i in range(N):
-   for j in range(M):
-    a=i*(M+1)+j;b=a+M+1
-    if which==0: m=int((i+j//3)%8 in (2,3))
-    else: m=4 if (j+int(2*sin(i*.30))) in (3,12) and i%27<22 else 2+int((j//3+i//6)%4==2)
-    face([a,a+1,b+1,b],m);face([a+k,b+k,b+1+k,a+1+k],m)
-  perimeter=list(range(M+1))+[i*(M+1)+M for i in range(1,N+1)]+[N*(M+1)+j for j in range(M-1,-1,-1)]+[i*(M+1) for i in range(N-1,0,-1)]
-  for a,b in zip(perimeter,perimeter[1:]+perimeter[:1]):face([a+k,b+k,b,a],0 if not which else 2)
-  me=bpy.data.meshes.new(P+name);me.from_pydata(v,[],f);me.update()
-  assert not me.validate()
+ for n,rgb in [
+  ('shellstone',(.448,.405,.329)),('pale abrasion arris',(.572,.509,.385)),('aged oak',(.269,.136,.065)),
+  ('end grain',(.169,.085,.046)),('olive waxed oak',(.329,.210,.096)),
+  ('deep blue-green faience',(.078,.281,.264)),('pegged dull bronze',(.406,.283,.134))]:
+  m=bpy.data.materials.new(P+n);m.diffuse_color=(*rgb,1);mats.append(m)
+ def mesh(name,a):
+  me=bpy.data.meshes.new(P+name);me.from_pydata(a[0],[],a[1]);me.update();assert not me.validate()
   for m in mats:me.materials.append(m)
-  for poly,m in zip(me.polygons,mi):poly.material_index=m
-  ob=bpy.data.objects.new(P+name,me);cs.objects.link(ob)
+  for q,i in zip(me.polygons,a[2]):q.material_index=i
+  b=bmesh.new();b.from_mesh(me);bmesh.ops.recalc_face_normals(b,faces=list(b.faces));b.to_mesh(me);b.free()
+  ob=bpy.data.objects.new(P+name,me);col.objects.link(ob)
+ a=batches()
+ for i,y in enumerate(Ylegs):
+  # Profile follows an arcade: tied over the crown, clear at foot for air and sweeping.
+  x,X=23.354,23.889;L,U=23.445,23.786
+  arc=[(.5*(L+U)+.5*(U-L)*cos(k*pi/22),29.049+.107*sin(k*pi/22)) for k in range(23)]
+  p=[(x+.024,Z0),(x,Z0+.025),(x+.018,29.17),(x+.052,29.194),(X-.026,29.194),(X,29.177),(X,Z0),(U,Z0),(U,29.049)]+arc[1:-1]+[(L,29.049),(L,Z0)]
+  profile(a,p,y-.052,y+.052,0)
+  for side in (-1,1):
+   y0=y+side*.039
+   cutbox(a,x-.004,x+.106,y0-.013,y0+.013,29.158,29.184,1,.007)
+ mesh('Three arch-cut shellstone sleepers',a)
+ for j,(y,Y1) in enumerate(Y):
+  a=batches();m=2 if not j else 4
+  for x,X in [(23.314,23.376),(23.823,23.883)]:
+   cutbox(a,x,X,y,Y1,29.184,29.236,m,.021)
+  for i in range(8):
+   yo=y+.027+.0755*i
+   cutbox(a,23.327,23.866,yo,yo+.054,29.231,29.273+(i%3)*.001,m if i%3 else 4,.012)
+  # Two transverse braces beneath the rear/front rails and end-stop face.
+  cutbox(a,23.786,23.875,y+.008,Y1-.008,29.218,29.291,3,.017)
+  cutbox(a,23.308,23.335,y+.025,Y1-.025,29.201,29.223,3,.013)
+  mesh(('Incoming' if not j else 'Kitchen-bound')+' raised open oak deck',a)
+ a=batches()
+ for j,(y,Y1) in enumerate(Y):
+  c=(y+Y1)/2
+  cutbox(a,23.298,23.316,c-.072,c+.072,29.195,29.225,5,.012)
+  for p in ((c,) if j==0 else (c-.028,c+.028)):
+   cutbox(a,23.294,23.299,p-.011,p+.011,29.203,29.217,6,.004)
+ mesh('Recessed tideglaze bay marks and bronze pegs',a)
 def qa():
- objs=[o for o in S.objects if o.name.startswith(P)]
- assert len(objs)==3
- contact=buried=oldclear=0
- for which,name in zip((0,-1,1),names):
-  o=bpy.data.objects[P+name];bm=bmesh.new();bm.from_mesh(o.data)
-  assert all(e.is_manifold and e.is_contiguous for e in bm.edges) and bm.calc_volume(signed=True)>.1,name
-  bm.free()
-  for i in range(1,40):
+ obs=[o for o in S.objects if o.name.startswith(P)];assert len(obs)==4
+ for o in obs:
+  b=bmesh.new();b.from_mesh(o.data)
+  assert b.calc_volume(signed=True)>0 and all(e.is_manifold and e.is_contiguous for e in b.edges),o.name
+  b.free()
+  assert all(23.29<v.co.x<23.90 and 39.51<v.co.y<40.925 and 29.004<v.co.z<29.292 for v in o.data.vertices),o.name
+ H=bvh(obs,R);stamp=arch=deck=slots=route=fold=oldclear=0
+ for y in Ylegs:
+  for x in (23.389,23.413,23.438,23.818,23.847,23.869):
+   for i in range(11):
+    yy=y-.038+.0074*i
+    g=Floor((x,yy,29.154),(0,0,-1),.18)
+    h=H((x,yy,28.985),(0,0,1),.081)
+    assert g and h and 0<=g[0][2]-h[0][2]<.014,(x,yy,g,h)
+    stamp+=1
+  for i in range(8):
+   x=23.526+i*.022
+   for j in range(6):
+    z=29.023+j*.009
+    assert not H((x,y-.067,z),(0,1,0),.134),(x,y,z)
+    arch+=1
+ for y,Y1 in Y:
+  for i in range(8):
    for j in range(13):
-    u=-1+2*j/12;p,g=shape(which,i/40,u)
-    assert p[2]>=g-.10
-    if j in (0,12):
-     assert p[2]<g;buried+=1
-    else:contact+=1
-    h=E((p[0],p[1],25.5),(0,0,-1),22)
-    assert not h or h[0][2]<g-.023,(name,p,g,h)
+    xx=23.388+.029*j;yy=y+.045+.0755*i
+    g=H((xx,yy,29.336),(0,0,-1),.14)
+    assert g and 29.272<g[0][2]<29.277,(xx,yy,g)
+    deck+=1
+    q=O((xx,yy,29.291),(0,0,-1),.263)
+    assert not q or q[0][2]<=29.0151,(xx,yy,q)
     oldclear+=1
- H=bvh([o for o in objs if 'shoulder' in o.name],R)
- C=bvh([o for o in objs if 'natural cleft' in o.name],R)
- floor=[];wet_heights=[];open_count=wet_count=0
- for i in range(1,33):
-  t=i/33;x,y=center(t);z=ground(x,y);floor.append(z)
-  for j in range(11):
-   xx=x-.24+.048*j
-   assert not H((xx,y,25),(0,0,-1),21),(i,j)
-   open_count+=1
-   h=C((xx,y,25),(0,0,-1),21)
-   if h and h[0][2]>=ground(xx,y):wet_count+=1
-   if j==5: assert h; wet_heights.append(h[0][2])
- assert wet_count>250
- assert floor[0]-floor[-1]>5 and all(b<a for a,b in zip(wet_heights,wet_heights[1:])) and all(b<a for a,b in zip(floor,floor[1:])),floor
- return dict(stage='S508',closed_grounded_batches=3,cleft_plan_length_m=6.7,underlying_descent_m=round(floor[0]-floor[-1],3),terrain_surface_samples=contact,buried_margin_samples=buried,old_feature_separation_probes=oldclear,unblocked_channel_probes=open_count,visible_wet_floor_probes=wet_count,old_mesh_digest=digest())
+    if i<7:
+     yy=y+.091+.0755*i
+     assert not H((xx,yy,29.334),(0,0,-1),.101),(xx,yy)
+     slots+=1
+ for i in range(27):
+  y=39.445+.058*i
+  for j in range(21):
+   x=22.552+.036*j
+   assert not H((x,y,31.11),(0,0,-1),2.1)
+   route+=1
+  for j in range(27):
+   x=23.274+.023*j
+   assert not H((x,y,30.63),(0,0,-1),1.325)
+   fold+=1
+ return dict(stage='S509',receiving_decks=2,nominal_gap_below_loading_board_m=.598,stone_bedding_probes=stamp,sleeper_opening_probes=arch,deck_bearing_probes=deck,vent_slot_probes=slots,approach_retained_probes=route,protected_ledge_zone_probes=fold,old_obstacle_probes=oldclear,prior_mesh_digest=digest())
 d=digest()
-if not verify: build();bpy.context.view_layer.update()
-q=qa();assert d==q['old_mesh_digest']
+if not verify:build();bpy.context.view_layer.update()
+q=qa();assert d==q['prior_mesh_digest']
 if not verify:
- S['S508 North bluff runoff cleft']='Below the preserved north slump blocks: two grounded fractured slate shoulders and a descending exposed wet slate channel. Static geology, not a fluid simulation.'
+ S['S509 Pantry ventilated receiving plinth']='Two open oak decks under the S283 loading ledge for low incoming and kitchen-bound baskets, a swept gap and three arch-cut grounded shellstone sleepers. No animation.'
  bpy.context.preferences.filepaths.save_version=0;bpy.ops.wm.save_as_mainfile(filepath=str(out),compress=True)
 out.with_suffix('.json').write_text(json.dumps(q,indent=2)+'\n')
