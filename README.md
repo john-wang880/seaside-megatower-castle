@@ -1,5 +1,5 @@
-# S513 · Dressed stair mouth at the lower tower turn
+# S514 · Split wave-cut benches on the west headland
 
-The transition from the lower tower landing into the first uphill flight gains paired shellstone jambs and a shallow stone arch. Dark slate follows the inner edge and a small cast bronze center marks the turn. The earlier west entrance, glazed blind bays, coffered landing and paving are not altered.
+Two low abrasion benches follow the existing coastal apron. A retained re-entrant gap breaks the lower course, and a longer inland layer rises behind it. Dark slate fronts, pale breaks and faint iron staining reveal the bedding without taking over the waterline or the western rock gate.
 
-The arch is a static architectural model. QA checks the closed cut-stone geometry, wall and ceiling seating, preserved rail approach and unchanged scene geometry. Restore with `python restore.py <exact S512 candidate.blend> <empty output directory>` and Blender 5.2.3 for the native model and matched previews.
+Static terrain only. QA checks closed meshes, buried edges, the retained gap and no changes to earlier geometry. Restore with `python restore.py <exact S513 candidate.blend> <empty output directory>` and Blender 5.2.3.
