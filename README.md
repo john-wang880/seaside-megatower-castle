@@ -1,7 +1,5 @@
-# S517 · Chestnut privacy door at the north wash privy
+# S518 · Twin fracture spurs on the northeast coast
 
-A single opaque chestnut leaf fills the pre-existing opening between the north washroom and privy. The existing internal sight baffle remains. The fitted jamb, sea-green panels, bronze pulls and flush threshold belong to the same domestic palette as the adjacent bath.
+Two embedded slate ribs descend the steep face east of the older north talus. Short fracture bands, pale cleavage faces and a narrow exposed gap show where the bedrock separated. The ribs end above the sea; original shoreline, cliff formations and slopes remain.
 
-The native model is saved with the leaf open. In Blender, the scene property **S517 privacy door opening degrees** controls the single modeled hinge pivot: 0 is closed; 92 is open. This is a pose control, not a game interaction, animated latch, or full physical collision system. The matched after preview uses the closed position to show the privacy screen; the original scene camera remains unchanged.
-
-QA checks the opaque closure and sampled sightlines, open doorway clearance and core swing, and unchanged earlier models. Restore with `python restore.py <exact S516 candidate.blend> <empty output directory>` and Blender 5.2.3.
+Static terrain geometry, not a fluid or stability simulation. QA checks that the closed rib meshes stay bedded and separate from older formations, retain their actual gap and preserve the existing geometry. Restore with `python restore.py <exact S517 candidate.blend> <empty output directory>` and Blender 5.2.3.
