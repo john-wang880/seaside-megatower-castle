@@ -1,5 +1,5 @@
-# S519 · Atlas Hall west stair threshold
+# S520 · Sheltered shell-grit shoulders on the south backshore
 
-A shallow dressed-slate field unifies the junction between the upper stair platform and the limestone Atlas Hall floor. Rounded shellstone headers, dark green sides and three tide chevrons point into the hall toward its existing compass. The old compass, bench, jambs and stair remain.
+Two low wind shoulders occupy the previously bare seam between the existing schist and older landward shingle. Pale grit marks the exposed faces; scattered, rooted sedges hold the sheltered side. The bare break between the mounds remains open, with the older shore stair beyond the work.
 
-This is low-relief static paving, not a new step or a structural retrofit. QA checked bedding, the original floor, the open walking plane and clearance of the existing markings. Restore with `python restore.py <exact S518 candidate.blend> <empty output directory>` and Blender 5.2.3.
+Static terrain, not a drainage or vegetation simulation. QA checks closed meshes, embedded margins, rooted clumps, older features and the retained gap. Restore with `python restore.py <exact S519 candidate.blend> <empty output directory>` and Blender 5.2.3.
