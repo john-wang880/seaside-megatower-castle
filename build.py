@@ -1,9 +1,9 @@
-"""S499 meadow contour tools."""
+"""S500 coast geometry."""
 import bpy,bmesh,sys,math,array,struct,hashlib,json
 from pathlib import Path
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-S=bpy.context.scene;P='S499 | '
+S=bpy.context.scene;P='S500 | '
 
 def digest():
  h=hashlib.sha256()
@@ -34,107 +34,148 @@ def bvh(objs,bounds):
   q,_,i,_=T.ray_cast(Vector(p),Vector(d),s)
   return (tuple(round(v,6) for v in q),n[i]) if q else None
  return hit
-from math import sin,cos,tau
-R=((22.5,24.03),(39.40,41.12),(29.55,30.98))
-A=Vector; X=23.520;Y=40.344;Z=29.944
+from math import sin,cos,tau,pi,atan2,sqrt
+from mathutils.noise import noise_vector
+R=((-189,-147),(-190,-141),(-6,23));A=Vector
 out=Path(sys.argv[sys.argv.index('--')+1]);verify='verify' in sys.argv
 old=[o for o in S.objects if not o.name.startswith(P)]
-G=bvh([o for o in old if o.name.startswith('S283 |')],R)
-def xyz(x,y,z):return A((X+x,Y+y,Z+z))
-def lat(x,y,prof,n=32,sq=1,yr=1):
- def p(t):return math.copysign(abs(t)**sq,t)
- return [[xyz(x+r*p(cos(tau*i/n)),y+r*yr*p(sin(tau*i/n)),z)for i in range(n)]for z,r in prof]
-def tube(pts,rad,N=10):
- rings=[]
- for i,p in enumerate(pts):
-  t=(pts[min(i+1,len(pts)-1)]-pts[max(i-1,0)]).normalized()
-  u=t.cross(A((0,0,1)) if abs(t.z)<.91 else A((0,1,0))).normalized();v=t.cross(u)
-  rings.append([p+rad[i]*(u*cos(tau*j/N)+v*sin(tau*j/N)) for j in range(N)])
- return rings
+ground=bvh([o for o in old if o.name.startswith('V002 | western headland')],R)
+def z(x,y):
+ g=ground((x,y,23),(0,0,-1),29);assert g,(x,y)
+ return g[0][2]
+# Two separate rock tongues with a narrow untouched natural wash, not a new path.
+C1=[(-177.3,-151.4),(-174.3,-153.1),(-170.4,-154.3),(-167.1,-157.4),(-164.3,-161.2),(-161.9,-164.7),(-161.55,-170.8)]
+C2=[(-181.6,-157.7),(-180.35,-160.95),(-178.72,-164.15),(-174.5,-167.25),(-171.0,-171.5),(-169.1,-175.05),(-166.6,-177.4)]
+def cat(C,t):
+ q=(len(C)-1)*t;i=min(int(q),len(C)-2);s=q-i
+ a,b,c,d=[A(C[j]) for j in (max(0,i-1),i,i+1,min(i+2,len(C)-1))]
+ return (b*2+(-a+c)*s+(a*2-b*5+c*4-d)*s*s+(-a+b*3-c*3+d)*s*s*s)*.5
+def mold(C,t,u,gain,W):
+ p=cat(C,t);d=cat(C,min(1,t+.003))-cat(C,max(0,t-.003));d.normalize()
+ n=A((-d.y,d.x));e=sin(pi*t)
+ a=(.24+.76*e**.64)*(1+.11*sin(tau*t*2.1)+.062*sin(tau*t*7))
+ y=u*W*a+.17*e*sin(tau*t*3)
+ p+=y*n;g=z(*p)
+ # Fast sea edge, sheltered landward shoulder. A few dipping layers crest and taper into ground.
+ k=(max(0,1-abs(u-.048)/1.048))**(.54 if u<.04 else 1.07)
+ fault=(.35+.65*(.5+.5*cos(tau*(t*2.52+u*.08)))**.25)
+ slot=1 if C is C1 else (1-.999*math.exp(-((t-.49)/.044)**4))
+ envelope=e**.62*k*slot
+ H=-.19+gain*envelope*(.77+.23*fault)+.21*(sin(tau*(1.4*t+1.15*u))+.29*sin(tau*(9.1*t+2*u)))*envelope
+ return (p.x,p.y,g+H,g)
 def build():
- C=bpy.data.collections.new(P+'Pantry loading pocket balance');S.collection.children.link(C);M=[]
- for n,rgb,rgh,metal in [
- ('Oiled dark oak',(.235,.116,.049),.58,0),('Old bronze',(.40,.206,.099),.54,.68),
- ('Worn copper',(.68,.316,.148),.39,.67),('Burnished rim',(.79,.49,.25),.29,.72),
- ('Muted verdigris',(.167,.371,.298),.58,.26),('Black iron weights',(.164,.16,.148),.62,.71),
- ('Bone inventory studs',(.775,.664,.447),.49,0),('Braided flax',(.49,.342,.166),.89,0)]:
-  m=bpy.data.materials.new(P+n);m.diffuse_color=(*rgb,1);m.use_nodes=True;k=m.node_tree;s=k.nodes.get('Principled BSDF')
-  s.inputs['Metallic'].default_value=metal;s.inputs['Roughness'].default_value=rgh
-  t=k.nodes.new('ShaderNodeTexNoise');t.inputs['Scale'].default_value=62 if metal else 29;t.inputs['Detail'].default_value=2.4
-  v=k.nodes.new('ShaderNodeValToRGB')
-  for e,f in zip(v.color_ramp.elements,(.63,1.17)):e.color=(*(q*f for q in rgb),1)
-  bump=k.nodes.new('ShaderNodeBump');bump.inputs['Strength'].default_value=.19;bump.inputs['Distance'].default_value=.003
-  k.links.new(t.outputs['Fac'],v.inputs[0]);k.links.new(v.outputs[0],s.inputs['Base Color']);k.links.new(t.outputs['Fac'],bump.inputs['Height']);k.links.new(bump.outputs[0],s.inputs['Normal']);M.append(m)
- def batch(n,parts):
-  V=[];F=[];K=[]
-  for rings,c in parts:
-   N=len(rings[0]);q=len(rings);o=len(V);V.extend(sum(rings,[]))
-   if isinstance(c,int):c=[c]*q
-   F.append(tuple(o+i for i in reversed(range(N))));K.append(c[0])
-   for j in range(q-1):
-    for i in range(N):
-     k=(i+1)%N;F.append((o+j*N+i,o+j*N+k,o+(j+1)*N+k,o+(j+1)*N+i));K.append(c[j])
-   F.append(tuple(o+(q-1)*N+i for i in range(N)));K.append(c[-1])
+ c=bpy.data.collections.new(P+'Southwest headland | twin quartz-slate shelves');S.collection.children.link(c)
+ mats=[]
+ for n,rgb,rough,d in [
+  ('Wet midnight slate',(.115,.155,.167),.53,.024),('Blue-grey slate',(.213,.259,.279),.73,.036),
+  ('Glaucous slate bedding',(.257,.315,.331),.66,.025),('Iron-sand seam',(.315,.254,.182),.59,.023),
+  ('Sea-worn quartz pale',(.451,.472,.417),.54,.014),('Copper moss',(.242,.274,.142),.94,.019),
+  ('Dark fissure edge',(.116,.144,.155),.85,.016),('Shell and beach grit',(.356,.318,.253),.83,.036),
+  ('Pale dry seedheads',(.496,.472,.248),.89,.010),('Sea grass olive',(.207,.291,.149),.83,.012)]:
+  m=bpy.data.materials.new(P+n);m.diffuse_color=(*rgb,1);m.use_nodes=True
+  k=m.node_tree;bs=k.nodes.get('Principled BSDF');bs.inputs['Roughness'].default_value=rough
+  n1=k.nodes.new('ShaderNodeTexNoise');n1.inputs['Scale'].default_value=6.7;n1.inputs['Detail'].default_value=4.3
+  n2=k.nodes.new('ShaderNodeTexNoise');n2.inputs['Scale'].default_value=25;n2.inputs['Detail'].default_value=3.1
+  ramp=k.nodes.new('ShaderNodeValToRGB')
+  for e,q in zip(ramp.color_ramp.elements,(.62,1.20)):e.color=(*(q*v for v in rgb),1)
+  bump=k.nodes.new('ShaderNodeBump');bump.inputs['Strength'].default_value=.45;bump.inputs['Distance'].default_value=d
+  k.links.new(n1.outputs['Fac'],ramp.inputs[0]);k.links.new(ramp.outputs[0],bs.inputs['Base Color']);k.links.new(n2.outputs['Fac'],bump.inputs['Height']);k.links.new(bump.outputs[0],bs.inputs['Normal']);mats.append(m)
+ def geo(n,V,F,K):
   m=bpy.data.meshes.new(P+n);m.from_pydata(V,[],F)
-  for mat in M:m.materials.append(mat)
+  for ma in mats:m.materials.append(ma)
   for f,k in zip(m.polygons,K):f.material_index=k
   bm=bmesh.new();bm.from_mesh(m);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(m);bm.free()
-  obj=bpy.data.objects.new(P+n,m);C.objects.link(obj)
- batch('Low octagonal wood plinth and old bronze mast',[
-  (lat(0,0,[(-.001,.151),(.012,.165),(.038,.166),(.054,.153),(.059,.141)],8,.75,1.23),[0,0,1,0,0]),
-  (lat(0,0,[(.056,.080),(.070,.088),(.088,.087),(.102,.063),(.116,.053),(.147,.045),(.182,.041),(.452,.023),(.511,.029),(.583,.026),(.628,.020)],26),[1,2,4,1,1,2,1,2,1,1,2])])
- batch('Forged curved beam and pinned pivot',[
-  (tube([xyz(0,y,z) for y,z in [(-.278,.500),(-.234,.524),(-.166,.529),(-.083,.556),(0,.576),(.083,.555),(.166,.527),(.24,.513),(.278,.486)]],[.009,.014,.013,.014,.032,.014,.013,.012,.009]),[1,2,1,2,1,2,1,2,1]),
-  (tube([xyz(x,0,.577) for x in (-.045,-.034,.036,.045)],[.022,.026,.026,.020],20),[3,1,3,3]),
-  (lat(0,0,[(.626,.022),(.633,.031),(.645,.031),(.670,.014),(.683,.002)],24),[1,3,2,2,2]),
-  (tube([xyz(-.033,0,z)for z in (.581,.610,.643)],[.007,.006,.001],8),3)])
- for ix,(y,k,h) in enumerate([(-.278,.500,.226),(.278,.486,.205)],1):
-  batch('Double wall hammered copper pan '+str(ix),[
-   (lat(0,y,[(h,.027),(h+.010,.058),(h+.027,.099),(h+.050,.121),(h+.062,.124),(h+.069,.120),(h+.068,.113),(h+.050,.112),(h+.035,.085),(h+.020,.042),(h+.016,.020)],52),[1,2,2,2,3,3,3,2,2,2,2]),
-   (lat(0,y,[(h-.006,.046),(h+.005,.058),(h+.015,.056)],31),[4,1,1])])
-  strips=[]
-  for rad in (.7,2.794,4.888):
-   u=cos(rad);v=sin(rad)
-   p=[xyz(.006*u,y+.006*v,k-.017),xyz(.034*u,y+.034*v,k-.090),xyz(.084*u,y+.084*v,h+.127),xyz(.120*u,y+.120*v,h+.063)]
-   strips.append((tube(p,[.006,.0049,.0044,.005],9),[3,7,7,1]))
-   strips.append((lat(.115*u,y+.115*v,[(h+.057,.010),(h+.066,.010),(h+.077,.006)],12),[1,3,1]))
-  strips.append((lat(0,y,[(k-.026,.016),(k-.014,.019),(k+.005,.014)],17),[1,3,1]))
-  batch('Suspended three flax cords and eyelets '+str(ix),strips)
- # A separate shallow fitted tray of five weights on the intake side.
- batch('Tidewood tray with inlaid counters',[
-  (lat(.003,-.575,[(-.001,.125),(.017,.138),(.038,.137),(.044,.133),(.045,.124),(.028,.121),(.024,.107)],12,.53,1.32),[0,1,0,1,0,0,0]),
-  (lat(-.076,-.574,[(.027,.024),(.030,.024),(.034,.021)],16),[0,6,6])])
- W=[]
- for i,(x,y,r,h) in enumerate(((.004,-.643,.040,.068),(.024,-.545,.033,.058),(-.023,-.702,.020,.040),(.045,-.604,.022,.043),(-.039,-.525,.024,.048))):
-  W.append((lat(x,y,[(.025,r*.9),(.032,r),(.039,r),(.025+h,r*.68),(.031+h,r*.62)],8,.92),[5,5,5,1,3]))
-  for j in range(1+i%3):W.append((lat(x,y-.011+j*.010,[(.030+h,.0030),(.032+h,.0034),(.034+h,.0024)],8),6))
- batch('Five dressed iron weights with bone count marks',W)
+  o=bpy.data.objects.new(P+n,m);c.objects.link(o)
+ def topgeo(n,top,bot,nx,ny,icol,end):
+  V=list(top)+list(bot);p=len(top);F=[];K=[]
+  for i in range(nx-1):
+   for j in range(ny-1):
+    a=i*ny+j;b=a+ny
+    F.append((a,a+1,b+1,b));K.append(icol(i,j))
+    F.append((p+a,p+b,p+b+1,p+a+1));K.append(6)
+  edge=list(range(ny))+[i*ny+ny-1 for i in range(1,nx)]+[(nx-1)*ny+j for j in range(ny-2,-1,-1)]+[i*ny for i in range(nx-2,0,-1)]
+  for a,b in zip(edge,edge[1:]+edge[:1]):F.append((b,a,p+a,p+b));K.append(end)
+  geo(n,V,F,K)
+ for k,(C,amp,w) in enumerate(((C1,2.49,2.66),(C2,1.94,1.95))):
+  N=101;U=27;top=[];bot=[]
+  for i in range(N):
+   t=i/(N-1)
+   for j in range(U):
+    u=-1+2*j/(U-1)
+    x,y,Z,h=mold(C,t,u,amp,w)
+    top.append((x,y,Z));bot.append((x,y,min(Z-.27,h-.49)))
+  def col(i,j):
+   t=(i+.5)/(N-1);u=-1+2*(j+.5)/(U-1)
+   fa=sin(tau*(.92*t+.93*u))+.34*cos(tau*(4.4*t+.38*u))
+   shade=0 if u<-.49 else 1 if u<.22 else 2
+   if u<.08 and abs(fa-.30)<.15:shade=3
+   if u>.35 and sin(tau*(2.2*t+.15*u))+.47*sin(tau*7.4*t)>.5:shade=5
+   if u<-.12 and abs(sin(tau*(.7*t+.52*u)))<.084:shade=6
+   return shade
+  topgeo(('Landward' if not k else 'Outer')+' layered slate tongue',top,bot,N,U,col,0)
+  spec=[(.133,.246,-.46,.044,4),(.347,.539,-.36,.053,4),(.667,.782,-.27,.044,4),(.191,.521,.58,.134,5),(.536,.786,.53,.165,5)]
+  for j,(ta,tb,u,w0,ma) in enumerate(spec):
+   n=42;m=7;F=[];B=[]
+   for i in range(n):
+    q=i/(n-1);t=ta+(tb-ta)*q
+    jaw=(.17+.83*sin(pi*q)**.7)*w0*(1+.18*sin(tau*4.3*q))
+    for r in range(m):
+     ul=u+sin(tau*(t*1.4+j*.25))*.068+(-1+2*r/(m-1))*jaw
+     x,y,Z,h=mold(C,t,ul,amp,w)
+     dz=(.023 if ma==4 else .033)+sin(pi*q)*(.021 if ma==4 else .05)
+     F.append((x,y,Z+dz));B.append((x,y,Z-.052))
+   topgeo(('Quartz lens' if ma==4 else 'Moss cushion')+f' {k+1}.{j+1}',F,B,n,m,lambda i,r:ma,ma)
+ # A tapered irregular apron of storm-sorted shingle between the trees and tide shelves.
+ centers=[(-165.2,-151.7),(-162.8,-153.2),(-160.75,-155.0),(-159.9,-158.1)]
+ T=[];B=[];N=47;U=14
+ for i in range(N):
+  t=i/(N-1);p=cat(centers,t);q=cat(centers,min(1,t+.008))-cat(centers,max(0,t-.008));q.normalize()
+  n=A((-q.y,q.x));e=sin(pi*t)
+  for j in range(U):
+   u=-1+2*j/(U-1);x,y=p+n*(u*(.23+1.16*e)*(1+.12*cos(tau*3.3*t)))
+   g=z(x,y);H=g-.098+(.24+.039*sin(tau*6.5*t))*e**.68*(1-u*u)**.72
+   T.append((x,y,H));B.append((x,y,min(H-.14,g-.223)))
+ topgeo('Weathered shell-grit storm apron',T,B,N,U,lambda i,j:7 if (i*31+j*19)%11 else 3,7)
 def qa():
- obs=[o for o in S.objects if o.name.startswith(P)];assert len(obs)==8,len(obs)
- H=bvh(obs,R);check=seat=0
- other=bvh([o for o in old if not o.name.startswith('S283 |')],R)
+ obs=[o for o in S.objects if o.name.startswith(P)];assert len(obs)==13,len(obs)
+ H=bvh(obs,R);seats=clear=crest=0;extent=[1e10,-1e10,1e10,-1e10]
+ foreign=bvh([o for o in old if o.name.startswith(('S28 |','S175 |','S193 |','S199 |','S208 |','S412 |','S414 |','S421 |','S430 |','S444 |','S488 |'))],R)
+ # Actual earlier tide basin, natural walk and forest bounds remain clear; no edits to sea or older terrain.
  for o in obs:
   bm=bmesh.new();bm.from_mesh(o.data);assert bm.calc_volume(signed=True)>1.e-7 and all(e.is_manifold and e.is_contiguous for e in bm.edges),o.name;bm.free()
-  for v in o.data.vertices:
-   x,y,z=v.co
-   assert 23.348<x<23.75 and 39.57<y<40.77 and 29.940<z<30.63,(o.name,x,y,z)
-   if z<29.945:
-    hit=G((x,y,30.07),(0,0,-1),.15);assert hit and abs(hit[0][2]-Z)<.006,(o.name,x,y,z,hit);seat+=1
- for x0,x1,y0,y1 in ((22.60,23.25,39.45,41.04),(23.30,23.77,40.79,40.94),(23.30,23.77,39.54,39.56)):
-  for i in range(20):
-   for j in range(18):
-    p=(x0+(x1-x0)*i/19,y0+(y1-y0)*j/17,30.98)
-    assert not H(p,(0,0,-1),1.43),p
-    check+=1
- for y in (40.344-.278,40.344+.278):
-  p=(X,y,30.8);h=other(p,(0,0,-1),.849)
-  assert not h,(y,h)
- assert seat>=20,seat
- return dict(stage='S499',pantry_balance_pans=2,counted_weights=5,closed_mesh_batches=len(obs),ledge_seat_probes=seat,approach_hinge_and_work_edge_probes=check,old_mesh_digest=digest())
+  for i,v in enumerate(o.data.vertices):
+   x,y,zz=v.co;extent[0]=min(x,extent[0]);extent[1]=max(x,extent[1]);extent[2]=min(y,extent[2]);extent[3]=max(y,extent[3])
+   assert -184<x<-158.3 and -178.7<y<-149.7 and zz>-.8,(o.name,x,y,zz)
+   if 'slate tongue' in o.name and i>=len(o.data.vertices)//2 and i%11==0:
+    assert zz<z(x,y)-.44,(o.name,x,y,zz,z(x,y));seats+=1
+ for C,amp,w in ((C1,2.49,2.66),(C2,1.94,1.95)):
+  for j in range(7,42):
+   x,y,H0,g=mold(C,j/49,0,amp,w)
+   p=H((x,y,23),(0,0,-1),29)
+   if C is C2 and abs(j/49-.49)<.064:
+    if abs(j/49-.49)<.024: assert p and p[0][2]<g-.07,(x,y,p,g)
+    continue
+   assert p and p[0][2]>g+.65,(x,y,p,g)
+   q=foreign((x,y,23),(0,0,-1),29);assert not q or q[0][2]<g+.07,(x,y,q,g)
+   crest+=1
+ for a,b,c,d in ((-159.51,-146.65,-174.05,-164.0),(-166,-151,-146.0,-139.0),(-184,-158.5,-180.9,-178.7),(-164.2,-157,-181.8,-176.8)):
+  for i in range(19):
+   for j in range(21):
+    p=(a+(b-a)*i/18,c+(d-c)*j/20,22)
+    assert not H(p,(0,0,-1),28),p;clear+=1
+ # Sample the empty wash between corresponding ridge centre cuts, not an artificial ditch.
+ wash=0
+ for i in range(10,42):
+  t=i/50;p=cat(C1,t)*.47+cat(C2,t)*.53
+  for d in (-.38,0,.38):
+   q=(p.x+d,p.y,22)
+   assert not H(q,(0,0,-1),28),q;wash+=1
+ assert seats>=460
+ return dict(stage='S500',continuous_slate_tongues=2,storm_shingle_apron=1,closed_batches=len(obs),terrain_seating_probes=seats,visible_crest_probes=crest,water_path_slope_clearance_probes=clear,open_wash_probes=wash,extent=[round(v,3)for v in extent],old_mesh_digest=digest())
 d=digest()
 if not verify:build();bpy.context.view_layer.update()
 q=qa();assert d==q['old_mesh_digest']
 if not verify:
- S['S499 Small pantry balance']='Two suspended copper pans, a pegged bronze beam and five hand marked weights on the existing S283 folding ledge. Old kitchen, ledge and approaches retained.'
+ S['S500 Southwest tide shelves']='Two bank-seated folded slate shelves with a fractured outer neck, six broken quartz lenses, four moss cushions and a taper of storm shingle. The older tide bowl and approaches remain, with an open natural wash between shelves.'
  bpy.context.preferences.filepaths.save_version=0;bpy.ops.wm.save_as_mainfile(filepath=str(out),compress=True)
 out.with_suffix('.json').write_text(json.dumps(q,indent=2)+'\n')
