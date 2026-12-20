@@ -1,23 +1,25 @@
 import bpy,sys
 from mathutils import Vector
-S=bpy.context.scene
-c=bpy.data.objects.new('Temporary West contour stair inspection',bpy.data.cameras.new('Matched contour stair handhold camera'));S.collection.objects.link(c);S.camera=c
-c.location=(-64.62,-19.92,22.6);c.rotation_euler=(Vector((-69.94,-22.6,21.47))-c.location).to_track_quat('-Z','Y').to_euler();c.data.type='ORTHO';c.data.ortho_scale=6.25;c.data.clip_end=27
+S=bpy.context.scene;C=bpy.data.cameras.new('Matched northeast frost rib trees');c=bpy.data.objects.new('Temporary S512 record view',C);S.collection.objects.link(c);S.camera=c
+c.location=(75.1,109.2,48.5);c.rotation_euler=(Vector((53.9,77.8,27.4))-c.location).to_track_quat('-Z','Y').to_euler();C.type='ORTHO';C.ortho_scale=35.2;C.clip_end=82
+keep=('V010 | headland','S367 |','S442 |','S423 |','S512 |')
+copies={}
 for o in S.objects:
  if o.type!='MESH' or o.hide_render:continue
- n=o.name.lower()
- if n.startswith(('s453 |','s511 |')):continue
- if not n.startswith(('s97 | contour','s97 | entry','s98 | restored','s98 | recessed','s331 | primary west','v002 | western headland','v008 | coastal rock')):o.hide_render=True;continue
- for s in o.material_slots:
-  if not s.material:continue
-  m=s.material.copy()
-  if n.startswith('v002 |'):t=(.339,.389,.266)
-  elif n.startswith('s97 | contour'):t=(.482,.436,.357)
-  elif n.startswith('s97 | entry'):t=(.551,.512,.428)
-  else:t=tuple(.82*q+.05 for q in m.diffuse_color[:3])
-  m.diffuse_color=(*t,1);s.link='OBJECT';s.material=m
+ if not o.name.startswith(keep):o.hide_render=True;continue
+ if o.name.startswith('S512 |'):continue
+ for slot in o.material_slots:
+  if not slot.material:continue
+  key=(slot.material.name,o.name.split(' |')[0],o.name.endswith(' wood'));m=copies.get(key)
+  if m is not None:slot.link='OBJECT';slot.material=m;continue
+  m=slot.material.copy();copies[key]=m
+  if o.name.startswith(('V010 |',)):t=(.318,.349,.267)
+  elif 'trunk' in o.name.lower() or 'fork' in o.name.lower():t=(.257,.196,.133)
+  elif o.name.startswith(('S104 |','V023 candidate |')):t=(.425,.382,.315)
+  else:t=tuple(.76*v+.049 for v in m.diffuse_color[:3])
+  m.diffuse_color=(*t,1);slot.link='OBJECT';slot.material=m
 S.render.engine='BLENDER_WORKBENCH';q=S.display.shading
 q.light='STUDIO';q.studio_light='paint.sl';q.color_type='MATERIAL';q.show_shadows=False;q.show_cavity=True;q.cavity_type='BOTH';q.show_object_outline=False
-S.render.resolution_x=1440;S.render.resolution_y=950;S.render.resolution_percentage=100
+S.render.resolution_x=1220;S.render.resolution_y=800;S.render.resolution_percentage=100
 S.render.image_settings.file_format='PNG';S.render.image_settings.color_mode='RGB';S.render.filepath=sys.argv[sys.argv.index('--')+1]
 bpy.ops.render.render(write_still=True)

@@ -1,9 +1,9 @@
-"""S511 coast geometry."""
+"""S512 coast geometry."""
 import bpy,bmesh,sys,math,array,struct,hashlib,json
 from pathlib import Path
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-S=bpy.context.scene;P='S511 | '
+S=bpy.context.scene;P='S512 | '
 
 def digest():
  h=hashlib.sha256()
@@ -34,109 +34,134 @@ def bvh(objs,bounds):
   q,_,i,_=T.ray_cast(Vector(p),Vector(d),s)
   return (tuple(round(v,6) for v in q),n[i]) if q else None
  return hit
-from math import sin,cos,pi
+from random import Random
+from math import sin,cos,pi,tau
 out=Path(sys.argv[sys.argv.index('--')+1]);verify='verify' in sys.argv
-R=((-71.7,-68.25),(-24.30,-20.82),(19.70,22.91))
-old=[o for o in S.objects if not o.name.startswith(P)]
-posts=[o for o in old if o.name.startswith('S453 |') and 'carved oak post' in o.name]
-Post=bvh(posts,R)
-Floor=bvh([o for o in old if o.name.startswith(('S97 | contour walk','S97 | entry stair','S98 | restored','S98 | recessed'))],R)
-xs=(-70.82,-69.02)
-sides=[('South',-24.02,1),('North',-21.15,-1)]
-def rail(x,y,s):
- u=(x+71.19)/2.61
- rise=21.262-.144*u
- k=min(1,(u/.156),((1-u)/.18));k=max(0,k)
- return Vector((x,y+s*(.26+.105*u+.038*sin(u*pi)-.038*(1-k)**2),rise-.117*(1-k)**2))
-def mount(x,y,s):
- q=rail(x,y,s);z=q.z-.163
- p=Post((x,y+s*.52,z),(0,-s,0),.62);assert p and 'carved oak post' in p[1],(x,y,s,z,p)
- return (q,p[0][1],z)
-def add(a,vs,fs,m,skin=False):
- k=len(a[0]);a[0].extend(vs);a[1].extend(tuple(i+k for i in f) for f in fs);a[2].extend([m]*len(fs));a[3].extend([skin]*len(fs))
-def tube(a,pts,radii,m,orientation,steps=20):
- rings=[]
- for i,p in enumerate(pts):
-  t=(pts[min(len(pts)-1,i+1)]-pts[max(0,i-1)]).normalized()
-  v=t.cross(orientation).normalized();w=t.cross(v).normalized()
-  ry,rz=radii[i]
-  rings.extend([tuple(p+ry*cos(2*pi*k/steps)*v+rz*sin(2*pi*k/steps)*w) for k in range(steps)])
- f=[tuple(reversed(range(steps)))]
- for i in range(len(pts)-1):
-  for j in range(steps):
-   x=i*steps+j;y=i*steps+(j+1)%steps
-   f.append((x,y,y+steps,x+steps))
- f.append(tuple(range(len(rings)-steps,len(rings))))
- add(a,rings,f,m,True)
+R=((42.5,65),(68,89),(13,38))
+E=[o for o in S.objects if not o.name.startswith(P)]
+G=bvh([o for o in E if o.name.startswith('V010 | headland')],R)
+O=bvh([o for o in E if o.name.startswith(('S367 |','S442 |','S423 |'))],R)
+def ground(x,y):
+ p=G((x,y,36),(0,0,-1),23);assert p,(x,y);return p[0][2]
+targets=[(46.5,75.5,5.15,1.85),(53.0,74.0,5.92,2.02),(59.0,73.5,5.58,1.87),(49.5,85.5,4.52,1.55)]
+choices=[]
+for x,y,h,w in targets:
+ for dx,dy in [(0,0),(-.45,.32),(.45,-.35),(-.63,-.31),(.72,.48),(-.87,.64),(.29,1.04),(-.32,-.91),(1.15,-.60),(-1.05,-.81),(-.5,1.35),(.77,1.09),(.61,-1.22),(-.95,1.28),(1.46,-.24),(-1.43,-.25)]:
+  a,b=x+dx,y+dy
+  samples=[(a,b)]+[(a+r*cos(k*tau/12),b+r*sin(k*tau/12)) for r in (.35,.78,1.10) for k in range(12)]
+  if not all((q:=O((u,v,36),(0,0,-1),23)) is None or q[0][2]<ground(u,v)+.07 for u,v in samples):continue
+  if not all(math.hypot(a-u,b-v)>3.6 for u,v,_,_ in choices):continue
+  choices.append((a,b,h,w));break
+ else: raise ValueError(('no grounded position outside the old ribs and branches',x,y))
+sites=choices
 def build():
- col=bpy.data.collections.new(P+'Paired handholds under the west contour hood');S.collection.children.link(col)
- mats=[]
- for n,rgb in [('caramel oiled chestnut',(.417,.229,.100)),('bronze verdigris',(.212,.344,.294)),('rubbed bronze pins',(.467,.343,.153)),('brown inset fittings',(.280,.237,.124))]:
-  m=bpy.data.materials.new(P+n);m.diffuse_color=(*rgb,1)
-  m.use_nodes=True;bs=m.node_tree.nodes.get('Principled BSDF');bs.inputs['Base Color'].default_value=(*rgb,1);bs.inputs['Roughness'].default_value=.64 if n.startswith('caramel') else .51
-  mats.append(m)
- def mesh(name,a):
-  me=bpy.data.meshes.new(P+name);me.from_pydata(a[0],[],a[1]);me.update();assert not me.validate()
-  for m in mats:me.materials.append(m)
-  for p,ix,sm in zip(me.polygons,a[2],a[3]):p.material_index=ix;p.use_smooth=sm and len(p.vertices)==4
-  b=bmesh.new();b.from_mesh(me);bmesh.ops.recalc_face_normals(b,faces=list(b.faces));b.to_mesh(me);b.free()
-  o=bpy.data.objects.new(P+name,me);col.objects.link(o)
- for n,y,s in sides:
-  A=[[],[],[],[]]
-  knots=[.0,.004,.010,.021]+[i/68 for i in range(2,67)]+[.979,.990,.996,1.]
-  points=[rail(-71.19+2.61*t,y,s) for t in knots]
-  radii=[((.014+.038*min(1,(min(t,1-t)/.022)**.56)),(.011+.029*min(1,(min(t,1-t)/.022)**.56))) for t in knots]
-  tube(A,points,radii,0,Vector((0,0,1)),28)
-  mesh(n+' continuous weather-smoothed chestnut grip',A)
-  A=[[],[],[],[]]
-  for x in xs:
-   q,py,z=mount(x,y,s)
-   def point(yy,zz):return Vector((x,yy,zz))
-   # Oval bearing plate seats on existing post face; centerline curls into the underside of the grip.
-   tube(A,[point(py-s*.016,z),point(py+s*.003,z),point(py+s*.012,z)],[(.039,.082),(.051,.093),(.044,.081)],1,Vector((0,0,1)),24)
-   D=[(py+s*.007,z),(py+s*.045,z+.003),(py+s*.097,z+.011),(py+s*.157,z+.038),(q.y-s*.027,q.z-.066),(q.y-s*.006,q.z-.033),(q.y,q.z-.012)]
-   tube(A,[point(*p) for p in D],[(.026,.022),(.029,.023),(.031,.024),(.028,.023),(.025,.023),(.024,.023),(.026,.024)],1,Vector((1,0,0)),20)
-   for off in (-.055,.054):
-    tube(A,[point(py-s*.026,z+off),point(py+s*.006,z+off),point(py+s*.019,z+off)],[(.011,.011),(.014,.014),(.010,.010)],2,Vector((0,0,1)),16)
-  mesh(n+' pair of curved bronze post joins',A)
+ C=bpy.data.collections.new(P+'Northeast frost ribs | wind-shaped pine shelter');S.collection.children.link(C)
+ colors=(('Dark lower bark',(.192,.137,.106)),('Warm ridged bark',(.316,.213,.132)),('Sunburnt russet upper bark',(.422,.254,.145)),('Deep pine shade',(.112,.214,.173)),('Cobalt green needle pad',(.193,.339,.236)),('Wind-facing needle tips',(.266,.399,.251)),('Sage outer new shoots',(.350,.436,.301)),('Damp inner green',(.144,.264,.189)))
+ M=[]
+ for n,c in colors:
+  m=bpy.data.materials.new(P+n);m.diffuse_color=(*c,1);m.use_nodes=True;p=m.node_tree.nodes.get('Principled BSDF');p.inputs['Base Color'].default_value=(*c,1);p.inputs['Roughness'].default_value=.83;M.append(m)
+ def save(name,A):
+  V,F,K=A;me=bpy.data.meshes.new(P+name);me.from_pydata(V,[],F);me.update()
+  for m in M:me.materials.append(m)
+  for p,k in zip(me.polygons,K):p.material_index=k
+  bm=bmesh.new();bm.from_mesh(me);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(me);bm.free()
+  o=bpy.data.objects.new(P+name,me);C.objects.link(o)
+ def stem(A,pts,rs,sides,i,upper=False):
+  V,F,K=A;c=len(V);L=len(pts);N=sides
+  for j,(q,r) in enumerate(zip(pts,rs)):
+   t=(pts[min(j+1,L-1)]-pts[max(j-1,0)]).normalized();U=t.cross(Vector((.61,.78,.017))).normalized();W=t.cross(U)
+   for k in range(N):
+    a=tau*k/N;rr=r*(1+.15*sin(3*a+i+.3*j)+.08*cos(5*a-.4*j))
+    V.append(tuple(q+rr*(cos(a)*U+sin(a)*W)))
+  F.append(tuple(range(c,c+N)));K.append(0)
+  for j in range(L-1):
+   for k in range(N):
+    a=c+j*N+k;b=c+j*N+(k+1)%N
+    F.append((a,b,b+N,a+N));K.append(2 if (upper or j>=3) and (i+k+j)%5 in (0,2) else 0 if (i+k)%4==1 else 1)
+  c+=N*(L-1);F.append(tuple(range(c,c+N)));K.append(2)
+ def pad(A,p,L,W,H,angle,index,rng):
+  V,F,K=A;c=len(V);N=13;rows=6;U=Vector((cos(angle),sin(angle),0));B=Vector((-sin(angle),cos(angle),0));Z=Vector((0,0,1))
+  V.append(tuple(p-Z*H*.83-U*L*.08))
+  for j in range(1,rows):
+   t=pi*j/rows
+   for k in range(N):
+    a=tau*k/N;r=1+.085*sin(3*a+index)+.12*cos(5*a-j)+rng.uniform(-.07,.07)
+    x=L*(r*sin(t)*cos(a)+.16*(j/rows-.35));y=W*r*sin(t)*sin(a);z=H*(-cos(t)+.085*cos(a*3+j)+.103*sin(a+index))
+    V.append(tuple(p+x*U+y*B+z*Z))
+  V.append(tuple(p+Z*H*1.14+U*L*.16))
+  for k in range(N):
+   q=(k+1)%N;F.append((c,c+1+k,c+1+q));K.append(3)
+   for j in range(rows-2):
+    a=c+1+j*N;F.extend(((a+k,a+q,a+q+N),(a+k,a+q+N,a+k+N)))
+    M0=(3,7,4,7,4) if j<2 else (4,5,4,5,6,5)
+    K.extend((M0[(k//2+j+index)%len(M0)],)*2)
+   a=c+1+(rows-2)*N;F.append((a+k,a+q,len(V)-1));K.append(5 if (index+k)%4 else 6)
+ for i,(x,y,h,w) in enumerate(sites):
+  rng=Random(512078+i*31);g=ground(x,y);A=([],[],[]);B=([],[],[])
+  wind=Vector((-.38,-.923,.0));side=Vector((.923,-.38,0));Z=Vector((0,0,1));o=Vector((x,y,g))
+  def P0(t):
+   return o+Z*h*t+wind*(h*(.038*t+.19*t*t))+side*(.16*sin(5.2*t+i)*sin(pi*t))
+  r0=h*.037
+  P1=[o-Z*.34]+[P0(t) for t in (.07,.22,.42,.62,.82,1.0)]
+  stem(A,P1,[r0*t for t in (1.36,1.13,1.01,.70,.48,.27,.08)],12,i)
+  for k in range(4):
+   a=k*tau/4+i*.34;D=Vector((cos(a),sin(a),0));L=rng.uniform(.49,.94);q=o+D*L;q.z=ground(q.x,q.y)
+   p=o+D*(L*.39);p.z=ground(p.x,p.y)+.07
+   stem(A,[o+Z*.022,p,q-Z*.15],[r0*.55,r0*.25,r0*.055],8,k+i)
+  def canopy(p,a,s,j):
+   pad(B,p,s*.68,s*.44,s*.29,a,j,rng)
+   for k in range(4):
+    aa=a+k*2.399963+j*.21;D=Vector((cos(aa),sin(aa),0));zz=s*rng.uniform(.025,.19)
+    p0=p+D*s*rng.uniform(.29,.53)+Z*zz
+    pad(B,p0,s*rng.uniform(.32,.49),s*rng.uniform(.19,.31),s*rng.uniform(.15,.30),aa,j+k+1,rng)
+  for j in range(8):
+   t=.37+.067*j;angle=j*2.399963+i*.714;s=rng.uniform(.83,1.13)*w*(1-.50*(t-.43)/.41)
+   if j<3:s*=.89
+   D=Vector((cos(angle),sin(angle),0));Q=P0(t);q=Q+(D*.64+wind*.22)*s+Z*h*.078;e=q+(D*.40+wind*.17)*s+Z*h*.083
+   stem(A,[Q,q,e],[r0*(.42-.024*j),r0*.17,r0*.033],8,j+i,True)
+   for sign in (-1,1):
+    v=Vector((-D.y*sign,D.x*sign,0));u=q.lerp(e,.57)+(v*.29+wind*.30)*s+Z*h*.089
+    stem(A,[q,q.lerp(u,.56)+Z*h*.024,u],[r0*.14,r0*.088,r0*.019],7,j,True)
+    canopy(u+Z*.028,angle+sign*.31,s*.58,j)
+   canopy(e+Z*h*.025,angle,s*.69,j)
+  canopy(P0(1.0),i*.53,w*.76,15)
+  save(f'{i+1:02d} | swept upright and stepped russet limbs',A);save(f'{i+1:02d} | flat irregular wind-pruned needle crown',B)
 def qa():
- ob=[o for o in S.objects if o.name.startswith(P)];assert len(ob)==4
+ ob=[o for o in S.objects if o.name.startswith(P)];assert len(ob)==8
+ R0=[]
  for o in ob:
-  b=bmesh.new();b.from_mesh(o.data);assert all(e.is_manifold and e.is_contiguous for e in b.edges) and b.calc_volume(signed=True)>0,o.name;b.free()
-  assert all(-71.255<v.co.x<-68.51 and -24.07<v.co.y<-21.102 and 20.84<v.co.z<21.33 for v in o.data.vertices),o.name
- H=bvh(ob,R);route=grip=board=seat=join=0
- for n,y,s in sides:
-  W=bvh([o for o in ob if n in o.name and 'chestnut' in o.name],R)
-  M=bvh([o for o in ob if n in o.name and 'bronze' in o.name],R)
-  for k in range(62):
-   x=-71.167+.042*k;q=rail(x,y,s)
-   h=W((x,q.y,q.z+.072),(0,0,-1),.12);assert h and h[0][2]>q.z+.008,(n,x,h)
-   grip+=1
-   g=Floor((x,-22.57,21.0),(0,0,-1),1.29)
-   if g:
-    assert .78<q.z-g[0][2]<1.24,(n,x,q,g)
-    board+=1
-  for x in xs:
-   q,py,z=mount(x,y,s)
-   for off in (-.055,-.028,0,.028,.054):
-    h=M((x,py-s*.041,z+off),(0,s,0),.12)
-    assert h and (py-h[0][1])*s>.005,(n,x,off,h,py);seat+=1
-   for ox in (-.010,0,.010):
-    h=M((x+ox,q.y,q.z+.024),(0,0,-1),.118)
-    g=W((x+ox,q.y,q.z-.078),(0,0,1),.105)
-    assert h and g and h[0][2]>g[0][2]+.007,(n,x,h,g);join+=1
- for j in range(41):
-  x=-71.32+j*.074
-  for i in range(31):
-   y=-23.43+i*.056
-   assert not H((x,y,22.15),(0,0,-1),2.33),(x,y)
-   route+=1
- assert board>=90,board
- return dict(stage='S511',closed_batches=4,continuous_grips=2,grip_length_m=2.61,metal_to_post_overlap_probes=seat,metal_to_grip_overlap_probes=join,continuous_grip_probes=grip,stair_height_relationship_samples=board,protected_approach_probes=route,old_mesh_digest=digest())
+  b=bmesh.new();b.from_mesh(o.data);assert all(e.is_manifold and e.is_contiguous for e in b.edges) and b.calc_volume(signed=True)>.075,o.name;b.free()
+  assert all(42.6<v.co.x<61.08 and 68.1<v.co.y<88.0 and 16<v.co.z<36.8 for v in o.data.vertices),o.name
+ roots=clear=crown=breaks=0
+ T=bvh(ob,R)
+ for i,(x,y,h,w) in enumerate(sites):
+  z=ground(x,y);stem=next(o for o in ob if o.name.startswith(P+f'{i+1:02d} | swept'))
+  con=next(o for o in ob if o.name.startswith(P+f'{i+1:02d} | flat'))
+  top=max(v.co.z for v in con.data.vertices)
+  assert 1.015*h<top-z<1.275*h,(x,y,top,z,h)
+  crown+=1
+  anchor=[v.co for v in stem.data.vertices if math.hypot(v.co.x-x,v.co.y-y)<.49]
+  assert min(v.z for v in anchor)<z-.27 and max(v.z for v in anchor)>z+.45
+  for r in (.28,.65,.92):
+   for j in range(16):
+    a=j*tau/16;u=x+r*cos(a);v=y+r*sin(a)
+    q=O((u,v,36),(0,0,-1),23)
+    assert not q or q[0][2]<ground(u,v)+.075,(x,y,u,v,q)
+    clear+=1
+  for v in list(stem.data.vertices)[:12]:
+   assert v.co.z<ground(v.co.x,v.co.y)-.12
+   roots+=1
+ for i in range(13):
+  x=61.2+i*.137
+  for j in range(36):
+   y=69.2+j*.49
+   assert not T((x,y,37),(0,0,-1),24),(x,y)
+   breaks+=1
+ return dict(stage='S512',wind_pruned_pines=len(sites),sites=sites,closed_batches=8,buried_trunk_vertices=roots,existing_rib_and_old_tree_separation_probes=clear,crown_height_checks=crown,whitebeam_buffer_probes=breaks,old_mesh_digest=digest())
 d=digest()
-if not verify:build();bpy.context.view_layer.update()
+if not verify: build(); bpy.context.view_layer.update()
 q=qa();assert d==q['old_mesh_digest']
 if not verify:
- S['S511 West weather hood handrails']='Two continuous rails, paired curved bronze mounts on existing posts, and clear approach at the S97 contour stair. Static architectural model.'
+ S['S512 Northeast frost rib pine shelter']='Four wind-shaped maritime pines fit between the older stone ribs, creating a taller evergreen layer while preserving the east gap toward the whitebeam.'
  bpy.context.preferences.filepaths.save_version=0;bpy.ops.wm.save_as_mainfile(filepath=str(out),compress=True)
 out.with_suffix('.json').write_text(json.dumps(q,indent=2)+'\n')

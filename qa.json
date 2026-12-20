@@ -1,12 +1,36 @@
 {
-  "stage": "S511",
-  "closed_batches": 4,
-  "continuous_grips": 2,
-  "grip_length_m": 2.61,
-  "metal_to_post_overlap_probes": 20,
-  "metal_to_grip_overlap_probes": 12,
-  "continuous_grip_probes": 124,
-  "stair_height_relationship_samples": 118,
-  "protected_approach_probes": 1271,
-  "old_mesh_digest": "864bec050d939c9f046ad0e8d8a4c7136db5cd6fedce1d00a5c4b8d7e1a1cc79"
+  "stage": "S512",
+  "wind_pruned_pines": 4,
+  "sites": [
+    [
+      46.5,
+      75.5,
+      5.15,
+      1.85
+    ],
+    [
+      53.0,
+      74.0,
+      5.92,
+      2.02
+    ],
+    [
+      59.0,
+      73.5,
+      5.58,
+      1.87
+    ],
+    [
+      49.5,
+      85.5,
+      4.52,
+      1.55
+    ]
+  ],
+  "closed_batches": 8,
+  "buried_trunk_vertices": 48,
+  "existing_rib_and_old_tree_separation_probes": 192,
+  "crown_height_checks": 4,
+  "whitebeam_buffer_probes": 468,
+  "old_mesh_digest": "1aa07646659d82d888b7c3ca1912dcaceb7db6ad725bef8a3dd30dc8e336fb6c"
 }

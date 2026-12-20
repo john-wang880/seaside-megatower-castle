@@ -1,5 +1,5 @@
-# S511 · Handrails under the west contour stair hood
+# S512 · Northeast pine shelter between the frost ribs
 
-Two weather-smoothed chestnut handholds run down either side of the S97 entry beneath the S453 weather hood. The ends soften and bend down. Rounded bronze brackets attach to the old timber posts so there is no new obstruction on the stone treads. Existing paving, cheek stones, eaves, and the central approach are unchanged. This is static castle geometry, not a statement of construction-code compliance.
+Four wind-shaped pines bring taller evergreen silhouettes up behind the frost-shattered ribs. The trunks sit between the rocks on evaluated terrain and the lean follows the exposed bluff. The lower junipers, broken rock surfaces and the bare transition to the eastern whitebeam stand retain their old geometry. This is static modeling: no wind or species-carrying simulation.
 
-Rebuild from verified S510 or apply the bundled delta. Reopen the model to check captured joints, modeled rail continuity, width of the sampled approach, and the matched documentary view.
+Rebuild using the verified S511 scene or restore the bundled delta. Reopening checks mesh integrity, buried roots, crown height, separation from the old rock and trees at the bases, and the open buffer. The fixed matched views isolate the northeast bluff with a temporary inspection palette.
