@@ -1,9 +1,9 @@
-"""S515 east receiving open sorting bays."""
+"""S516 west lee aspen succession."""
 import bpy,bmesh,sys,math,array,struct,hashlib,json
 from pathlib import Path
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-S=bpy.context.scene;P='S515 | '
+S=bpy.context.scene;P='S516 | '
 
 def digest():
  h=hashlib.sha256()
@@ -35,103 +35,135 @@ def bvh(objs,bounds):
   return (tuple(round(v,6) for v in q),n[i]) if q else None
  return hit
 from math import sin,cos,pi
+from random import Random
 out=Path(sys.argv[sys.argv.index('--')+1]);verify='verify' in sys.argv
-R=((30.15,31.83),(47.16,48.77),(29.9,31.47))
-old=[o for o in S.objects if not o.name.startswith(P)]
-wall=bvh([o for o in old if o.name=='S89 | east domestic interior lining'],R)
-counter=bvh([o for o in old if o.name=='S261 | single honed stone counter'],R)
+R=((-150,-124),(-47.4,-30.1),(16,35))
+base='V002 | western headland';old=[o for o in S.objects if not o.name.startswith(P)]
+G=bvh([o for o in old if o.name.startswith(base)],R)
+E=bvh([o for o in old if not o.name.startswith((base,'Open sea |'))],R)
+D=[(-144.28,-41.32,6.30,.228,.7),(-139.66,-39.24,7.06,.247,2.1),(-133.97,-42.60,5.89,.212,3.72),(-136.50,-34.63,5.10,.180,4.51),(-130.05,-36.54,6.12,.221,5.31)]
+def ground(x,y):
+ r=G((x,y,34),(0,0,-1),18);assert r,(x,y);return r[0][2]
+def rootpath(i,j):
+ x,y,h,r,p=D[i];theta=p+j*pi*2/5;L=.67+.13*cos(j*6+p)+.19*h/7
+ path=[]
+ for k in range(12):
+  t=k/11;a=x+L*t*cos(theta+.20*t);b=y+L*t*sin(theta+.20*t)
+  path.append((a,b,ground(a,b)+r*.29*(1-t)-.045))
+ return path
 def build():
- C=bpy.data.collections.new(P+'East receiving wall | two open sorting bays');S.collection.children.link(C)
+ C=bpy.data.collections.new(P+'West lee | small aspen succession glade');S.collection.children.link(C)
  M=[]
- for n,c,r in [('Salt-aged chestnut',(.284,.179,.100),.68),('Honey cut edge',(.445,.305,.160),.65),('Oiled dark oak',(.203,.126,.073),.74),('Dull cast bronze',(.437,.323,.183),.44),('Green faience',(.166,.329,.298),.40),('Cream shell-lime',(.609,.533,.410),.82),('Muted green faience',(.208,.380,.342),.47)]:
+ for n,c in [('Shadow bark fissure',(.207,.238,.177)),('Silver ash-green bark',(.473,.514,.400)),('Pale aspen bark',(.605,.637,.514)),('Root moss',(.346,.395,.223)),('Olive shaded leaves',(.237,.338,.129)),('Aspen mid green',(.374,.482,.181)),('Lime canopy tips',(.515,.595,.238)),('Amber canopy edges',(.608,.502,.211))]:
   m=bpy.data.materials.new(P+n);m.diffuse_color=(*c,1);m.use_nodes=True
-  p=m.node_tree.nodes.get('Principled BSDF');p.inputs['Base Color'].default_value=(*c,1);p.inputs['Roughness'].default_value=r
-  if 'bronze' in n:p.inputs['Metallic'].default_value=.53
+  p=m.node_tree.nodes.get('Principled BSDF');p.inputs['Base Color'].default_value=(*c,1);p.inputs['Roughness'].default_value=.83
   M.append(m)
- def prism(n,A,f,g,j,k=None,axis='y'):
-  N=len(A)
-  def pt(u,v,q):return (u,q,v) if axis=='y' else (q,u,v) if axis=='x' else (u,v,q)
-  V=[pt(u,v,q) for q in (f,g) for u,v in A]
-  F=[tuple(range(N-1,-1,-1)),tuple(range(N,2*N))]+[(i,(i+1)%N,(i+1)%N+N,i+N) for i in range(N)]
-  name=P+n;me=bpy.data.meshes.new(name);me.from_pydata(V,[],F)
-  for m in M:me.materials.append(m)
-  for p in me.polygons:p.material_index=j if p.index<2 or k is None else k
-  b=bmesh.new();b.from_mesh(me);bmesh.ops.recalc_face_normals(b,faces=list(b.faces));b.to_mesh(me);b.free()
-  C.objects.link(bpy.data.objects.new(name,me))
- def box(n,x0,x1,y0,y1,z0,z1,j,k=None,r=.012):
-  d=min(r,(x1-x0)/3,(y1-y0)/3)
-  A=[(x0+d,y0),(x1-d,y0),(x1,y0+d),(x1,y1-d),(x1-d,y1),(x0+d,y1),(x0,y1-d),(x0,y0+d)]
-  prism(n,A,z0,z1,j,k,'z')
- lo,hi=47.253,48.702
- box('Ashlar belt set into east wall',31.707,31.774,lo,hi,30.798,30.911,5,5)
- for i,y in enumerate((47.32,47.978,48.636)):
-  box(f'Wall socket backing {i}',31.698,31.775,y-.044,y+.044,30.751,31.407,2,1)
-  A=[(31.25,30.885),(31.33,30.913),(31.743,30.914),(31.762,30.891),(31.757,30.752),(31.692,30.750),(31.653,30.771),(31.618,30.800),(31.528,30.825),(31.378,30.835),(31.280,30.845)]
-  prism(f'Shaped underside corbel {i}',A,y-.038,y+.038,0,1)
-  box(f'Tall back frame dividing bay {i}',31.662,31.705,y-.040,y+.040,30.896,31.416,0,1)
-  for z in (30.788,31.335):
-   A=[(y+.017*cos(j*pi/5),z+.017*sin(j*pi/5)) for j in range(10)]
-   prism(f'Bronze pin {i} at {z}',A,31.653,31.684,3,None,'x')
- box('Continuous front lip of working shelf',31.198,31.269,lo,hi,30.871,30.970,0,1)
- box('Continuous rear leathered stop',31.660,31.752,lo,hi,30.886,30.977,2,1)
- for i,(a,b) in enumerate(((47.363,47.935),(48.021,48.591))):
-  # Two fitted surfaces alternate boards and narrow open draining seams.
-  for j in range(9):
-   y=a+(b-a)/9*j+.004
-   box(f'Air-gapped sorting plank {i}-{j}',31.253,31.683,y,y+(b-a)/9-.008,30.898,30.941,0 if j%4 else 1,2,.007)
-  for j in range(5):
-   y=a+(b-a)/5*j+.012
-   box(f'Glazed splash panel {i}-{j}',31.697,31.722,y,y+(b-a)/5-.012,30.981,31.275,4 if (j+i)%2 else 6,4,.007)
-  x=31.691;y=(a+b)/2
-  # The bay mark is flush with the back and remains off the working surface.
-  if i==0:
-   A=[(y-.072,31.135),(y,31.067),(y+.072,31.135),(y,31.203)]
-  else:
-   A=[(y-.084,31.104),(y-.050,31.094),(y,31.107),(y+.050,31.12),(y+.084,31.11),(y+.084,31.146),(y+.050,31.156),(y,31.142),(y-.050,31.129),(y-.084,31.139)]
-  prism(f'Local enamel bay mark {i}',A,x,x+.010,5,None,'x')
-  for z in (30.963,31.280):
-   box(f'Horizontal backing rail {i} at {z}',31.688,31.751,a,b,z,z+.018,2,1,.008)
- for i,y in enumerate((47.319,47.979,48.637)):
-  box(f'Raised lateral shelf stop {i}',31.243,31.684,y-.026,y+.026,30.927,31.001,0,1)
-  A=[(31.29,31.375),(31.32,31.414),(31.751,31.432),(31.765,31.413),(31.754,31.264),(31.712,31.260),(31.658,31.298),(31.608,31.327),(31.495,31.343),(31.322,31.353)]
-  prism(f'Light shaped hood bracket {i}',A,y-.031,y+.031,0,1)
- box('Lift-off style dust shelf under hood',31.223,31.761,lo-.018,hi+.018,31.373,31.440,0,1)
- box('Bronze bead facing work lane',31.209,31.252,lo+.018,hi-.018,31.384,31.409,3,1,.010)
+ def mesh(n,Q):
+  V,F,K=Q;name=P+n;m=bpy.data.meshes.new(name);m.from_pydata(V,[],F)
+  for a in M:m.materials.append(a)
+  for f,k in zip(m.polygons,K):f.material_index=k
+  b=bmesh.new();b.from_mesh(m);bmesh.ops.recalc_face_normals(b,faces=list(b.faces));b.to_mesh(m);b.free();C.objects.link(bpy.data.objects.new(name,m))
+ def tube(Q,points,radii,N,phase,role):
+  V,F,K=Q;n=len(V);L=len(points)
+  for i,(q,r) in enumerate(zip(points,radii)):
+   q=Vector(q);direction=(Vector(points[min(i+1,L-1)])-Vector(points[max(i-1,0)])).normalized()
+   v=direction.cross(Vector((0,1,0)))
+   if v.length<.15:v=direction.cross(Vector((1,0,0)))
+   u=v.normalized();v=direction.cross(u)
+   for j in range(N):
+    a=2*pi*j/N;rr=r*(1+.09*sin(5*a+phase+.1*i)+.044*sin(3*a+i*.31))
+    V.append(tuple(q+rr*(u*cos(a)+v*sin(a))))
+  F.append(tuple(n+i for i in range(N)));K.append(1)
+  for i in range(L-1):
+   for j in range(N):
+    a=n+i*N+j;b=n+i*N+(j+1)%N;F.append((a,b,b+N,a+N))
+    if role=='root':k=3 if cos(j+phase)>.1 else 0
+    elif i<2 and role=='leader':k=(0,1,3)[(j+i)%3]
+    elif (i*17+j*11+int(1.5*phase))%37 in (0,1,2) or (i%9==4 and j%8 in (2,3)):k=0
+    else:k=1 if sin(j*.43+phase)<-.2 else 2
+    K.append(k)
+  F.append(tuple(n+(L-1)*N+i for i in range(N)));K.append(1)
+ def clump(Q,c,sx,sy,sz,az,p,col):
+  V,F,K=Q;n=len(V);N=12;L=6
+  X,Y,Z=c;ux,uy=cos(az),sin(az);vx,vy=-uy,ux
+  V.append((X-.04*ux,Y-.04*uy,Z-.94*sz))
+  for row in range(1,L):
+   h=-cos(pi*row/L);w=sin(pi*row/L)
+   for j in range(N):
+    a=j*2*pi/N+.108*sin(j*1.24+row*.7+p)
+    w1=w*(1+.13*cos(3*a+p)+.073*sin(7*a+1.6*row)+.042*sin(5*a+p))
+    dx=w1*sx*cos(a);dy=w1*sy*sin(a)
+    V.append((X+dx*ux+dy*vx,Y+dx*uy+dy*vy,Z+sz*(h+.085*w*cos(a*3+p))))
+  T=len(V);V.append((X+.045*ux,Y+.045*uy,Z+sz))
+  for j in range(N):
+   q=(j+1)%N;F.append((n,n+1+j,n+1+q));K.append(4)
+   for k in range(L-2):
+    a=n+1+k*N+j;b=n+1+k*N+q
+    F.append((a,b,b+N,a+N));v=sin(.72*j+1.12*k+p)
+    K.append(4 if v<-.32 and k<2 else col if v>.32 else 5 if k<2 else 6)
+   F.append((T,n+1+(L-2)*N+q,n+1+(L-2)*N+j));K.append(col)
+ for i,(x,y,H,r,p) in enumerate(D):
+  rng=Random(51644+i)
+  g=ground(x,y); W=[[],[],[]];L=[[],[],[]];pts=[]
+  for k in range(5):
+   tube(W,rootpath(i,k),[r*(.56*(1-j/11)**1.38+.045) for j in range(12)],12,p+k,'root')
+  for k in range(2 if i in (1,3) else 1):
+   Hk=H*(1-.20*k)
+   a=p+.35+1.45*k; u=1 if k else .58
+   def axis(t):
+    q=t**1.28
+    return Vector((x+(u*cos(a)+.51)*q+.105*sin(6*t+p+k)*t,y+u*sin(a)*q+.11*t*sin(5*t+k+p),g-.084+Hk*t))
+   tube(W,[axis(j/24) for j in range(25)],[r*(1-.33*k)*(1-j/24)**1.19+.018 for j in range(25)],17,p+k,'leader')
+   pts.append((axis(.955),.66,a))
+   for n in range(7 if k==0 else 4):
+    t=.54+.058*n+rng.uniform(-.019,.019);q=p+n*2.39996+.21*k
+    l=(.56+.53*sin(pi*(n+1)/8))*rng.uniform(.86,1.10)*Hk/6.25
+    o=axis(t);delta=Vector((l*cos(q)+.16,l*sin(q),.55+.24*rng.random()))
+    w=[o+delta*(v/13)**1.10+Vector((.09*sin(pi*v/13),0,.07*sin(pi*v/13))) for v in range(14)]
+    tube(W,w,[r*(.31*(1-j/13)**1.09+.041) for j in range(14)],10,q,'branch')
+    pts.append((w[-1],.74+.11*cos(n*1.5+p),q))
+    pts.append((w[8]+Vector((-.09*cos(q),.11*sin(q),.19)),.57,q))
+  for n,(o,k,q) in enumerate(pts):
+   for j in range(3 if n else 5):
+    a=q+2*pi*j/(3 if n else 5)+rng.uniform(-.3,.3);l=(.18+.19*rng.random())*H/6
+    c=o+Vector((l*cos(a),l*sin(a),rng.uniform(-.21,.20)))
+    z=k*rng.uniform(.56,.89)*H/6.0
+    col=7 if rng.random()<.12 else (6 if n==0 or rng.random()<.42 else 5)
+    clump(L,c,z*rng.uniform(.82,1.04),z*rng.uniform(.68,.86),z*rng.uniform(.72,1.14),a,rng.uniform(0,2*pi),col)
+  mesh(f'Aspen {i+1} pale stems and rooted feet',W);mesh(f'Aspen {i+1} open tiered crown',L)
 def qa():
- obs=[o for o in S.objects if o.name.startswith(P)];assert len(obs)==60,len(obs)
+ obs=[o for o in S.objects if o.name.startswith(P)];assert len(obs)==10
+ W=bvh([o for o in obs if 'pale stems' in o.name],R);N=bvh(obs,R)
  for o in obs:
-  b=bmesh.new();b.from_mesh(o.data);assert all(e.is_manifold and e.is_contiguous and e.calc_length()>1e-6 for e in b.edges) and b.calc_volume(signed=True)>1e-9,o.name;b.free()
+  b=bmesh.new();b.from_mesh(o.data);assert all(e.is_manifold and e.is_contiguous for e in b.edges) and b.calc_volume(signed=True)>1e-7,o.name;b.free()
   for v in o.data.vertices:
    x,y,z=v.co
-   assert 31.19<x<31.783 and 47.22<y<48.733 and 30.742<z<31.449,(o.name,tuple(v.co))
- h=bvh(obs,R);seats=0;slots=0;clear=0
- for y in (47.32,47.978,48.636):
-  for z in (30.771,30.884,31.020,31.192,31.363):
-   a=wall((31.17,y,z),(1,0,0),.64); b=h((31.17,y,z),(1,0,0),.64)
-   assert a and b and b[0][0]<a[0][0]<31.761,(y,z,a,b)
-   seats+=1
- for i,(a,b) in enumerate(((47.363,47.935),(48.021,48.591))):
-  for j in range(9):
-   y=a+(b-a)/9*(j+.5)
-   for x in (31.30,31.40,31.49,31.58):
-    k=h((x,y,31.15),(0,0,-1),.29);assert k and 'sorting plank' in k[1] and abs(k[0][2]-30.941)<.001,(x,y,k);slots+=1
- for j in range(31):
-  y=47.246+.047*j
-  for i in range(18):
-   x=30.535+i*.055
-   k=counter((x,y,30.62),(0,0,-1),.80);assert k and abs(k[0][2]-30.03)<.003,(x,y,k)
-   assert not h((x,y,30.55),(0,0,1),.179),(x,y)
-   clear+=1
- for j in range(32):
-  y=47.25+j*.046
-  for i in range(9):
-   z=30.180+i*.11
-   assert not h((30.33,y,z),(1,0,0),.85),(y,z);clear+=1
- return dict(stage='S515',two_open_sorting_bays=2,closed_meshes=len(obs),wall_seats=seats,sorting_surface_checks=slots,clear_counter_and_work_aisle_probes=clear,old_mesh_digest=digest())
+   assert -149.0<x<-125.3 and -46.8<y<-30.75 and 19.0<z<34.5,(o.name,tuple(v.co))
+ roots=space=buffer=0
+ for i,(x,y,H,r,p) in enumerate(D):
+  for j in range(5):
+   for a,b,z in rootpath(i,j):
+    g=ground(a,b)
+    q=W((a,b,g-.46),(0,0,1),.54)
+    assert q and q[0][2]<g+.013,(i,j,a,b,z,g,q)
+    roots+=1
+  for j in range(24):
+   t=j*pi/12
+   for rad in (.25,.69,1.18,1.53):
+    a=x+rad*cos(t);b=y+rad*sin(t);g=ground(a,b)
+    q=E((a,b,g+.027),(0,0,1),H+.95)
+    assert not q,(i,a,b,q)
+    space+=1
+ for j in range(55):
+  for k in range(7):
+   x=-147.25+.375*j;y=-31.35+.166*k
+   assert not N((x,y,34.6),(0,0,-1),16),(x,y)
+   buffer+=1
+ return dict(stage='S516',sapling_and_young_aspen_count=len(D),closed_mesh_batches=len(obs),ground_root_checks=roots,older_plant_separation_probes=space,open_north_meadow_margin_probes=buffer,old_mesh_digest=digest())
 d=digest()
 if not verify:build();bpy.context.view_layer.update()
 q=qa();assert q['old_mesh_digest']==d
 if not verify:
- S['S515 East receiving sorting bays']='Two wall-seated, open sorting bays above the stone receiving counter, distinct from the adjacent upright dish-drying rack. The counter, lower crock cradle and aisles are preserved.'
+ S['S516 West lee aspen succession']='Five slender young aspens link the alder and birch stand to the open lee meadow, without filling the northern meadow break.'
  bpy.context.preferences.filepaths.save_version=0;bpy.ops.wm.save_as_mainfile(filepath=str(out),compress=True)
 out.with_suffix('.json').write_text(json.dumps(q,indent=2)+'\n')
