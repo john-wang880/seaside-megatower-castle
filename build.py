@@ -1,9 +1,9 @@
-"""S509 coast geometry."""
+"""S510 coast geometry."""
 import bpy,bmesh,sys,math,array,struct,hashlib,json
 from pathlib import Path
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-S=bpy.context.scene;P='S509 | '
+S=bpy.context.scene;P='S510 | '
 
 def digest():
  h=hashlib.sha256()
@@ -34,121 +34,121 @@ def bvh(objs,bounds):
   q,_,i,_=T.ray_cast(Vector(p),Vector(d),s)
   return (tuple(round(v,6) for v in q),n[i]) if q else None
  return hit
-from math import sin,cos,pi
+from math import cos,sin,pi
+from random import Random
 out=Path(sys.argv[sys.argv.index('--')+1]);verify='verify' in sys.argv
-R=((22.54,24.045),(39.42,41.04),(28.807,31.29))
+R=((-49,-34),(-122,-107.5),(0,9))
 old=[o for o in S.objects if not o.name.startswith(P)]
-Floor=bvh([o for o in old if o.name.startswith(('S117 | zero-rise','S211 | Paving','S211 | Continuous'))],R)
-O=bvh(old,R)
-Z0=29.005
-Y=[(39.565,40.202),(40.277,40.911)]
-Ylegs=(39.616,40.2395,40.852)
-def batches():return [[],[],[],[]]
-def add(a,vs,fs,mi):
- w=len(a[0]);a[0].extend(vs);a[1].extend(tuple(i+w for i in f) for f in fs);a[2].extend([mi]*len(fs))
-def profile(a,p,lo,hi,mi,axis='y'):
- k=len(p)
- if axis=='y':v=[(u,t,z) for t in (lo,hi) for u,z in p]
- else:v=[(x,y,t) for t in (lo,hi) for x,y in p]
- f=[tuple(reversed(range(k))),tuple(range(k,2*k))]+[(i,(i+1)%k,(i+1)%k+k,i+k) for i in range(k)]
- add(a,v,f,mi)
-def cutbox(a,x,X,y,Y,z,Z,mi,c=.018):
- c=min(c,.25*(X-x),.25*(Y-y))
- profile(a,[(x+c,y),(X-c,y),(X,y+c),(X,Y-c),(X-c,Y),(x+c,Y),(x,Y-c),(x,y+c)],z,Z,mi,'z')
+G=bvh([o for o in old if o.name.startswith('V002 | western headland')],R)
+O=bvh([o for o in old if not o.name.startswith('V002 | western headland') and not any(t in o.name for t in ('S104 | old meadow','ocean','Open sea','Broken coastal surf'))],R)
+D=[(-44.55,-117.16,2.04,3.36,1.10,-.14),(-45.57,-111.04,2.24,2.37,.94,.17)]
+def ground(x,y):
+ h=G((x,y,9),(0,0,-1),8);assert h,(x,y)
+ return h[0][2]
+def dune(i,r,a):
+ x,y,rx,ry,h,p=D[i]
+ u=r*cos(a);v=r*sin(a)
+ xx=x+rx*(u*(1+.11*sin(3*a+i)*r)+p*v+.15*v*v)
+ yy=y+ry*(v+.09*u*v+.04*r*r*cos(4*a))
+ g=ground(xx,yy)
+ relief=h*max(0,1-r*r)**1.58*(.89-.20*u+.12*v+.08*sin(7*r+3*a)*r)
+ return xx,yy,g+relief-.057*r**7,g
+def add(a,v,f,m):
+ l=len(a[0]);a[0].extend(v);a[1].extend(tuple(j+l for j in q) for q in f);a[2].extend([m]*len(f) if type(m)==int else m)
+def mesh(name,a,col,ms):
+ me=bpy.data.meshes.new(P+name);me.from_pydata(a[0],[],a[1]);me.update();assert not me.validate()
+ for m in ms:me.materials.append(m)
+ for p,ix in zip(me.polygons,a[2]):p.material_index=ix
+ b=bmesh.new();b.from_mesh(me);bmesh.ops.recalc_face_normals(b,faces=list(b.faces));b.to_mesh(me);b.free()
+ ob=bpy.data.objects.new(P+name,me);col.objects.link(ob)
+def tufts():
+ for i in range(2):
+  rnd=Random(2420+i)
+  for j in range((24,19)[i]):
+   a=2*pi*j/.618034+rnd.uniform(-.35,.35)
+   r=rnd.uniform(.13,.73)
+   if cos(a)>.50:r*=.75
+   x,y,_,_=dune(i,r,a)
+   yield i,x,y,rnd
 def build():
- col=bpy.data.collections.new(P+'Raised ventilated stone and oak receiving deck');S.collection.children.link(col)
+ col=bpy.data.collections.new(P+'East inlet foredune');S.collection.children.link(col)
  mats=[]
- for n,rgb in [
-  ('shellstone',(.448,.405,.329)),('pale abrasion arris',(.572,.509,.385)),('aged oak',(.269,.136,.065)),
-  ('end grain',(.169,.085,.046)),('olive waxed oak',(.329,.210,.096)),
-  ('deep blue-green faience',(.078,.281,.264)),('pegged dull bronze',(.406,.283,.134))]:
-  m=bpy.data.materials.new(P+n);m.diffuse_color=(*rgb,1);mats.append(m)
- def mesh(name,a):
-  me=bpy.data.meshes.new(P+name);me.from_pydata(a[0],[],a[1]);me.update();assert not me.validate()
-  for m in mats:me.materials.append(m)
-  for q,i in zip(me.polygons,a[2]):q.material_index=i
-  b=bmesh.new();b.from_mesh(me);bmesh.ops.recalc_face_normals(b,faces=list(b.faces));b.to_mesh(me);b.free()
-  ob=bpy.data.objects.new(P+name,me);col.objects.link(ob)
- a=batches()
- for i,y in enumerate(Ylegs):
-  # Profile follows an arcade: tied over the crown, clear at foot for air and sweeping.
-  x,X=23.354,23.889;L,U=23.445,23.786
-  arc=[(.5*(L+U)+.5*(U-L)*cos(k*pi/22),29.049+.107*sin(k*pi/22)) for k in range(23)]
-  p=[(x+.024,Z0),(x,Z0+.025),(x+.018,29.17),(x+.052,29.194),(X-.026,29.194),(X,29.177),(X,Z0),(U,Z0),(U,29.049)]+arc[1:-1]+[(L,29.049),(L,Z0)]
-  profile(a,p,y-.052,y+.052,0)
-  for side in (-1,1):
-   y0=y+side*.039
-   cutbox(a,x-.004,x+.106,y0-.013,y0+.013,29.158,29.184,1,.007)
- mesh('Three arch-cut shellstone sleepers',a)
- for j,(y,Y1) in enumerate(Y):
-  a=batches();m=2 if not j else 4
-  for x,X in [(23.314,23.376),(23.823,23.883)]:
-   cutbox(a,x,X,y,Y1,29.184,29.236,m,.021)
-  for i in range(8):
-   yo=y+.027+.0755*i
-   cutbox(a,23.327,23.866,yo,yo+.054,29.231,29.273+(i%3)*.001,m if i%3 else 4,.012)
-  # Two transverse braces beneath the rear/front rails and end-stop face.
-  cutbox(a,23.786,23.875,y+.008,Y1-.008,29.218,29.291,3,.017)
-  cutbox(a,23.308,23.335,y+.025,Y1-.025,29.201,29.223,3,.013)
-  mesh(('Incoming' if not j else 'Kitchen-bound')+' raised open oak deck',a)
- a=batches()
- for j,(y,Y1) in enumerate(Y):
-  c=(y+Y1)/2
-  cutbox(a,23.298,23.316,c-.072,c+.072,29.195,29.225,5,.012)
-  for p in ((c,) if j==0 else (c-.028,c+.028)):
-   cutbox(a,23.294,23.299,p-.011,p+.011,29.203,29.217,6,.004)
- mesh('Recessed tideglaze bay marks and bronze pegs',a)
+ for n,c in [('dry grey gold sand',(.491,.427,.292)),('windward pale drift',(.548,.485,.329)),('fine ochre ridge',(.469,.390,.257)),('dark lag rim',(.386,.355,.249)),('grey green marram',(.264,.342,.141)),('bleached marram',(.425,.421,.224)),('deep bent leaf',(.185,.261,.102))]:
+  m=bpy.data.materials.new(P+n);m.diffuse_color=(*c,1);mats.append(m)
+ for i in range(2):
+  N=15;K=60
+  V=[];F=[];M=[]
+  for bot in (False,True):
+   for j in range(N+1):
+    for k in range(1 if j==0 else K):
+     x,y,z,g=dune(i,j/N,2*pi*k/K);V.append((x,y,g-.30) if bot else (x,y,z))
+  C=1+N*K
+  def q(f,m):
+   F.append(tuple(f));M.append(m)
+  for l in range(K):
+   n=(l+1)%K;q((0,1+l,1+n),0);q((C,1+n+C,1+l+C),3)
+   for j in range(1,N):
+    a=1+(j-1)*K+l;b=a-l+n;c=b+K;d=a+K
+    ang=2*pi*(l+.5)/K
+    w=(j+.77*sin(3*ang)+.30*sin(7*ang))/N
+    m=3 if w>.929 else (1 if .47<w<.58 and cos(ang)>.18 else (2 if .72<w<.87 and cos(ang)<.43 else 0))
+    q((a,d,c,b),m);q((b+C,c+C,d+C,a+C),3)
+   a=1+(N-1)*K+l;b=a-l+n;q((a,b,b+C,a+C),3)
+  mesh(('Seaward' if not i else 'Upper')+' asymmetric sand shoulder',[V,F,M],col,mats)
+ bpy.context.view_layer.update()
+ B=bvh([o for o in col.objects],R)
+ for i in range(2):
+  pack=[[],[],[]]
+  for z0,x,y,rnd in tufts():
+   if z0!=i:continue
+   for j in range(rnd.randint(7,11)):
+    a=2*pi*j/.618034+rnd.uniform(-.4,.4)
+    X=x+rnd.uniform(-.125,.125);Y=y+rnd.uniform(-.125,.125)
+    q=B((X,Y,8),(0,0,-1),7);assert q
+    Z=q[0][2]-.028
+    l=rnd.uniform(.23,.66);d=rnd.uniform(.11,.34);w=rnd.uniform(.009,.021)
+    vs=[]
+    for t in (0,.22,.51,.77,1):
+     c=Vector((X+d*(.67*cos(a)*t+.55*t*t),Y+d*sin(a)*t,Z+l*(1.55*t-.68*t*t)))
+     p=Vector((-sin(a),cos(a),0))*w*(1-.90*t);b=Vector((0,0,.004*(1-.82*t)))
+     vs.extend((c-p-b,c+p-b,c+p+b,c-p+b))
+    fs=[(3,2,1,0),(16,17,18,19)]
+    for k in range(4):
+     for n in range(4):
+      u=4*k+n;v=4*k+(n+1)%4;fs.append((u,v,v+4,u+4))
+    add(pack,vs,fs,4+(j%3))
+  mesh(('Seaward' if not i else 'Upper')+' wind-laid marram colony',pack,col,mats)
 def qa():
- obs=[o for o in S.objects if o.name.startswith(P)];assert len(obs)==4
- for o in obs:
-  b=bmesh.new();b.from_mesh(o.data)
-  assert b.calc_volume(signed=True)>0 and all(e.is_manifold and e.is_contiguous for e in b.edges),o.name
-  b.free()
-  assert all(23.29<v.co.x<23.90 and 39.51<v.co.y<40.925 and 29.004<v.co.z<29.292 for v in o.data.vertices),o.name
- H=bvh(obs,R);stamp=arch=deck=slots=route=fold=oldclear=0
- for y in Ylegs:
-  for x in (23.389,23.413,23.438,23.818,23.847,23.869):
-   for i in range(11):
-    yy=y-.038+.0074*i
-    g=Floor((x,yy,29.154),(0,0,-1),.18)
-    h=H((x,yy,28.985),(0,0,1),.081)
-    assert g and h and 0<=g[0][2]-h[0][2]<.014,(x,yy,g,h)
-    stamp+=1
-  for i in range(8):
-   x=23.526+i*.022
-   for j in range(6):
-    z=29.023+j*.009
-    assert not H((x,y-.067,z),(0,1,0),.134),(x,y,z)
-    arch+=1
- for y,Y1 in Y:
-  for i in range(8):
-   for j in range(13):
-    xx=23.388+.029*j;yy=y+.045+.0755*i
-    g=H((xx,yy,29.336),(0,0,-1),.14)
-    assert g and 29.272<g[0][2]<29.277,(xx,yy,g)
-    deck+=1
-    q=O((xx,yy,29.291),(0,0,-1),.263)
-    assert not q or q[0][2]<=29.0151,(xx,yy,q)
-    oldclear+=1
-    if i<7:
-     yy=y+.091+.0755*i
-     assert not H((xx,yy,29.334),(0,0,-1),.101),(xx,yy)
-     slots+=1
- for i in range(27):
-  y=39.445+.058*i
-  for j in range(21):
-   x=22.552+.036*j
-   assert not H((x,y,31.11),(0,0,-1),2.1)
-   route+=1
-  for j in range(27):
-   x=23.274+.023*j
-   assert not H((x,y,30.63),(0,0,-1),1.325)
-   fold+=1
- return dict(stage='S509',receiving_decks=2,nominal_gap_below_loading_board_m=.598,stone_bedding_probes=stamp,sleeper_opening_probes=arch,deck_bearing_probes=deck,vent_slot_probes=slots,approach_retained_probes=route,protected_ledge_zone_probes=fold,old_obstacle_probes=oldclear,prior_mesh_digest=digest())
+ objs=[o for o in S.objects if o.name.startswith(P)];assert len(objs)==4
+ for o in objs:
+  b=bmesh.new();b.from_mesh(o.data);assert all(e.is_manifold and e.is_contiguous for e in b.edges) and b.calc_volume(signed=True)>0,o.name;b.free()
+  assert all(-48.85<v.co.x<-42.05 and -121<v.co.y<-108.18 and 2.<v.co.z<7.4 for v in o.data.vertices),o.name
+ B=bvh([o for o in objs if 'sand shoulder' in o.name],R);T=bvh(objs,R)
+ bearing=margin=crest=protected=roots=oldclear=0
+ for i in range(2):
+  for j in range(36):
+   a=2*pi*(j+.26)/36
+   for r in (.22,.45,.64,.79,.985):
+    x,y,z,g=dune(i,r,a)
+    q=B((x,y,8),(0,0,-1),7);assert q,(i,j,r,x,y)
+    if r<.8 and q[0][2]>g+.065:bearing+=1
+    if r>.98 and q[0][2]<g+.021:margin+=1
+    h=O((x,y,8),(0,0,-1),7)
+    assert not h or h[0][2]<g+.028,(i,j,r,h,g);oldclear+=1
+    if r==.22 and q[0][2]>g+.54:crest+=1
+ for i,x,y,_ in tufts():
+  g=B((x,y,8),(0,0,-1),7);assert g and g[0][2]>ground(x,y)+.11;roots+=1
+ for j in range(61):
+  y=-120.82+j*.2
+  for k in range(17):
+   x=-41.83+.37*k
+   assert not T((x,y,8),(0,0,-1),7);protected+=1
+ assert bearing>250 and margin>=52 and crest>=66
+ return dict(stage='S510',closed_batches=4,foredune_shoulders=2,marram_root_groups=roots,buried_margin_probes=margin,exposed_deposition_probes=bearing,crest_relief_probes=crest,old_feature_separation_probes=oldclear,protected_path_and_foreshore_probes=protected,old_mesh_digest=digest())
 d=digest()
 if not verify:build();bpy.context.view_layer.update()
-q=qa();assert d==q['prior_mesh_digest']
+q=qa();assert d==q['old_mesh_digest']
 if not verify:
- S['S509 Pantry ventilated receiving plinth']='Two open oak decks under the S283 loading ledge for low incoming and kitchen-bound baskets, a swept gap and three arch-cut grounded shellstone sleepers. No animation.'
+ S['S510 East inlet foredune']='Two asymmetrical grounded sand shoulders with wind-laid marram on the landward side of the east inlet footpath. Old path, shingle and drainage gaps retained. Static scene.'
  bpy.context.preferences.filepaths.save_version=0;bpy.ops.wm.save_as_mainfile(filepath=str(out),compress=True)
 out.with_suffix('.json').write_text(json.dumps(q,indent=2)+'\n')
