@@ -1,9 +1,9 @@
-"""S500 coast geometry."""
+"""S501 coast geometry."""
 import bpy,bmesh,sys,math,array,struct,hashlib,json
 from pathlib import Path
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-S=bpy.context.scene;P='S500 | '
+S=bpy.context.scene;P='S501 | '
 
 def digest():
  h=hashlib.sha256()
@@ -34,148 +34,128 @@ def bvh(objs,bounds):
   q,_,i,_=T.ray_cast(Vector(p),Vector(d),s)
   return (tuple(round(v,6) for v in q),n[i]) if q else None
  return hit
-from math import sin,cos,tau,pi,atan2,sqrt
-from mathutils.noise import noise_vector
-R=((-189,-147),(-190,-141),(-6,23));A=Vector
-out=Path(sys.argv[sys.argv.index('--')+1]);verify='verify' in sys.argv
+from math import sin,cos,pi,tau
+R=((21.4,30.65),(53.98,56.65),(28.94,32.19))
 old=[o for o in S.objects if not o.name.startswith(P)]
-ground=bvh([o for o in old if o.name.startswith('V002 | western headland')],R)
-def z(x,y):
- g=ground((x,y,23),(0,0,-1),29);assert g,(x,y)
- return g[0][2]
-# Two separate rock tongues with a narrow untouched natural wash, not a new path.
-C1=[(-177.3,-151.4),(-174.3,-153.1),(-170.4,-154.3),(-167.1,-157.4),(-164.3,-161.2),(-161.9,-164.7),(-161.55,-170.8)]
-C2=[(-181.6,-157.7),(-180.35,-160.95),(-178.72,-164.15),(-174.5,-167.25),(-171.0,-171.5),(-169.1,-175.05),(-166.6,-177.4)]
-def cat(C,t):
- q=(len(C)-1)*t;i=min(int(q),len(C)-2);s=q-i
- a,b,c,d=[A(C[j]) for j in (max(0,i-1),i,i+1,min(i+2,len(C)-1))]
- return (b*2+(-a+c)*s+(a*2-b*5+c*4-d)*s*s+(-a+b*3-c*3+d)*s*s*s)*.5
-def mold(C,t,u,gain,W):
- p=cat(C,t);d=cat(C,min(1,t+.003))-cat(C,max(0,t-.003));d.normalize()
- n=A((-d.y,d.x));e=sin(pi*t)
- a=(.24+.76*e**.64)*(1+.11*sin(tau*t*2.1)+.062*sin(tau*t*7))
- y=u*W*a+.17*e*sin(tau*t*3)
- p+=y*n;g=z(*p)
- # Fast sea edge, sheltered landward shoulder. A few dipping layers crest and taper into ground.
- k=(max(0,1-abs(u-.048)/1.048))**(.54 if u<.04 else 1.07)
- fault=(.35+.65*(.5+.5*cos(tau*(t*2.52+u*.08)))**.25)
- slot=1 if C is C1 else (1-.999*math.exp(-((t-.49)/.044)**4))
- envelope=e**.62*k*slot
- H=-.19+gain*envelope*(.77+.23*fault)+.21*(sin(tau*(1.4*t+1.15*u))+.29*sin(tau*(9.1*t+2*u)))*envelope
- return (p.x,p.y,g+H,g)
+walls=bvh([o for o in old if o.name.startswith('S89 | north rooms crosshall wall')],R)
+floor=bvh([o for o in old if o.name.startswith(('S89 | north wing continuous floor',))],R)
+out=Path(sys.argv[sys.argv.index('--')+1]);verify='verify' in sys.argv
+X=(22.8,29.2)
 def build():
- c=bpy.data.collections.new(P+'Southwest headland | twin quartz-slate shelves');S.collection.children.link(c)
- mats=[]
- for n,rgb,rough,d in [
-  ('Wet midnight slate',(.115,.155,.167),.53,.024),('Blue-grey slate',(.213,.259,.279),.73,.036),
-  ('Glaucous slate bedding',(.257,.315,.331),.66,.025),('Iron-sand seam',(.315,.254,.182),.59,.023),
-  ('Sea-worn quartz pale',(.451,.472,.417),.54,.014),('Copper moss',(.242,.274,.142),.94,.019),
-  ('Dark fissure edge',(.116,.144,.155),.85,.016),('Shell and beach grit',(.356,.318,.253),.83,.036),
-  ('Pale dry seedheads',(.496,.472,.248),.89,.010),('Sea grass olive',(.207,.291,.149),.83,.012)]:
-  m=bpy.data.materials.new(P+n);m.diffuse_color=(*rgb,1);m.use_nodes=True
-  k=m.node_tree;bs=k.nodes.get('Principled BSDF');bs.inputs['Roughness'].default_value=rough
-  n1=k.nodes.new('ShaderNodeTexNoise');n1.inputs['Scale'].default_value=6.7;n1.inputs['Detail'].default_value=4.3
-  n2=k.nodes.new('ShaderNodeTexNoise');n2.inputs['Scale'].default_value=25;n2.inputs['Detail'].default_value=3.1
-  ramp=k.nodes.new('ShaderNodeValToRGB')
-  for e,q in zip(ramp.color_ramp.elements,(.62,1.20)):e.color=(*(q*v for v in rgb),1)
-  bump=k.nodes.new('ShaderNodeBump');bump.inputs['Strength'].default_value=.45;bump.inputs['Distance'].default_value=d
-  k.links.new(n1.outputs['Fac'],ramp.inputs[0]);k.links.new(ramp.outputs[0],bs.inputs['Base Color']);k.links.new(n2.outputs['Fac'],bump.inputs['Height']);k.links.new(bump.outputs[0],bs.inputs['Normal']);mats.append(m)
- def geo(n,V,F,K):
-  m=bpy.data.meshes.new(P+n);m.from_pydata(V,[],F)
-  for ma in mats:m.materials.append(ma)
-  for f,k in zip(m.polygons,K):f.material_index=k
-  bm=bmesh.new();bm.from_mesh(m);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(m);bm.free()
-  o=bpy.data.objects.new(P+n,m);c.objects.link(o)
- def topgeo(n,top,bot,nx,ny,icol,end):
-  V=list(top)+list(bot);p=len(top);F=[];K=[]
-  for i in range(nx-1):
-   for j in range(ny-1):
-    a=i*ny+j;b=a+ny
-    F.append((a,a+1,b+1,b));K.append(icol(i,j))
-    F.append((p+a,p+b,p+b+1,p+a+1));K.append(6)
-  edge=list(range(ny))+[i*ny+ny-1 for i in range(1,nx)]+[(nx-1)*ny+j for j in range(ny-2,-1,-1)]+[i*ny for i in range(nx-2,0,-1)]
-  for a,b in zip(edge,edge[1:]+edge[:1]):F.append((b,a,p+a,p+b));K.append(end)
-  geo(n,V,F,K)
- for k,(C,amp,w) in enumerate(((C1,2.49,2.66),(C2,1.94,1.95))):
-  N=101;U=27;top=[];bot=[]
-  for i in range(N):
-   t=i/(N-1)
-   for j in range(U):
-    u=-1+2*j/(U-1)
-    x,y,Z,h=mold(C,t,u,amp,w)
-    top.append((x,y,Z));bot.append((x,y,min(Z-.27,h-.49)))
-  def col(i,j):
-   t=(i+.5)/(N-1);u=-1+2*(j+.5)/(U-1)
-   fa=sin(tau*(.92*t+.93*u))+.34*cos(tau*(4.4*t+.38*u))
-   shade=0 if u<-.49 else 1 if u<.22 else 2
-   if u<.08 and abs(fa-.30)<.15:shade=3
-   if u>.35 and sin(tau*(2.2*t+.15*u))+.47*sin(tau*7.4*t)>.5:shade=5
-   if u<-.12 and abs(sin(tau*(.7*t+.52*u)))<.084:shade=6
-   return shade
-  topgeo(('Landward' if not k else 'Outer')+' layered slate tongue',top,bot,N,U,col,0)
-  spec=[(.133,.246,-.46,.044,4),(.347,.539,-.36,.053,4),(.667,.782,-.27,.044,4),(.191,.521,.58,.134,5),(.536,.786,.53,.165,5)]
-  for j,(ta,tb,u,w0,ma) in enumerate(spec):
-   n=42;m=7;F=[];B=[]
-   for i in range(n):
-    q=i/(n-1);t=ta+(tb-ta)*q
-    jaw=(.17+.83*sin(pi*q)**.7)*w0*(1+.18*sin(tau*4.3*q))
-    for r in range(m):
-     ul=u+sin(tau*(t*1.4+j*.25))*.068+(-1+2*r/(m-1))*jaw
-     x,y,Z,h=mold(C,t,ul,amp,w)
-     dz=(.023 if ma==4 else .033)+sin(pi*q)*(.021 if ma==4 else .05)
-     F.append((x,y,Z+dz));B.append((x,y,Z-.052))
-   topgeo(('Quartz lens' if ma==4 else 'Moss cushion')+f' {k+1}.{j+1}',F,B,n,m,lambda i,r:ma,ma)
- # A tapered irregular apron of storm-sorted shingle between the trees and tide shelves.
- centers=[(-165.2,-151.7),(-162.8,-153.2),(-160.75,-155.0),(-159.9,-158.1)]
- T=[];B=[];N=47;U=14
- for i in range(N):
-  t=i/(N-1);p=cat(centers,t);q=cat(centers,min(1,t+.008))-cat(centers,max(0,t-.008));q.normalize()
-  n=A((-q.y,q.x));e=sin(pi*t)
-  for j in range(U):
-   u=-1+2*j/(U-1);x,y=p+n*(u*(.23+1.16*e)*(1+.12*cos(tau*3.3*t)))
-   g=z(x,y);H=g-.098+(.24+.039*sin(tau*6.5*t))*e**.68*(1-u*u)**.72
-   T.append((x,y,H));B.append((x,y,min(H-.14,g-.223)))
- topgeo('Weathered shell-grit storm apron',T,B,N,U,lambda i,j:7 if (i*31+j*19)%11 else 3,7)
+ C=bpy.data.collections.new(P+'North guest crosshall | guest and wash thresholds');S.collection.children.link(C);M=[]
+ for n,rgb,rgh,metal in [
+ ('Pearl shellstone',(.612,.541,.416),.78,0),('Salt honey voussoir',(.671,.548,.369),.78,0),
+ ('Deep dressed shell joint',(.303,.292,.241),.81,0),('Weathered green-blue glaze',(.155,.411,.401),.41,.08),
+ ('Amber and oxide brass',(.599,.400,.185),.39,.67),('Chalk limestone highlight',(.749,.703,.562),.81,0),
+ ('Deep blue-glazed wave field',(.151,.285,.333),.39,.13)]:
+  ma=bpy.data.materials.new(P+n);ma.diffuse_color=(*rgb,1);ma.use_nodes=True;N=ma.node_tree;bs=N.nodes.get('Principled BSDF')
+  bs.inputs['Metallic'].default_value=metal;bs.inputs['Roughness'].default_value=rgh
+  T=N.nodes.new('ShaderNodeTexNoise');T.inputs['Scale'].default_value=37;T.inputs['Detail'].default_value=3.6
+  c=N.nodes.new('ShaderNodeValToRGB')
+  for e,f in zip(c.color_ramp.elements,(.73,1.17)):e.color=(*(f*v for v in rgb),1)
+  b=N.nodes.new('ShaderNodeBump');b.inputs['Strength'].default_value=.31;b.inputs['Distance'].default_value=.004
+  N.links.new(T.outputs['Fac'],c.inputs[0]);N.links.new(c.outputs[0],bs.inputs['Base Color']);N.links.new(T.outputs['Fac'],b.inputs['Height']);N.links.new(b.outputs[0],bs.inputs['Normal']);M.append(ma)
+ def batch(n,parts):
+  V=[];F=[];K=[]
+  for rings,m in parts:
+   k=len(V);N=len(rings[0]);L=len(rings);V.extend(sum(rings,[]))
+   if isinstance(m,int):m=[m]*L
+   F.append(tuple(k+i for i in reversed(range(N))));K.append(m[0])
+   for j in range(L-1):
+    for i in range(N):
+     z=(i+1)%N;F.append((k+j*N+i,k+j*N+z,k+(j+1)*N+z,k+(j+1)*N+i));K.append(m[j])
+   F.append(tuple(k+(L-1)*N+i for i in range(N)));K.append(m[-1])
+  me=bpy.data.meshes.new(P+n);me.from_pydata(V,[],F)
+  for m in M:me.materials.append(m)
+  for f,k in zip(me.polygons,K):f.material_index=k
+  bm=bmesh.new();bm.from_mesh(me);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(me);bm.free()
+  o=bpy.data.objects.new(P+n,me);C.objects.link(o)
+ def box(a,b,c,d,e,f,ma):
+  return ([[(a,y,e),(b,y,e),(b,y,f),(a,y,f)] for y in (c,d)],ma)
+ def path_ring(c,ti,ta,rad0,rad1,lo,hi,yf,yb,k,L=10):
+  pts=[ti+(ta-ti)*j/L for j in range(L+1)]
+  # Segmental arch flush above the lintel: no extension into the old rectangular clear opening.
+  cor=lambda r,z,t:(c-r*cos(t),31.392+z*sin(t))
+  pts=[cor(rad0,lo,v)for v in pts]+[cor(rad1,hi,v)for v in reversed(pts)]
+  return ([[(x,y,z)for x,z in pts]for y in (yf,yb)],k)
+ def boss(x,z,pts,f,b,m):
+  return ([[(x+j,y,z+k) for j,k in pts]for y in (f,b)],m)
+ for p,c in enumerate(X):
+  nm=('Guest chamber','Bath turning')[p]
+  b=[]
+  for side in (-1,1):
+   u=c+side*.946
+   spec=[(29.001,29.038,.140,56.146,2),(29.038,29.110,.142,56.137,0),
+         (29.110,29.217,.135,56.153,1),(29.217,29.253,.116,56.161,5),
+         (29.253,29.312,.105,56.184,0),
+         (31.094,31.154,.110,56.188,0),(31.154,31.206,.119,56.171,5),
+         (31.206,31.306,.123,56.160,1),(31.306,31.348,.126,56.158,3),(31.348,31.455,.144,56.147,0)]
+   for a,d,w,y,k in spec:b.append(box(u-w,u+w,y,56.319,a,d,k))
+   for i in range(7):
+    a=29.305+i*.2545
+    b.append(box(u-.101,u+.101,56.197+(.005 if i%3==1 else 0),56.315,a+.004,a+.2545-.004,0 if i%3 else 1))
+   b.append(box(u-.101,u+.101,56.241,56.317,29.306,31.094,2))
+   for d in (-1,1):
+    b.append(box(u+d*.063-.015,u+d*.063+.015,56.166,56.200,29.318,31.077,5))
+  batch(nm+' paired keyed shellstone jambs',b)
+  K=[path_ring(c,0,pi,.976,1.099,.117,.212,56.244,56.319,2,42)]
+  for j in range(17):
+   u=(j+.045)*pi/17;v=(j+.955)*pi/17
+   K.append(path_ring(c,u,v,.978,1.095,.120,.210,56.116+(.009 if j%5==1 else 0),56.247,1 if j%4==1 else 0,8))
+  K.append(path_ring(c,0,pi,1.098,1.127,.215,.236,56.137,56.319,0,52))
+  K.append(path_ring(c,0,pi,.979,1.003,.123,.143,56.106,56.120,5,50))
+  batch(nm+' seventeen voussoirs and two carved reveals',K)
+  B=[]
+  for j in range(9):
+   u=(.10+j*.088)*pi;v=u+.063*pi
+   B.append(path_ring(c,u,v,1.031,1.061,.165,.187,56.103,56.120,3 if j not in (2,6) else 6,8))
+  fac=[(-.079,-.044),(.079,-.044),(.112,.026),(.087,.061),(-.085,.061),(-.112,.026)]
+  B.append(boss(c,31.578,fac,56.099,56.156,1))
+  if p==0:
+   u=[(cos(tau*j/16)*(.066 if j%2==0 else .026),sin(tau*j/16)*(.038 if j%2==0 else .019))for j in range(16)]
+   B.append(boss(c,31.586,u,56.081,56.100,4))
+  else:
+   for i in range(2):
+    pts=[(-.067,-.004),(-.030,.001),(.019,.029),(.063,.018),(.071,.008),(.019,.016),(-.024,-.013),(-.064,-.016)]
+    B.append(boss(c,31.563+i*.028,pts,56.082,56.101,3))
+  batch(nm+' inset glaze and distinct keystone',B)
+ # Footing plates under jambs, carefully behind the open approaches.
+ q=[]
+ for c in X:
+  for s in (-1,1):
+   u=c+s*.954;q.append(box(u-.137,u+.137,56.130,56.302,28.997,29.017,2))
+ batch('Four fitted footing stones at the corridor wall',q)
 def qa():
- obs=[o for o in S.objects if o.name.startswith(P)];assert len(obs)==13,len(obs)
- H=bvh(obs,R);seats=clear=crest=0;extent=[1e10,-1e10,1e10,-1e10]
- foreign=bvh([o for o in old if o.name.startswith(('S28 |','S175 |','S193 |','S199 |','S208 |','S412 |','S414 |','S421 |','S430 |','S444 |','S488 |'))],R)
- # Actual earlier tide basin, natural walk and forest bounds remain clear; no edits to sea or older terrain.
+ obs=[o for o in S.objects if o.name.startswith(P)];assert len(obs)==7,len(obs)
+ H=bvh(obs,R);seat=foot=clear=door=0
  for o in obs:
-  bm=bmesh.new();bm.from_mesh(o.data);assert bm.calc_volume(signed=True)>1.e-7 and all(e.is_manifold and e.is_contiguous for e in bm.edges),o.name;bm.free()
-  for i,v in enumerate(o.data.vertices):
-   x,y,zz=v.co;extent[0]=min(x,extent[0]);extent[1]=max(x,extent[1]);extent[2]=min(y,extent[2]);extent[3]=max(y,extent[3])
-   assert -184<x<-158.3 and -178.7<y<-149.7 and zz>-.8,(o.name,x,y,zz)
-   if 'slate tongue' in o.name and i>=len(o.data.vertices)//2 and i%11==0:
-    assert zz<z(x,y)-.44,(o.name,x,y,zz,z(x,y));seats+=1
- for C,amp,w in ((C1,2.49,2.66),(C2,1.94,1.95)):
-  for j in range(7,42):
-   x,y,H0,g=mold(C,j/49,0,amp,w)
-   p=H((x,y,23),(0,0,-1),29)
-   if C is C2 and abs(j/49-.49)<.064:
-    if abs(j/49-.49)<.024: assert p and p[0][2]<g-.07,(x,y,p,g)
-    continue
-   assert p and p[0][2]>g+.65,(x,y,p,g)
-   q=foreign((x,y,23),(0,0,-1),29);assert not q or q[0][2]<g+.07,(x,y,q,g)
-   crest+=1
- for a,b,c,d in ((-159.51,-146.65,-174.05,-164.0),(-166,-151,-146.0,-139.0),(-184,-158.5,-180.9,-178.7),(-164.2,-157,-181.8,-176.8)):
-  for i in range(19):
-   for j in range(21):
-    p=(a+(b-a)*i/18,c+(d-c)*j/20,22)
-    assert not H(p,(0,0,-1),28),p;clear+=1
- # Sample the empty wash between corresponding ridge centre cuts, not an artificial ditch.
- wash=0
- for i in range(10,42):
-  t=i/50;p=cat(C1,t)*.47+cat(C2,t)*.53
-  for d in (-.38,0,.38):
-   q=(p.x+d,p.y,22)
-   assert not H(q,(0,0,-1),28),q;wash+=1
- assert seats>=460
- return dict(stage='S500',continuous_slate_tongues=2,storm_shingle_apron=1,closed_batches=len(obs),terrain_seating_probes=seats,visible_crest_probes=crest,water_path_slope_clearance_probes=clear,open_wash_probes=wash,extent=[round(v,3)for v in extent],old_mesh_digest=digest())
+  bm=bmesh.new();bm.from_mesh(o.data);assert bm.calc_volume(signed=True)>1.e-8 and all(e.is_manifold and e.is_contiguous for e in bm.edges),o.name;bm.free()
+  for v in o.data.vertices:
+   x,y,z=v.co;assert 21.66<x<30.34 and 56.079<y<56.322 and 28.994<z<31.95,(o.name,x,y,z)
+   if y>56.299 and z>29.03:
+    g=walls((x,56.115,z),(0,1,0),.25);assert g and 56.294<g[0][1]<56.308,(o.name,x,y,z,g);seat+=1
+   if z<28.999:
+    g=floor((x,y,29.091),(0,0,-1),.11);assert g and abs(g[0][2]-29.)<.002,(o.name,x,y,z,g);foot+=1
+ for x in X:
+  for j in range(26):
+   x0=x-.799+j*1.598/25
+   for k in range(27):
+    z=29.015+k*(2.426/26)
+    p=(x0,55.85,z)
+    assert not H(p,(0,1,0),.77),p
+    door+=1
+ for x0,x1,y0,y1 in [(21.45,30.55,54.01,56.074),(25.93,27.98,55.60,56.30)]:
+  for i in range(53):
+   for j in range(15):
+    p=(x0+(x1-x0)*i/52,y0+(y1-y0)*j/14,32.02)
+    assert not H(p,(0,0,-1),3.02),p;clear+=1
+ assert seat>=350 and foot==16,(seat,foot)
+ return dict(stage='S501',linked_north_crosshall_portals=2,closed_mesh_batches=len(obs),tested_original_opening_m=[1.598,2.426],verified_unobstructed_aisle_width_m=2.064,
+   old_masonry_bearings=seat,original_floor_seats=foot,door_clearance_rays=door,aisle_bay_clearance_rays=clear,old_mesh_digest=digest())
 d=digest()
 if not verify:build();bpy.context.view_layer.update()
 q=qa();assert d==q['old_mesh_digest']
 if not verify:
- S['S500 Southwest tide shelves']='Two bank-seated folded slate shelves with a fractured outer neck, six broken quartz lenses, four moss cushions and a taper of storm shingle. The older tide bowl and approaches remain, with an open natural wash between shelves.'
+ S['S501 Guest crosshall portals']='Two wall-keyed segmental shellstone portals bring the north guest crosshall together around its existing waiting bay. Two existing openings, door leaves, old arch ceiling and bench are retained.'
  bpy.context.preferences.filepaths.save_version=0;bpy.ops.wm.save_as_mainfile(filepath=str(out),compress=True)
 out.with_suffix('.json').write_text(json.dumps(q,indent=2)+'\n')
