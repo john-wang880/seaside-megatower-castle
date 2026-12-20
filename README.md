@@ -1,4 +1,2 @@
-# S498 · Two tide herons on the eastern rock bench
-Two cream and slate waterbirds occupy separate rock seats. One looks out with raised head; the other holds its neck low above the rock edge. Long segmented tarsi, traced toes, folded feathers, pale crests and ochre bills show at close range. Their poses are static. Existing rock, strand wrack, two rock pools, and the sea stay unchanged.
-
-Reopened checks sample each modeled foot against the original stone, closed components, clear pools, and hard geometry agreement outside the additions. The before and after previews share an orthographic camera. Restore with `python restore.py <exact S497 candidate.blend> <empty output directory>` and verify with Blender 5.2.3.
+# S499 | Copper balance at the pantry receiving pocket
+A small pegged-bronze beam, two hammered copper pans tied with braided flax, and five marked iron weights make the original folding ledge a place to count, weigh and check goods sent to the kitchen. A removable tidewood tray keeps the weights at the end of the ledge. The old S117 vault, S211 lantern, S283 folding ledge, S420 cabinet and all older objects remain intact. The matched views isolate the existing pocket and S499 fittings. Audits check each closed mesh, ledge seating, and empty approach/hinge/working strips; the original geometry digest is preserved.

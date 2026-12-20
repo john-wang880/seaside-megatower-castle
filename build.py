@@ -1,9 +1,9 @@
-"""S498 meadow contour tools."""
+"""S499 meadow contour tools."""
 import bpy,bmesh,sys,math,array,struct,hashlib,json
 from pathlib import Path
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-S=bpy.context.scene;P='S498 | '
+S=bpy.context.scene;P='S499 | '
 
 def digest():
  h=hashlib.sha256()
@@ -34,175 +34,107 @@ def bvh(objs,bounds):
   q,_,i,_=T.ray_cast(Vector(p),Vector(d),s)
   return (tuple(round(v,6) for v in q),n[i]) if q else None
  return hit
-from math import sin,cos,pi,tau,sqrt
+from math import sin,cos,tau
+R=((22.5,24.03),(39.40,41.12),(29.55,30.98))
+A=Vector; X=23.520;Y=40.344;Z=29.944
 out=Path(sys.argv[sys.argv.index('--')+1]);verify='verify' in sys.argv
-R=((109,122),(10,25),(-2.5,6.5))
 old=[o for o in S.objects if not o.name.startswith(P)]
-rock=[o for o in old if o.name.startswith(('V008 | coastal rock','S449 |','S363 |')) and not any(w in o.name.lower()for w in ('surface','water','pool','tide fill','foam'))]
-G=bvh(rock,R)
-W=bvh([o for o in old if o.name.startswith('S250 |') and any(w in o.name.lower()for w in ('water','pool'))],R)
-def P3(x,y,z):return Vector((x,y,z))
-def ground(x,y):
- a=G((x,y,6),(0,0,-1),9)
- assert a,(x,y)
- return a[0][2]
-def curve(p,steps=9):
- a=[p[0]]+p+[p[-1]];r=[]
- for j in range(len(p)-1):
-  x,y,z,w=a[j:j+4]
-  for i in range(steps):
-   t=i/steps
-   r.append(.5*((2*y)+(-x+z)*t+(2*x-5*y+4*z-w)*t*t+(-x+3*y-3*z+w)*t*t*t))
- return r+[p[-1]]
-def mats():
- M=[]
- for n,c,r in [('Shell-white contour feather',(.765,.754,.653),.79),('Warm neck and shoulder',(.704,.688,.575),.81),('Blue-grey tertial',(.488,.568,.585),.82),('Pale silver primary vane',(.645,.702,.706),.77),('Pale cream feather barb',(.826,.806,.706),.81),('Ochre mandible',(.696,.462,.182),.64),('Dusky tip and eyelid',(.232,.226,.145),.73),('Brown slate tarsus',(.323,.291,.195),.79),('Dark olive claws',(.151,.160,.115),.75),('Bronze-yellow iris',(.727,.534,.202),.55),('Gloss black pupil',(.020,.028,.026),.36),('Slate shadow plume',(.386,.439,.435),.79)]:
-  m=bpy.data.materials.new(P+n);m.diffuse_color=(*c,1);m.use_nodes=True
-  T=m.node_tree;bs=T.nodes.get('Principled BSDF');bs.inputs['Roughness'].default_value=r
-  q=T.nodes.new('ShaderNodeTexCoord');n=T.nodes.new('ShaderNodeTexNoise');n.inputs['Scale'].default_value=42;n.inputs['Detail'].default_value=2.5
-  ram=T.nodes.new('ShaderNodeValToRGB')
-  for e,v in zip(ram.color_ramp.elements,(.86,1.12)):e.color=(*(x*v for x in c),1)
-  T.links.new(q.outputs['Object'],n.inputs['Vector']);T.links.new(n.outputs['Fac'],ram.inputs[0]);T.links.new(ram.outputs[0],bs.inputs['Base Color']);M.append(m)
- return M
-class Mesh:
- def __init__(self):self.V=[];self.F=[];self.K=[]
- def loft(self,n,coef,end):
-  N=len(n[0]);q=len(n);o=len(self.V);self.V.extend(sum(n,[]))
-  self.F.append(tuple(o+i for i in reversed(range(N))));self.K.append(end[0])
-  for j in range(q-1):
-   for i in range(N):
-    k=(i+1)%N;f=(o+j*N+i,o+j*N+k,o+(j+1)*N+k,o+(j+1)*N+i)
-    self.F.append(f);self.K.append(coef(j,i) if callable(coef) else coef)
-  self.F.append(tuple(o+(q-1)*N+i for i in range(N)));self.K.append(end[1])
- def tube(self,pts,R,m,N=17,U=Vector((0,1,0)),asp=1):
-  rings=[]
-  for i,p in enumerate(pts):
-   q=(pts[min(i+1,len(pts)-1)]-pts[max(i-1,0)]).normalized()
-   f=q.cross(U).normalized();v=q.cross(f)
-   a,b=R[i] if isinstance(R[i],tuple) else (R[i]*asp,R[i])
-   rings.append([p+f*a*cos(tau*k/N)+v*b*sin(tau*k/N)for k in range(N)])
-  self.loft(rings,m,(m,m) if isinstance(m,int) else (m(0,0),m(len(pts)-2,0)))
- def egg(self,p,a,b,c,ax,ay,az,m,N=28,J=16,power=1.0):
-  rings=[]
-  for s in range(J+1):
-   w=-.999+.001998/J*s*1000
-   R=max(.012,(1-w*w))**(.5*power)
-   z=p+a*ax*w
-   rings.append([z+b*(ay*R*cos(tau*k/N))+c*(az*R*sin(tau*k/N))for k in range(N)])
-  self.loft(rings,m,(m,m)if isinstance(m,int) else (m(0,0),m(J-1,0)))
- def export(self,n,C,M):
-  me=bpy.data.meshes.new(P+n);me.from_pydata(self.V,[],self.F)
-  for m in M:me.materials.append(m)
-  for f,k in zip(me.polygons,self.K):f.material_index=k
-  bm=bmesh.new();bm.from_mesh(me);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(me);bm.free()
-  o=bpy.data.objects.new(P+n,me);C.objects.link(o);return o
-sites=[(113.58,17.86,1.66,1.08),(116.11,20.41,-1.05,.96)]
-def base(j):
- x,y,angle,m=sites[j];Y=P3(-sin(angle),cos(angle),0);E=P3(cos(angle),sin(angle),0);Z=P3(0,0,1)
- center=P3(x,y,0)
- def p(x,y,z):return center+m*(x*E+y*Y+z*Z)
- ankle=[p(-.078,.091,0),p(.086,-.089,0)]
- ground0=max(ground(a.x,a.y)for a in ankle)
- center.z=ground0
- return p,E,Y,Z,ankle,m,ground0
-def feet(j):
- p,E,Y,Z,ankle,m,z=base(j)
- A=[]
- for k,g in enumerate(ankle):
-  d=[(.13,-.058),(.152,.003),(.118,.056),(-.064,.024 if k==0 else -.024)]
-  for u,v in d:
-   L=[]
-   for i in range(9):
-    f=i/8;pt=g+(E*u+Y*v)*m*f+Y*(.008*sin(pi*f)*m)
-    h=ground(pt.x,pt.y)
-    L.append(P3(pt.x,pt.y,h+.009+.003*sin(pi*f)))
-   A.append(L)
- return A
+G=bvh([o for o in old if o.name.startswith('S283 |')],R)
+def xyz(x,y,z):return A((X+x,Y+y,Z+z))
+def lat(x,y,prof,n=32,sq=1,yr=1):
+ def p(t):return math.copysign(abs(t)**sq,t)
+ return [[xyz(x+r*p(cos(tau*i/n)),y+r*yr*p(sin(tau*i/n)),z)for i in range(n)]for z,r in prof]
+def tube(pts,rad,N=10):
+ rings=[]
+ for i,p in enumerate(pts):
+  t=(pts[min(i+1,len(pts)-1)]-pts[max(i-1,0)]).normalized()
+  u=t.cross(A((0,0,1)) if abs(t.z)<.91 else A((0,1,0))).normalized();v=t.cross(u)
+  rings.append([p+rad[i]*(u*cos(tau*j/N)+v*sin(tau*j/N)) for j in range(N)])
+ return rings
 def build():
- C=bpy.data.collections.new(P+'Two coastal herons on the east rock bench');S.collection.children.link(C);M=mats()
- for j in range(2):
-  p,E,Y,Z,ankle,m,z=base(j);N=('Watchful high heron','Low heron above the ripple')[j]
-  torso=Mesh();wing=Mesh();head=Mesh();legs=Mesh()
-  a=(E+Z*.25).normalized();up=a.cross(Y).normalized()
-  torso.egg(p(-.045,0,.729 if j==0 else .688),a,Y,up,.325*m,.140*m,.194*m,lambda k,q:1 if q in range(15,22) else 0)
-  torso.egg(p(.145,0,.787 if j==0 else .721),a,Y,up,.187*m,.116*m,.143*m,1,24,13)
-  for s in (-1,1):
-   for k in range(8):
-    v=k/7
-    P0=p(.052-v*.061,s*(.101+.014*v),.795-.109*v-(.024 if j else 0))
-    P1=p(-.329-.064*sin(pi*v*.78),s*(.048+.055*v),.651-.063*v-(.024 if j else 0))
-    n=(P0-P1).normalized();d=n.cross(Y).normalized()
-    wing.egg((P1+P0)*.5,n,Y,d,(P0-P1).length*.54,.0175*m,.0428*m,2 if k>4 else 3,16,13,.67)
-   for k in range(6):
-    v=k/5
-    Q=p(.042-v*.215,s*(.129+.011*sin(pi*v)*m),.801-.024*v-(.026 if j else 0))
-    n=(E+Z*.26).normalized();d=n.cross(Y).normalized()
-    wing.egg(Q,n,Y,d,.086*m,.0171*m,.055*m,4 if k<2 else 3,22,12,.78)
-  for k in range(5):
-   v=k-2;u=(E+Z*.24+Y*v*.05).normalized();t=u.cross(Y).normalized()
-   wing.egg(p(-.352,.027*v,.663-(.026 if j else 0)),u,Y,t,.186*m,.024*m,.0205*m,2 if k in (0,4) else 11,18,13,.74)
-  neck0=[(.092,0,.812),(.211,0,.925),(.184,0,1.036),(.112,-.003,1.155),(.148,-.007,1.258),(.274,-.007,1.290)] if j==0 else [
-        (.088,0,.768),(.232,0,.842),(.345,0,.816),(.441,-.011,.710),(.528,-.021,.652),(.583,-.025,.635)]
-  neck=curve([p(*q)for q in neck0])
-  L=len(neck)-1
-  rr=[m*(.110*exp(-i/L*3.95)+.034+.009*cos(i/L*5.4))for i in range(L+1)]
-  head.tube(neck,rr,lambda i,k:0 if k>8 else 1,25,Y,.94)
-  top=(E+Z*(.065 if j==0 else -.36)).normalized();up=top.cross(Y).normalized()
-  cen=p(*neck0[-1]);cen+=top*.034*m
-  head.egg(cen,top,Y,up,.126*m,.059*m,.065*m,0,27,15)
-  q=cen+top*.083*m-up*.021*m
-  head.tube([q+top*f*m for f in (0,.066,.157,.214,.251)],[r*m for r in (.031,.021,.013,.0072,.0017)],lambda i,k:5 if i<3 else 6,15,Y,.85)
-  head.tube([q+top*(f*m)-up*.0028*m for f in (.050,.124,.195,.244)],[.0025*m]*4,6,9,Y)
-  for s in (-1,1):
-   o=cen+top*.044*m+Y*(s*.0545*m)+up*.014*m
-   head.egg(o,top,Y,up,.0215*m,.0105*m,.0174*m,6,20,11)
-   head.egg(o+Y*(s*.0060*m),top,Y,up,.0135*m,.0062*m,.0134*m,9,22,11)
-   head.egg(o+Y*(s*.0105*m)+top*.0022*m,top,Y,up,.006*m,.0034*m,.0065*m,10,16,9)
-  for i in range(3):
-   D=i-1
-   st=cen-top*.079*m+Y*(D*.025*m)+up*.034*m
-   pts=curve([st,st-top*.076*m+up*.009*m,st-top*.155*m-up*.021*m+Y*(D*.009*m),st-top*(.201-.023*i)*m-up*.035*m])
-   head.tube(pts,[m*(.008*(1-i/(len(pts)-1))+.0013) for i in range(len(pts))],4,9,Y)
-  for k,g in enumerate(ankle):
-   g=P3(g.x,g.y,ground(g.x,g.y)+.011)
-   a0=p(.041 if k==0 else -.042,.063 if k==0 else -.071,.618 if j==0 else .593)
-   a1=p(-.087 if k==0 else -.011,.078 if k==0 else -.088,.368 if j==0 else .344)
-   a2=g+Z*(.139 if k==0 else .109)*m
-   legs.tube(curve([a0,a1,a2,g],7),[m*(.0105+.013*(1-s/21)**3)for s in range(22)],7,13,Y)
-   # Four tapering toes settle individually on the old stone.
-   for i,L in enumerate(feet(j)[4*k:4*k+4]):
-    legs.tube(L,[m*(.0093-.0056*v/8)for v in range(9)],lambda a,b:7 if a<7 else 8,9,Y)
-  for key,Q in [('closed body and shoulder',torso),('folded layered flight feathers',wing),('sculpted S-neck and head',head),('four-toed feet and long tarsi',legs)]:
-   Q.export(f'{N} | {key}',C,M)
+ C=bpy.data.collections.new(P+'Pantry loading pocket balance');S.collection.children.link(C);M=[]
+ for n,rgb,rgh,metal in [
+ ('Oiled dark oak',(.235,.116,.049),.58,0),('Old bronze',(.40,.206,.099),.54,.68),
+ ('Worn copper',(.68,.316,.148),.39,.67),('Burnished rim',(.79,.49,.25),.29,.72),
+ ('Muted verdigris',(.167,.371,.298),.58,.26),('Black iron weights',(.164,.16,.148),.62,.71),
+ ('Bone inventory studs',(.775,.664,.447),.49,0),('Braided flax',(.49,.342,.166),.89,0)]:
+  m=bpy.data.materials.new(P+n);m.diffuse_color=(*rgb,1);m.use_nodes=True;k=m.node_tree;s=k.nodes.get('Principled BSDF')
+  s.inputs['Metallic'].default_value=metal;s.inputs['Roughness'].default_value=rgh
+  t=k.nodes.new('ShaderNodeTexNoise');t.inputs['Scale'].default_value=62 if metal else 29;t.inputs['Detail'].default_value=2.4
+  v=k.nodes.new('ShaderNodeValToRGB')
+  for e,f in zip(v.color_ramp.elements,(.63,1.17)):e.color=(*(q*f for q in rgb),1)
+  bump=k.nodes.new('ShaderNodeBump');bump.inputs['Strength'].default_value=.19;bump.inputs['Distance'].default_value=.003
+  k.links.new(t.outputs['Fac'],v.inputs[0]);k.links.new(v.outputs[0],s.inputs['Base Color']);k.links.new(t.outputs['Fac'],bump.inputs['Height']);k.links.new(bump.outputs[0],s.inputs['Normal']);M.append(m)
+ def batch(n,parts):
+  V=[];F=[];K=[]
+  for rings,c in parts:
+   N=len(rings[0]);q=len(rings);o=len(V);V.extend(sum(rings,[]))
+   if isinstance(c,int):c=[c]*q
+   F.append(tuple(o+i for i in reversed(range(N))));K.append(c[0])
+   for j in range(q-1):
+    for i in range(N):
+     k=(i+1)%N;F.append((o+j*N+i,o+j*N+k,o+(j+1)*N+k,o+(j+1)*N+i));K.append(c[j])
+   F.append(tuple(o+(q-1)*N+i for i in range(N)));K.append(c[-1])
+  m=bpy.data.meshes.new(P+n);m.from_pydata(V,[],F)
+  for mat in M:m.materials.append(mat)
+  for f,k in zip(m.polygons,K):f.material_index=k
+  bm=bmesh.new();bm.from_mesh(m);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(m);bm.free()
+  obj=bpy.data.objects.new(P+n,m);C.objects.link(obj)
+ batch('Low octagonal wood plinth and old bronze mast',[
+  (lat(0,0,[(-.001,.151),(.012,.165),(.038,.166),(.054,.153),(.059,.141)],8,.75,1.23),[0,0,1,0,0]),
+  (lat(0,0,[(.056,.080),(.070,.088),(.088,.087),(.102,.063),(.116,.053),(.147,.045),(.182,.041),(.452,.023),(.511,.029),(.583,.026),(.628,.020)],26),[1,2,4,1,1,2,1,2,1,1,2])])
+ batch('Forged curved beam and pinned pivot',[
+  (tube([xyz(0,y,z) for y,z in [(-.278,.500),(-.234,.524),(-.166,.529),(-.083,.556),(0,.576),(.083,.555),(.166,.527),(.24,.513),(.278,.486)]],[.009,.014,.013,.014,.032,.014,.013,.012,.009]),[1,2,1,2,1,2,1,2,1]),
+  (tube([xyz(x,0,.577) for x in (-.045,-.034,.036,.045)],[.022,.026,.026,.020],20),[3,1,3,3]),
+  (lat(0,0,[(.626,.022),(.633,.031),(.645,.031),(.670,.014),(.683,.002)],24),[1,3,2,2,2]),
+  (tube([xyz(-.033,0,z)for z in (.581,.610,.643)],[.007,.006,.001],8),3)])
+ for ix,(y,k,h) in enumerate([(-.278,.500,.226),(.278,.486,.205)],1):
+  batch('Double wall hammered copper pan '+str(ix),[
+   (lat(0,y,[(h,.027),(h+.010,.058),(h+.027,.099),(h+.050,.121),(h+.062,.124),(h+.069,.120),(h+.068,.113),(h+.050,.112),(h+.035,.085),(h+.020,.042),(h+.016,.020)],52),[1,2,2,2,3,3,3,2,2,2,2]),
+   (lat(0,y,[(h-.006,.046),(h+.005,.058),(h+.015,.056)],31),[4,1,1])])
+  strips=[]
+  for rad in (.7,2.794,4.888):
+   u=cos(rad);v=sin(rad)
+   p=[xyz(.006*u,y+.006*v,k-.017),xyz(.034*u,y+.034*v,k-.090),xyz(.084*u,y+.084*v,h+.127),xyz(.120*u,y+.120*v,h+.063)]
+   strips.append((tube(p,[.006,.0049,.0044,.005],9),[3,7,7,1]))
+   strips.append((lat(.115*u,y+.115*v,[(h+.057,.010),(h+.066,.010),(h+.077,.006)],12),[1,3,1]))
+  strips.append((lat(0,y,[(k-.026,.016),(k-.014,.019),(k+.005,.014)],17),[1,3,1]))
+  batch('Suspended three flax cords and eyelets '+str(ix),strips)
+ # A separate shallow fitted tray of five weights on the intake side.
+ batch('Tidewood tray with inlaid counters',[
+  (lat(.003,-.575,[(-.001,.125),(.017,.138),(.038,.137),(.044,.133),(.045,.124),(.028,.121),(.024,.107)],12,.53,1.32),[0,1,0,1,0,0,0]),
+  (lat(-.076,-.574,[(.027,.024),(.030,.024),(.034,.021)],16),[0,6,6])])
+ W=[]
+ for i,(x,y,r,h) in enumerate(((.004,-.643,.040,.068),(.024,-.545,.033,.058),(-.023,-.702,.020,.040),(.045,-.604,.022,.043),(-.039,-.525,.024,.048))):
+  W.append((lat(x,y,[(.025,r*.9),(.032,r),(.039,r),(.025+h,r*.68),(.031+h,r*.62)],8,.92),[5,5,5,1,3]))
+  for j in range(1+i%3):W.append((lat(x,y-.011+j*.010,[(.030+h,.0030),(.032+h,.0034),(.034+h,.0024)],8),6))
+ batch('Five dressed iron weights with bone count marks',W)
 def qa():
  obs=[o for o in S.objects if o.name.startswith(P)];assert len(obs)==8,len(obs)
- H=bvh(obs,R);T=bvh([o for o in obs if 'four-toed feet' in o.name],R)
- root=clear=0
- for j in range(2):
-  for L in feet(j):
-   for J in (0,2,4,6,8):
-    p=L[J];g=ground(p.x,p.y)
-    q=T((p.x,p.y,g+.055),(0,0,-1),.063)
-    assert q and g+.002<q[0][2]<g+.048,(j,J,p,g,q)
-    wet=W((p.x,p.y,6),(0,0,-1),8);assert not wet or wet[0][2]<g-.03
-    root+=1
- for x1,x2,y1,y2 in ((110.55,112.18,16.00,17.62),(117.62,120.0,15.6,21.7),(114.65,115.02,17.21,19.01)):
-  for i in range(17):
-   for j in range(16):
-    x=x1+(x2-x1)*i/16;y=y1+(y2-y1)*j/15
-    assert not H((x,y,6),(0,0,-1),9),(x,y);clear+=1
+ H=bvh(obs,R);check=seat=0
+ other=bvh([o for o in old if not o.name.startswith('S283 |')],R)
  for o in obs:
-  bm=bmesh.new();bm.from_mesh(o.data);assert bm.calc_volume(signed=True)>1e-7 and all(e.is_manifold and e.is_contiguous for e in bm.edges),o.name;bm.free()
-  if 'feet' not in o.name:
-   for i,v in enumerate(o.data.vertices):
-    if i%11:continue
-    x,y,z=v.co;g=ground(x,y);assert z>g+.045,(o.name,x,y,z,g)
- return dict(stage='S498',closed_mesh_batches=len(obs),heron_figures=2,fitted_toe_probes=root,clear_water_and_bench_probes=clear,old_mesh_digest=digest())
-from math import exp
+  bm=bmesh.new();bm.from_mesh(o.data);assert bm.calc_volume(signed=True)>1.e-7 and all(e.is_manifold and e.is_contiguous for e in bm.edges),o.name;bm.free()
+  for v in o.data.vertices:
+   x,y,z=v.co
+   assert 23.348<x<23.75 and 39.57<y<40.77 and 29.940<z<30.63,(o.name,x,y,z)
+   if z<29.945:
+    hit=G((x,y,30.07),(0,0,-1),.15);assert hit and abs(hit[0][2]-Z)<.006,(o.name,x,y,z,hit);seat+=1
+ for x0,x1,y0,y1 in ((22.60,23.25,39.45,41.04),(23.30,23.77,40.79,40.94),(23.30,23.77,39.54,39.56)):
+  for i in range(20):
+   for j in range(18):
+    p=(x0+(x1-x0)*i/19,y0+(y1-y0)*j/17,30.98)
+    assert not H(p,(0,0,-1),1.43),p
+    check+=1
+ for y in (40.344-.278,40.344+.278):
+  p=(X,y,30.8);h=other(p,(0,0,-1),.849)
+  assert not h,(y,h)
+ assert seat>=20,seat
+ return dict(stage='S499',pantry_balance_pans=2,counted_weights=5,closed_mesh_batches=len(obs),ledge_seat_probes=seat,approach_hinge_and_work_edge_probes=check,old_mesh_digest=digest())
 d=digest()
 if not verify:build();bpy.context.view_layer.update()
-q=qa();assert q['old_mesh_digest']==d
+q=qa();assert d==q['old_mesh_digest']
 if not verify:
- S['S498 Eastern tide herons']='Two different heron silhouettes with ground-fitted toes, folded primaries, and naturally arched necks on the original rock bench. No changes to pool or sea.'
+ S['S499 Small pantry balance']='Two suspended copper pans, a pegged bronze beam and five hand marked weights on the existing S283 folding ledge. Old kitchen, ledge and approaches retained.'
  bpy.context.preferences.filepaths.save_version=0;bpy.ops.wm.save_as_mainfile(filepath=str(out),compress=True)
 out.with_suffix('.json').write_text(json.dumps(q,indent=2)+'\n')
