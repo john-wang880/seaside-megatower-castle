@@ -2,9 +2,13 @@
   "base_commit": "ed518f0b3327b8c56d93f789cf921a461a91ba5e",
   "base_native_sha256": "089c35d0b3c80aa94726e012707af86b2e26beb0d1dbb01de246fff53b0c526e",
   "base_raw_sha256": "04c487be630fb9ad860a70a6681371dabaa176ad8657c07ff2b817923cf97058",
+  "cold_blender_geometry_verified": true,
+  "cold_native_and_standalone_exact": true,
+  "cold_preview_pixel_exact": true,
   "delta_archive_bytes": 3912113,
   "delta_archive_sha256": "06c719e7079569aee0a1cc27ca2abfd6c504dc63e6bf9baafd5e20da8b3096c9",
   "native_sha256": "053a1e155b6f374d1e5b8fded3fab958d016195ba030a5f0414e2f8b411ff574",
+  "old_geometry_unchanged": true,
   "parts": [
     {
       "bytes": 275000,
@@ -97,9 +101,12 @@
       "sha256": "99c9efbb0589fc8707c65f44db283d4fb4df32cca597dbe3c1e81f36c2caac9e"
     }
   ],
+  "privacy_and_matched_previews_passed": true,
   "raw_sha256": "b64367137467babc9e6fc4f4657f07b5f7a798ee6afc6154e794abe748edc490",
   "stage": "S509",
+  "staging_commit": "c2f1a8e33aa8fbca62dc1170944d12692ce4f7a8",
+  "staging_paths_byte_exact": true,
   "standalone_sha256": "e1c54739aa4dc3c00bd1220a84751dd865f54bcae1c6252e2902b3580b7470fa",
-  "status": "INCOMPLETE",
+  "status": "COMPLETE",
   "transport": "canonical_zstd_delta_v1_zip"
 }
