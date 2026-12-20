@@ -1,4 +1,4 @@
-# S496 · The split stone gate of the far west headland
-A weathered stone arch sits on the lower bench beyond the western ridge. A broad landward shoulder and a narrower seaward toe retain the old rock shapes, with split bedding, short pale quartz lenses and streaks of ochre between them. The modeled opening remains real and unfilled. No coastal path, water or original rock is displaced.
+# S497 · A score left open beside the family harp
+An oiled tidewood lectern stands between the original instrument and the window-side fern ledge. An indigo linen book lies open beneath the brass clips, with hand-modeled staves and original decorative notation. A separate three-footed stool with russet leather upholstery makes the corner feel played in. The harp, strings, old shelf and settee remain exactly as they were.
 
-The paired views share an orthographic camera. Reopened checks cover embedded end faces, clearance under the crown and past the water margin, closed bodies and equality of the old scene geometry. Restore with `python restore.py <exact S495 candidate.blend> <empty output directory>` and verify in Blender 5.2.3.
+Reopened tests check floor seats, closed bodies and clearance around the existing instrument, shelf, window seat and approach. Paired orthographic witness views use the same settings. Restore with `python restore.py <exact S496 candidate.blend> <empty output directory>` and verify with Blender 5.2.3.

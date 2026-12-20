@@ -1,9 +1,9 @@
-"""S496 meadow contour tools."""
+"""S497 meadow contour tools."""
 import bpy,bmesh,sys,math,array,struct,hashlib,json
 from pathlib import Path
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-S=bpy.context.scene;P='S496 | '
+S=bpy.context.scene;P='S497 | '
 
 def digest():
  h=hashlib.sha256()
@@ -34,115 +34,151 @@ def bvh(objs,bounds):
   q,_,i,_=T.ray_cast(Vector(p),Vector(d),s)
   return (tuple(round(v,6) for v in q),n[i]) if q else None
  return hit
-from math import sin,cos,pi,tau,exp,sqrt
-from random import Random
+from math import cos,sin,pi,tau,sqrt
 out=Path(sys.argv[sys.argv.index('--')+1]);verify='verify' in sys.argv
-R=((-276.7,-259),(-37,-17),(1,24))
+R=((12.60,15.80),(42.10,44.25),(28.9,31.25))
 old=[o for o in S.objects if not o.name.startswith(P)]
-G=bvh([o for o in old if o.name.startswith('V002 | western headland')],R)
-def ground(x,y):
- q=G((x,y,23.9),(0,0,-1),24)
- assert q,(x,y);return q[0][2]
-B0=Vector((1,0,0))
-def path(t):
- u=sin(pi*t)
- x=-267.45+1.16*t-.66*u+.29*sin(2*pi*t)*u
- y=-32.6+11.08*t+.51*max(0,u)*sin(3.2*pi*t)
- n=ground(-267.45,-32.6);s=ground(-266.29,-21.52)
- z=n+(s-n)*t-1.75+6.91*u**.74+.75*sin(2.25*pi*t)*u-.23*exp(-((t-.72)/.07)**2)
- return Vector((x,y,z))
-def cross(n,i,N=129,K=48):
- t=n/(N-1)
- P=path(t);v=(path(min(t+.002,1))-path(max(t-.002,0))).normalized()
- b=(B0-v*B0.dot(v)).normalized();d=b.cross(v).normalized()
- f=tau*i/K;u=sin(pi*t)
- lob=1+.12*sin(5*f+.42)+.115*cos(3*f+3.6*t)+.042*sin(9*f-2.6*t)+.023*sin(17*f+11*t)
- slit=.16*exp(-((t-.36+.014*sin(f-1))/.013)**2)+.13*exp(-((t-.64+.014*cos(2*f))/.019)**2)
- q=(lob-slit)
- rx=1.47-.38*u+.44*exp(-((t-.133)/.205)**2)+.28*sin(2.24*pi*t+.1)*u
- ry=1.53-.20*u+.46*exp(-((t-.118)/.17)**2)+.19*sin(4.19*pi*t+.3)*u
- p=P+q*(b*cos(f)*rx+d*sin(f)*ry)
- p.x+=.050*cos(14*f+t*91)+.072*sin(40*t+4*f)
- p.z+=.071*sin(48*t+6*f)+.034*cos(67*t-11*f)
- return p
-def mesh(n,V,F,M,C,j):
- me=bpy.data.meshes.new(P+n);me.from_pydata(V,[],F)
- for m in M:me.materials.append(m)
- for p,k in zip(me.polygons,j):p.material_index=k
- bm=bmesh.new();bm.from_mesh(me);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(me);bm.free();o=bpy.data.objects.new(P+n,me);C.objects.link(o)
+G=bvh([o for o in old if o.name.startswith(('S89 | family sitting room floor border','S89 | north wing continuous floor'))],R)
+C0=Vector((15.035,42.747,29.008));ST=Vector((14.192,43.46,29.008))
+def A(x,y,z):return Vector((x,y,z))
+def score(x,h,d=0):
+ return C0+A(x,.151-.57*h+d,1.058+.83*h+.58*d)
 def build():
- C=bpy.data.collections.new(P+'Western stone gate on the tidal bench');S.collection.children.link(C);M=[]
- for i,(n,rgb,rough) in enumerate([
-  ('Tideworn charcoal greywacke',(.245,.263,.247),.91),('Green-grey stratified slate',(.285,.311,.276),.90),('Light riven bedding',(.332,.351,.306),.89),
-  ('Dark eroded joint',(.221,.246,.224),.93),('Ochre iron staining',(.338,.298,.235),.91),('Quartz line fragments',(.432,.407,.341),.85),
-  ('Salt scabs and old mica',(.337,.360,.340),.91),('Windward olive lichen',(.344,.370,.262),.95),('Rear dry bedrock',(.288,.303,.258),.92)]):
-  m=bpy.data.materials.new(P+n);m.diffuse_color=(*rgb,1);m.use_nodes=True
-  T=m.node_tree;S0=T.nodes.get('Principled BSDF');S0.inputs['Roughness'].default_value=rough
-  co=T.nodes.new('ShaderNodeTexCoord');n=T.nodes.new('ShaderNodeTexNoise');n.inputs['Scale'].default_value=6.35;n.inputs['Detail'].default_value=5.1
-  ramp=T.nodes.new('ShaderNodeValToRGB')
-  for e,k in zip(ramp.color_ramp.elements,(.66,1.21)):e.position=(.12 if k<1 else .88);e.color=(*(v*k for v in rgb),1)
-  b=T.nodes.new('ShaderNodeBump');b.inputs['Strength'].default_value=.32;b.inputs['Distance'].default_value=.076
-  T.links.new(co.outputs['Object'],n.inputs['Vector']);T.links.new(n.outputs['Fac'],ramp.inputs[0]);T.links.new(n.outputs['Fac'],b.inputs['Height']);T.links.new(ramp.outputs[0],S0.inputs['Base Color']);T.links.new(b.outputs[0],S0.inputs['Normal']);M.append(m)
- N=129;K=48;V=[cross(n,i,N,K) for n in range(N) for i in range(K)];F=[tuple(reversed(range(K)))];m=[0]
- for n in range(N-1):
-  for i in range(K):
-   a=n*K;k=(i+1)%K;f=(a+i,a+k,a+k+K,a+i+K);F.append(f)
-   q=cos(tau*(i+.5)/K);P1=sum((V[j] for j in f),Vector())*.25
-   x,y,z=P1
-   lay=(z*.82+(y+27)*.245+(x+268)*.648+.077*cos(1.6*y+.58*z)+.035*cos(3.85*y-2.4*z))%.88
-   p=cos(.62*y+z*.88)*sin(.73*y-x*1.02)+.40*sin(x*.95+z*1.2)
-   if lay<.084:k=3
-   elif lay<.141:k=5 if p>.65 else 2
-   elif lay<.40:k=2 if p>.20 else 1
-   elif lay<.47:k=4 if p>.11 else 0
-   elif lay<.65:k=0 if q<.2 else 8
-   else:k=(7 if p>.73 else 6 if p<-.78 else 1)
-   m.append(k)
- F.append(tuple((N-1)*K+i for i in range(K)));m.append(8)
- mesh('Continuous bedded arch, split crown and two roots',V,F,M,C,m)
- for j,(X,Y,w,l,a,hh) in enumerate([(-268.95,-32.4,1.43,2.32,-.31,1.37),(-265.1,-22.0,1.62,2.95,.59,1.63),(-269.75,-30.84,.84,1.04,.24,.74),(-268.82,-21.05,1.03,1.41,.59,1.04)]):
-  U=Vector((cos(a),sin(a),0));W=Vector((-sin(a),cos(a),0));V=[];F=[];K=[];J=34;L=17
-  for s in (1.,.95,.68,.37,.13):
-   for k in range(J):
-    f=tau*k/J;p=Vector((X,Y,0))+(U*(w*cos(f))+W*(l*sin(f)))*s*(1+.13*cos(3*f+j)+.083*sin(5*f+j)+.039*cos(7*f))
-    g=ground(p.x,p.y)
-    p.z=g+(-.48 if s==1. else (1-s)**.58*hh*(.9+.14*cos(f+j)+.07*sin(8*f))-.005)
-    V.append(p)
-  F=[tuple(reversed(range(J)))];K=[0]
-  for i in range(4):
-   for k in range(J):
-    a=i*J;b=(k+1)%J;F.append((a+k,a+b,a+b+J,a+k+J))
-    K.append([0,1,2,8][((k+3*j)//10+i//2)%4])
-  F.append(tuple(4*J+i for i in range(J)));K.append(1)
-  mesh(f'Riven ground root skirt {j+1}',V,F,M,C,K)
+ C=bpy.data.collections.new(P+'Tidewood stand and spare seat near the family harp');S.collection.children.link(C);M=[]
+ for n,rgb,rgh,metal in [
+  ('Smoked oak soundwood',(.29,.163,.082),.61,0),('Dark oil-rubbed oak',(.192,.099,.046),.55,0),('Old brass and binding',(.60,.40,.168),.38,.67),
+  ('Smoothed parchment',(.779,.655,.428),.77,0),('Thin white-gold page edges',(.841,.755,.552),.81,0),('Notation ink',(.104,.094,.072),.70,0),
+  ('Russet leather seat',(.396,.176,.109),.66,0),('Seagreen faience',(.149,.404,.367),.41,0),('Dyed flax slip',(.307,.224,.316),.84,0),('Light bone tooling',(.680,.563,.361),.73,0)]:
+  ma=bpy.data.materials.new(P+n);ma.diffuse_color=(*rgb,1);ma.use_nodes=True
+  T=ma.node_tree;s=T.nodes.get('Principled BSDF');s.inputs['Roughness'].default_value=rgh;s.inputs['Metallic'].default_value=metal
+  c=T.nodes.new('ShaderNodeTexCoord');t=T.nodes.new('ShaderNodeTexNoise');t.inputs['Scale'].default_value=19;t.inputs['Detail'].default_value=3.2
+  k=T.nodes.new('ShaderNodeVectorMath');k.operation='MULTIPLY';k.inputs[1].default_value=(4.0,10.0,2.0) if 'oak' in n else (7,7,7)
+  v=T.nodes.new('ShaderNodeValToRGB')
+  for e,f in zip(v.color_ramp.elements,(.74,1.18)):e.color=(*(q*f for q in rgb),1)
+  bump=T.nodes.new('ShaderNodeBump');bump.inputs['Strength'].default_value=.24;bump.inputs['Distance'].default_value=.004
+  T.links.new(c.outputs['Object'],k.inputs[0]);T.links.new(k.outputs[0],t.inputs['Vector']);T.links.new(t.outputs['Fac'],v.inputs[0])
+  T.links.new(v.outputs[0],s.inputs['Base Color']);T.links.new(t.outputs['Fac'],bump.inputs['Height']);T.links.new(bump.outputs[0],s.inputs['Normal']);M.append(ma)
+ def geo(n,V,F,K):
+  m=bpy.data.meshes.new(P+n);m.from_pydata(V,[],F)
+  for ma in M:m.materials.append(ma)
+  for f,k in zip(m.polygons,K):f.material_index=k
+  bm=bmesh.new();bm.from_mesh(m);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(m);bm.free()
+  ob=bpy.data.objects.new(P+n,m);C.objects.link(ob)
+ def batch(n,spec):
+  V=[];F=[];K=[]
+  for rings,co in spec:
+   N=len(rings[0]);q=len(rings);o=len(V);V.extend(sum(rings,[]))
+   if not isinstance(co,list):co=[co]*q
+   F.append(tuple(o+i for i in reversed(range(N))));K.append(co[0])
+   for j in range(q-1):
+    for i in range(N):
+     k=(i+1)%N;F.append((o+j*N+i,o+j*N+k,o+(j+1)*N+k,o+(j+1)*N+i));K.append(co[j])
+   F.append(tuple(o+(q-1)*N+i for i in range(N)));K.append(co[-1])
+  geo(n,V,F,K)
+ def tube(pts,radii,U=10):
+  rings=[]
+  for i,p in enumerate(pts):
+   q=(pts[min(i+1,len(pts)-1)]-pts[max(i-1,0)]).normalized()
+   u=q.cross(A(0,1,0)if abs(q.y)<.92 else A(0,0,1)).normalized();v=q.cross(u)
+   rings.append([p+radii[i]*(u*cos(tau*j/U)+v*sin(tau*j/U))for j in range(U)])
+  return rings
+ def round_low(c,p,N=40,sq=1.):
+  return [[c+A(rx*(abs(cos(tau*i/N))**sq)*(1 if cos(tau*i/N)>=0 else -1),ry*(abs(sin(tau*i/N))**sq)*(1 if sin(tau*i/N)>=0 else -1),z) for i in range(N)]for z,rx,ry in p]
+ # Broad underside feet and tapered tidewood shank.
+ batch('Faceted block and turned tidewood mast',[(round_low(C0,[(-.004,.162,.151),(.012,.176,.160),(.055,.176,.160),(.083,.122,.116),(.108,.089,.078),(.165,.073,.071),(.265,.055,.052),(.565,.047,.045),(.864,.043,.046),(.949,.062,.061),(1.076,.069,.066)],8,.86),[1,0,1,2,0,1,0,0,0,2,1])])
+ feet=[]
+ for q in (.19,2.229,4.293):
+  u=A(cos(q),sin(q),0)
+  pts=[C0+u*(f*.280)+A(0,0,z)for f,z in [(.22,.121),(.42,.093),(.63,.057),(.84,.043),(1.0,.038)]]
+  feet.append((tube(pts,[.052,.047,.039,.026,.017],10),[1,0,0,1,1]))
+  feet.append((round_low(C0+u*.254,[(-.004,.048,.038),(.012,.054,.044),(.036,.045,.036),(.046,.038,.031)],18),[2,1,0,1]))
+ batch('Three curving tidewood feet with sunk bronze shoes',feet)
+ collars=[]
+ for z in (.121,.315,.875,1.018):
+  collars.append((round_low(C0,[(z-.014,.049,.049),(z-.006,.055,.055),(z+.009,.054,.054),(z+.015,.046,.046)],32),2))
+ batch('Four fitted brass ferrules',collars)
+ # Local score panel planes.
+ D=[(-.358,-.032),(.358,-.032),(.376,-.010),(.376,.375),(.347,.393),(.280,.393),(.202,.364),(-.202,.364),(-.284,.393),(-.354,.393),(-.376,.371),(-.376,-.011)]
+ def fac(pts,de,co):
+  return ([[score(x,z,d)for x,z in pts]for d in de],co)
+ batch('Shaped wide lectern back with inlaid scrolling wings',[fac(D,[-.051,-.018],0),fac([(x*.969,z*.978)for x,z in D],[-.019,-.010],2),fac([(x*.931,z*.958+.003)for x,z in D],[-.011,-.006],1)])
+ rail=[(-.366,-.034),(.366,-.034),(.366,-.012),(.354,.005),(-.354,.005),(-.366,-.012)]
+ batch('Pinned saddle joining the lectern and mast head',[
+  (tube([C0+A(0,0,1.008),C0+A(0,.043,1.041),score(0,.082,-.036)],[.028,.027,.025],10),1),
+  *[(tube([C0+A(.019*d,.037,1.033),score(.084*d,.072,-.070),score(.166*d,.100,-.038)],[.015,.016,.012],8),2) for d in (-1,1)]])
+ batch('Beaded bottom ledge and two brass crooks',[fac(rail,[-.016,.042],0)]+[(tube([score(x,h,d)for h,d in [(-.027,-.005),(-.022,.035),(.006,.046),(.026,.031),(.035,.018)]],[.010,.009,.008,.006,.0042]),2)for x in (-.277,.277)])
+ # Open bound score with page curl and a fine flat upper edge.
+ batch('Indigo linen score cover and visible spine',[fac([(-.295,.006),(.295,.006),(.295,.341),(-.295,.341)],[-.009,.005],8),(tube([score(0,z,.011)for z in (.012,.109,.227,.338)],[.013,.010,.010,.013],10),2)])
+ def paper(x,z):
+  return .014+.014*exp0(-abs(x)/.035)+.012*max(0,(abs(x)-.223)/.055)**1.9+.004*sin(x*17+z*11)
+ def exp0(v):
+  from math import exp
+  return exp(v)
+ for sg in (-1,1):
+  V=[];F=[];K=[];N=21;L=22
+  for d in (-.008,0):
+   for j in range(L+1):
+    b=j/L
+    for i in range(N+1):
+     a=i/N;x=sg*(.007+.278*a+.0014*sin(b*23)*(a*a));z=.012+.321*b+.0017*sin(a*13.4)*(1-2*b)*a
+     V.append(score(x,z,paper(x,z)+d))
+  Q=(N+1)*(L+1)
+  for j in range(L):
+   for i in range(N):
+    b=j*(N+1)+i;f=(b,b+1,b+N+2,b+N+1);F.extend((f,tuple(k+Q for k in f[::-1])));K.extend((4,3))
+  edge=list(range(N+1))+[j*(N+1)+N for j in range(1,L+1)]+[L*(N+1)+i for i in range(N-1,-1,-1)]+[j*(N+1) for j in range(L-1,0,-1)]
+  for a,b in zip(edge,edge[1:]+edge[:1]):F.append((a,a+Q,b+Q,b));K.append(4)
+  geo('Gently curled parchment half '+str(sg),V,F,K)
+ marks=[]
+ melody=[[0,2,4,5,4,2,0],[-1,0,2,4,3,2,1],[0,4,2,3,2,1,0],[-2,0,3,4,6,4,2]]
+ for sg in (-1,1):
+  x0=-.265 if sg<0 else .027
+  for j,z0 in enumerate((.228,.124,.040)):
+   for k in range(5):
+    z=z0+.009*k;xx=[x0+.237*h/21 for h in range(22)]
+    marks.append((tube([score(x,z,paper(x,z)+.0015)for x in xx],[.00114]*22,6),5))
+   for k,p in enumerate(melody[(j+int(sg>0))%4]):
+    h=z0+.0045*p;x=x0+.025+k*.0281
+    oval=[(x+.0058*cos(tau*m/12),h+.0041*sin(tau*m/12)-.0022*cos(tau*m/12))for m in range(12)]
+    marks.append(fac(oval,[paper(x,h)+.001,paper(x,h)+.003],5))
+    X=x+.005
+    marks.append((tube([score(X,h,paper(X,h)+.002),score(X,h+.023,paper(X,h+.023)+.002)],[.0014,.0014],6),5))
+   for u in (.111,.209):
+    x=x0+u;marks.append((tube([score(x,z0+.002,paper(x,z0+.002)+.001),score(x,z0+.036,paper(x,z0+.036)+.0014)],[.00115,.00115],6),5))
+ batch('Original musical staff, notes and divisions',marks)
+ # Stool is removable. Three low curved legs and a leather cushion set low for a seated player.
+ st=[]
+ for q in (.10,2.194,4.289):
+  u=A(cos(q),sin(q),0)
+  st.append((tube([ST+u*f+A(0,0,z)for f,z in [(.186,.031),(.167,.114),(.137,.273),(.134,.401)]],[.034,.032,.028,.043],12),[1,0,0,1]))
+  st.append((round_low(ST+u*.187,[(-.004,.040,.038),(.008,.044,.042),(.032,.032,.031)],22),[1,2,1]))
+ batch('Three carved stool legs with pegged floor shoes',st)
+ batch('Turned stool seat and raised russet leather pad',[(round_low(ST,[(.385,.185,.171),(.411,.227,.204),(.429,.226,.204),(.445,.215,.192)],48),[1,0,2,1]),(round_low(ST,[(.440,.213,.193),(.455,.229,.208),(.482,.225,.202),(.505,.192,.178),(.511,.169,.149)],48),[6,6,6,6,6])])
+ R=48;p=[ST+A(.218*cos(tau*i/R),.195*sin(tau*i/R),.479)for i in range(R+1)]
+ # Closed leather piping loop, using a seam butt at the back.
+ batch('Pale leather seat piping and ten setting studs',[(tube(p[:-1],[.0049]*R,8),9)]+[(round_low(ST+A(.199*cos(tau*i/10),.175*sin(tau*i/10),0),[(.486,.006,.006),(.498,.008,.008),(.503,.004,.004)],14),2)for i in range(10)])
 def qa():
- obs=[o for o in S.objects if o.name.startswith(P)];assert len(obs)==5
- H=bvh(obs,R);bear=clear=lintel=0
+ obs=[o for o in S.objects if o.name.startswith(P)];assert len(obs)==13,len(obs)
+ H=bvh(obs,R);coll=bvh([o for o in old if o.name.startswith(('S149 |','S189 |','S463 |','S89 | window side settee'))],R)
+ seat=clear=0
  for ob in obs:
-  bm=bmesh.new();bm.from_mesh(ob.data);assert bm.calc_volume(signed=True)>1.1 and all(e.is_manifold and e.is_contiguous for e in bm.edges),ob.name;bm.free()
-  V=ob.data.vertices
-  ends=48 if 'Continuous' in ob.name else 34
-  for v in list(V)[:ends]+(list(V)[-ends:] if 'Continuous' in ob.name else []):
-   x,y,z=v.co;g=ground(x,y);assert z<g-.21,(ob.name,x,y,z,g);bear+=1
- for j in range(23):
-  y=-28.17+.124*j
-  for x in (-268.32,-267.82,-267.28,-267.02,-266.61):
-   g=ground(x,y)
-   h=H((x,y,g+.11),(0,0,1),1.67)
-   assert not h,(x,y,g,h)
-   clear+=1
-  q=H((-267.72,y,18.8),(0,0,-1),11)
-  if q and q[0][2]>ground(-267.72,y)+2.12:lintel+=1
- assert lintel>=19,lintel
- for i in range(31):
-  y=-36.2+.61*i
-  for x in (-274.4,-273.9,-273.4,-272.95):
-   assert not H((x,y,22),(0,0,-1),22),(x,y);clear+=1
- return dict(stage='S496',closed_rooted_rock_bodies=len(obs),old_rock_contact_probes=bear,arch_opening_and_water_probes=clear,crown_probe_cross_sections=lintel,center_rise_m=round(path(.51).z-ground(path(.51).x,path(.51).y),3),old_mesh_digest=digest())
+  bm=bmesh.new();bm.from_mesh(ob.data);assert bm.calc_volume(signed=True)>1.e-7 and all(e.is_manifold and e.is_contiguous for e in bm.edges),ob.name;bm.free()
+  for v in ob.data.vertices:
+   x,y,z=v.co;assert 13.94<x<15.44 and 42.46<y<43.82 and 29.001<z<30.49,(ob.name,x,y,z)
+   if z<29.008:
+    g=G((x,y,29.125),(0,0,-1),.18);assert g and 29.005<g[0][2]<29.012,(ob.name,x,y,z,g);seat+=1
+ for x0,x1,y0,y1 in ((12.70,14.50,42.16,42.99),(14.45,14.67,43.06,44.12),(14.80,15.58,43.25,44.16),(14.80,15.55,42.11,42.431)):
+  for i in range(18):
+   for j in range(15):
+    x=x0+(x1-x0)*i/17;y=y0+(y1-y0)*j/14
+    assert not H((x,y,31.1),(0,0,-1),2.1),(x,y)
+    clear+=1
+ assert seat==128,seat
+ return dict(stage='S497',fitted_stand_and_stool=2,closed_mesh_batches=len(obs),floor_bearing_probes=seat,clear_harp_window_seat_access_probes=clear,original_notation_pages=2,old_mesh_digest=digest())
 d=digest()
 if not verify:build();bpy.context.view_layer.update()
-q=qa();assert q['old_mesh_digest']==d
+q=qa();assert d==q['old_mesh_digest']
 if not verify:
- S['S496 West coastal bedded rock gate']='Continuous naturally eroded bedding shelf with real open arch and two embedded roots, on the west headland bench. Existing terrain, routes and water preserved.'
+ S['S497 Music stand and sheet beside the family harp']='Oiled tidewood stand with two pages of original modelled musical notes, and a separate russet leather stool. Existing harp strings, room, bookcase, plants and routes retained.'
  bpy.context.preferences.filepaths.save_version=0;bpy.ops.wm.save_as_mainfile(filepath=str(out),compress=True)
 out.with_suffix('.json').write_text(json.dumps(q,indent=2)+'\n')
