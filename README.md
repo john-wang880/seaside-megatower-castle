@@ -1,5 +1,5 @@
-# S525 — Tower stair in bedded sea-slate
+# S526 — Split slate beds beneath the northwest woodland stair
 
-This revision dresses both existing S91 flights (36 treads) with broad blue-gray slate walking surfaces, dark embedded borders and contrasting pale shellstone leading edges. A field of 35 fitted slate pavers turns the route across the existing intermediate landing. The new finish rises only 12–14 mm over the original surfaces. The two flights, handrails, landing geometry and adjacent rooms have not been cut back or moved. The model is static.
+Low, segmented slate outcrops tie the bare slope below the original woodland ascent to the adjoining outcrops. Soft mica highlights pick out cleavage faces, while lowered rear beds and buried toes leave them joined to the hillside. The gaps break the exposed rock into independent shoulders rather than one wall. This is static terrain shaping, not a slope-stability or drainage simulation.
 
-Matched before/after images are deliberately open-sided cutaways for inspection. Only the temporary review renders hide the stair lining and ceilings. They do not represent holes in the saved castle. The QA checks bedded stone coverage, sampled vertical headroom, tread sequence and walkthrough clearance at the shared turn against the original S91 geometry. Existing mesh geometry and transforms are unchanged.
+The woodland route is not extended or resurfaced. QA checks the original model's digest, buried toes, exposed ledges and sampled spacing from existing landscape features. The matched comparison momentarily suppresses unrelated distant geometry. It does not modify the saved scene.

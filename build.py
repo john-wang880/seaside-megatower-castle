@@ -1,9 +1,9 @@
-"""S525 coast geometry."""
+"""S526 coast geometry."""
 import bpy,bmesh,sys,math,array,struct,hashlib,json
 from pathlib import Path
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-S=bpy.context.scene;P='S525 | '
+S=bpy.context.scene;P='S526 | '
 
 def digest():
  h=hashlib.sha256()
@@ -34,95 +34,106 @@ def bvh(objs,bounds):
   q,_,i,_=T.ray_cast(Vector(p),Vector(d),s)
   return (tuple(round(v,6) for v in q),n[i]) if q else None
  return hit
-R=((40.14,44.66),(51.23,58.30),(39.65,48.80))
-base=[o for o in S.objects if not o.name.startswith(P)]
-def sel(s):return [o for o in base if o.name.startswith(s)]
-floors=[bvh(sel(f'S91 | flight {k} monolithic'),R) for k in (1,2)]
-turn=bvh(sel('S91 | turn landing'),R)
-ceils=bvh([o for o in sel('S91 |') if 'ceiling' in o.name],R)
+from math import sin,cos,pi
+from random import Random
+R=((-149,-129),(52,66),(29,58))
+LAYERS=[
+ (-148,-142.2,55.03,.21,1.13,1.96,.9),
+ (-147.45,-142.3,57.53,.12,.69,1.24,2.16),
+ (-137.04,-131.62,59.59,.23,.53,1.78,1.02),
+ (-147.15,-143.36,60.02,-.05,.51,1.19,2.9),
+]
+clear_curves=[
+ (-141.85,-138.17,53.1,7.9,.33),
+ (-147.6,-132.35,63.05,.19,.45),
+]
 args=sys.argv[sys.argv.index('--')+1:];out=Path(args[0]);verify='verify' in args
-def z_at(h,x,y):
- p=h((x,y,47.45),(0,0,-1),8)
- assert p,(x,y)
- return p[0][2]
-pal=[('Blue-gray slate',(.22,.32,.35)),('Midwinter slate',(.26,.36,.388)),('Sea green graphite',(.21,.307,.30)),('Ivory shellstone nosing',(.69,.61,.47)),('Dark split-slate bedding',(.174,.229,.247)),('Salt-worn blue slate',(.292,.388,.41)),('Pale shell-gray trimming',(.51,.50,.44))]
-def specs():
- for f,x0 in enumerate((40.4,42.6)):
-  for i in range(18):
-   a=53.06+i*.28;b=a+.28;d=1 if f==0 else -1
-   z=z_at(floors[f],x0+.9,(a+b)*.5)
-   # Each finish course has a thin continuous bed underlying a full-width colored riser-reading nose.
-   a+=.005;b-=.005
-   nx=[x0+.035,x0+.19,x0+1.61,x0+1.765]
-   for j in range(3):
-    x=nx[j];X=nx[j+1]
-    s0,s1=(a,b-.036) if d==1 else (a+.036,b)
-    yield f'Flight {f+1} tread {i+1:02d} field {j+1}',(x+.002,X-.002,s0,s1),z,.014,(4 if j!=1 else (0,1,2,5,0,1)[(i+2*f)%6])
-   yield f'Flight {f+1} shellstone leading edge {i+1:02d}',(nx[0],nx[-1],b-.036,b+.007) if d==1 else (nx[0],nx[-1],a-.007,a+.036),z,.014,(3 if i%6!=0 else 6)
- xy=[40.435,40.59,41.325,42.06,42.8,43.535,44.21,44.365]
- yy=[51.492,51.62,52.075,52.53,52.905,53.035]
- z=z_at(turn,41,52)
- for j,(y,Y) in enumerate(zip(yy,yy[1:])):
-  for i,(x,X) in enumerate(zip(xy,xy[1:])):
-   margin=(i in (0,6) or j in (0,4))
-   color=(3 if j==4 else 6) if margin else ((2 if j==2 else (0,5,1,0,2)[(i+2*j)%5]))
-   yield f'Turn landing fitted slate {j+1}-{i+1}',(x+.002,X-.002,y+.002,Y-.002),z,.012,color
-def make():
- C=bpy.data.collections.new(P+'Salt-slate stair dressing');S.collection.children.link(C)
- M=[]
+base=[o for o in S.objects if not o.name.startswith(P)]
+T=bvh([o for o in base if o.name.startswith('V002 | western headland')],R)
+E=bvh([o for o in base if not o.name.startswith(('V002 | western headland','Open sea |','Broken coastal surf'))],R)
+def ground(x,y):
+ s=T((x,y,R[2][1]-.2),(0,0,-1),R[2][1]-R[2][0]-.2)
+ assert s,(x,y)
+ return s[0][2]
+pal=[('Bluish weathered cleavage',(.28,.321,.338)),('Darker blue cleavage',(.198,.244,.268)),('Pale mica seam',(.455,.458,.414)),('Lichen gray cap',(.351,.386,.336)),('Warm silt stain',(.386,.33,.273)),('Subsurface ash blue',(.192,.211,.221)),('Green-gray edge',(.272,.335,.306)),('Soft heather turf',(.309,.349,.254))]
+# Each varying cross-section leaves the first two courses under the hill and the landward rear bed buried.
+plist=[(-.76,-.24),(-.99,-.061),(-.90,.11),(-.79,.30),(-.655,.635),(-.571,.68),(-.525,.80),(-.31,.94),(-.03,.79),(.23,.56),(.53,.34),(.93,-.115),(.72,-.28)]
+def shape(row,seed):
+ x0,x1,y0,a,w,h,j=row; rng=Random(seed);rings=[]
+ for i in range(max(11,round((x1-x0)*3))):
+  N=max(11,round((x1-x0)*3));t=i/(N-1)
+  x=x0+(x1-x0)*t
+  y=y0+a*t+.21*sin(2*pi*t+j)+.11*sin(t*5*pi+j)
+  # Feather into the older land at the butt ends; damp the random crest near bedding.
+  swell=(.18+.82*sin(pi*t)**.59)*(1+.14*sin(3.3*pi*t+j)+.09*cos(i*1.62))
+  ww=w*(.58+.42*sin(pi*t)**.55)*(1+.09*sin(t*5+j))
+  slab=[]
+  for k,(s,d) in enumerate(plist):
+   Y=y+s*ww+(rng.random()-.5)*.14*(.22+swell)
+   X=x+.12*sin(s*2.8+t*4.1+j)*(sin(pi*t)**.8)
+   z=ground(X,Y)+(d*h*swell if d>0 else d*h)-.04
+   slab.append((X,Y,z))
+  rings.append(slab)
+ return rings
+def build():
+ C=bpy.data.collections.new(P+'Exposed bands and storm-weathered joints');S.collection.children.link(C);M=[]
  for name,c in pal:
   m=bpy.data.materials.new(P+name);m.diffuse_color=(*c,1);m.use_nodes=True
-  s=m.node_tree.nodes.get('Principled BSDF');s.inputs['Base Color'].default_value=(*c,1);s.inputs['Roughness'].default_value=.87
-  M.append(m)
- for name,(x,X,y,Y),z,h,col in specs():
-  V=[]
-  for u,zz in [(0,z-.028),(0,z+h-.003),(.002,z+h)]:
-   V += [(x+u,y+u,zz),(X-u,y+u,zz),(X-u,Y-u,zz),(x+u,Y-u,zz)]
-  F=[(3,2,1,0)]+[(k+i,k+(i+1)%4,k+4+(i+1)%4,k+4+i) for k in [0,4] for i in range(4)]+[(8,9,10,11)]
-  m=bpy.data.meshes.new(P+name);m.from_pydata(V,[],F);m.update();m.materials.append(M[col]);m.materials.append(M[4])
-  for p in m.polygons[1:5]:p.material_index=1
-  o=bpy.data.objects.new(P+name,m);C.objects.link(o)
+  s=m.node_tree.nodes.get('Principled BSDF');s.inputs['Base Color'].default_value=(*c,1);s.inputs['Roughness'].default_value=.91;M.append(m)
+ for i,row in enumerate(LAYERS):
+  rings=shape(row,52691+i);w=len(plist);n=len(rings);V=sum(rings,[])
+  F=[tuple(reversed(range(w)))];K=[1]
+  for y in range(n-1):
+   for k in range(w):
+    a=y*w+k;b=y*w+(k+1)%w;u=(a,b,b+w,a+w)
+    m=(5,1,4,0,2,0,3,0,3,6,7,5,5)[k]
+    if k in (3,5,7,8,9) and (y*17+31*i+k)%11<3:m=(4 if k<7 else 6)
+    F += [(u[0],u[1],u[2]),(u[0],u[2],u[3])] if k in (3,6,7,9,10) else [u]
+    K += [m,m] if k in (3,6,7,9,10) else [m]
+  F.append(tuple(range((n-1)*w,n*w)));K.append(1)
+  name=P+f'Inclined slate stratum {i+1:02d}'
+  m=bpy.data.meshes.new(name);m.from_pydata(V,[],F)
+  for mat in M:m.materials.append(mat)
+  for f,k in zip(m.polygons,K):f.material_index=k
+  bm=bmesh.new();bm.from_mesh(m);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(m);bm.free()
+  o=bpy.data.objects.new(name,m);C.objects.link(o)
 def qa():
- spec=list(specs());obs=[o for o in S.objects if o.name.startswith(P)];assert len(obs)==len(spec)==179
- for o in obs:
-  bm=bmesh.new();bm.from_mesh(o.data);assert all(e.is_manifold and e.is_contiguous for e in bm.edges) and bm.calc_volume(signed=True)>0,o.name;bm.free()
- H=bvh(obs,R);bear=0;up=0;gap=0;heights=[[],[]];min_ceiling=10
- for name,(x,X,y,Y),z,h,col in spec:
-  o=S.objects[P+name]
-  assert all(z-.0281<=v.co.z<=z+.0141 for v in o.data.vertices)
-  Z=turn if name.startswith('Turn') else floors[int(name[7])-1]
-  for i in (.15,.37,.63,.85):
-   for j in (.23,.47,.76):
-    a=x+i*(X-x);b=y+j*(Y-y);g=z_at(Z,a,b)
-    assert abs(g-z)<.0002,(name,a,b,z,g)
-    s=H((a,b,z+.055),(0,0,-1),.075)
-    assert s and s[1]==o.name and abs(s[0][2]-z-h)<.0002,(name,s)
-    bear+=1
-    c=ceils((a,b,z+h+.022),(0,0,1),4)
-    if c:
-     min_ceiling=min(min_ceiling,c[0][2]-z-h)
-     assert c[0][2]-z-h>2.48,(name,c)
-     up+=1
- for f,x0 in enumerate((40.4,42.6)):
-  for i in range(18):
-   y=53.06+(i+.5)*.28;x=x0+.9
-   z=z_at(floors[f],x,y)
-   s=H((x,y,z+.06),(0,0,-1),.07);assert s
-   heights[f].append(s[0][2])
-  rises=[abs(a-b) for a,b in zip(heights[f],heights[f][1:])]
-  assert .14<min(rises) and max(rises)<.178,rises
- for i in range(32):
-  x=40.66+i*.112
-  for j in range(18):
-   z=42.939+j*.11
-   assert not H((x,51.75,z),(0,1,0),1.16)
-   gap+=1
- return dict(stage='S525',closed_meshes=len(obs),flight_count=2,treads=36,turn_landing_pavers=35,max_finish_raise_m=.014,bedded_cap_samples=bear,head_clearance_samples=up,min_sampled_headroom_m=round(min_ceiling,4),landing_crossing_samples=gap,old_mesh_digest=digest())
+ obs=sorted([o for o in S.objects if o.name.startswith(P)],key=lambda o:o.name);assert len(obs)==len(LAYERS)
+ embedded=face=free=lead=0;highest=0; clashes=[]
+ for i,o in enumerate(obs):
+  bm=bmesh.new();bm.from_mesh(o.data);assert bm.calc_volume(signed=True)>1 and all(e.is_manifold and e.is_contiguous for e in bm.edges),o.name
+  bm.free()
+  w=len(plist)
+  for k,v in enumerate(o.data.vertices):
+   x,y,z=v.co;g=ground(x,y);h=z-g
+   if k%w in (0,11,12):
+    assert h<-.1,(o.name,k,x,y,h)
+    embedded+=1
+   if h>.10:
+    c=E((x,y,z+.20),(0,0,-1),h+.18)
+    if c and c[0][2]>g+.055:clashes.append((i+1,round(x,2),round(y,2),round(h,2),c[1]))
+    face+=1;highest=max(highest,h)
+ assert not clashes,(len(clashes),clashes[::max(1,len(clashes)//15)][:18])
+ H=bvh(obs,R)
+ for x0,x1,y0,dy,z0 in clear_curves:
+  for i in range(61):
+   t=i/60;x=x0+t*(x1-x0)
+   for j in range(7):
+    y=y0+t*dy+(j-3)*z0/3
+    assert not H((x,y,R[2][1]-.2),(0,0,-1),R[2][1]-R[2][0]-.2),(x,y)
+    free+=1
+ for x0,x1,y0,a,w,h,j in LAYERS:
+  for k in range(2,19):
+   t=k/20;x=x0+t*(x1-x0);y=y0+a*t+.21*sin(2*pi*t+j)+.11*sin(t*5*pi+j)
+   s=H((x,y,R[2][1]-.2),(0,0,-1),R[2][1]-R[2][0]-.2)
+   if s and s[0][2]>ground(x,y)+.16:lead+=1
+ assert lead>len(LAYERS)*11 and embedded>150 and highest>.9,(lead,embedded,highest)
+ return dict(stage='S526',closed_bedded_layers=len(obs),buried_boundary_vertices=embedded,prior_feature_clearance_samples=face,unblocked_corridor_probes=free,exposed_centerline_hits=lead,max_sample_relief=round(highest,4),old_mesh_digest=digest())
 d=digest()
-if not verify:make();bpy.context.view_layer.update()
-q=qa();assert q['old_mesh_digest']==d
+if not verify:build();bpy.context.view_layer.update()
+q=qa();assert d==q['old_mesh_digest']
 if not verify:
- S['S525 Tower stair stonework']='Two continuously dressed stair flights with pale leading edges and a bedded slate turn landing; S91 stair structure, handrails, ceiling and adjoining levels retained. Static model.'
+ S['S526 Exposed cleavage slope']='Segmented blue slate exposures, mica seams and embedded shallow slopes. Static terrain, existing shore and paths unchanged.'
  bpy.context.preferences.filepaths.save_version=0
  bpy.ops.wm.save_as_mainfile(filepath=str(out),compress=True)
 out.with_suffix('.json').write_text(json.dumps(q,indent=2)+'\n')
