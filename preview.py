@@ -1,12 +1,12 @@
 import bpy,sys
 from mathutils import Vector
 S=bpy.context.scene;C=bpy.data.cameras.new('Matched covered court copper rain drop documentation');c=bpy.data.objects.new('Temporary copper court camera',C);S.collection.objects.link(c);S.camera=c
-c.location=(84.0,46.0,32.6);c.rotation_euler=(Vector((80.70,38.15,30.49))-c.location).to_track_quat('-Z','Y').to_euler();C.type="ORTHO";C.ortho_scale=7.05;C.clip_end=29
-keep=('S180 |','S441 |','S475 |','S483 |','S507 |','S521 |','S186 |','V010 | headland')
+c.location=(-165.7,81.5,55.5);c.rotation_euler=(Vector((-136.45,63.14,39.40))-c.location).to_track_quat('-Z','Y').to_euler();C.type="ORTHO";C.ortho_scale=20.5;C.clip_end=67
+keep=('V002 | western headland','S49 |','S50 |','S52 |','S53 |','S66 |','S322 |','S522 |')
 for o in S.objects:
  if o.type!='MESH' or o.hide_render:continue
  if not o.name.startswith(keep):o.hide_render=True;continue
- if o.name.startswith('S475 |'):continue
+ if o.name.startswith('S522 |'):continue
  for slot in o.material_slots:
   if not slot.material:continue
   m=slot.material.copy()

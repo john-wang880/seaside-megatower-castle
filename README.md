@@ -1,5 +1,5 @@
-# S521 · North entrance of the east rain court
+# S522 · Riven ashlar beneath the northwest woodland switchback
 
-A shellstone arch now frames the court's north end beneath the original oak roof. Seventeen tapered elliptic voussoirs and two small returning jambs sit in the plane of the outer pair of pillars. Blue-grey carved bands tie the ashlar to the older limestone and marine slate. The infill does not add a door or divide the original continuous walking surface.
+The original woodland stair rose away from the slope on exposed treads and landing edges. This pass continues it into the land with two connected, battered runs of dark blue-grey ashlar beneath the old west and north tread ends. The footing buries into the existing headland, with lower riven courses and inset pale bearing faces. Neither the plan of the stairs nor their timber railing was replaced. The addition is confined to the outer edge and does not introduce a tread-level step, obstacle or artificial route.
 
-The scene retains the S180 paving and timber, S441 waiting deck, S475 gutter, S483 timber braces, S507 rain drops, and the neighboring S186 fuel store. The central 2.16 m sampled span has uninterrupted floor and verified clearance at the modeled approach. The preview is a local documentation view with unrelated scenery excluded in both frames. Static geometry only, not a building safety assessment or a gameplay navigation mesh.
+Reopen the exact native model and rerun `build.py` in verify mode to audit the buried toe, underside bearing, original walkway and unchanged baseline geometry. The fixed isolated comparison view retains the surrounding headland, stairs and seasonal trees. Static model, not an engineering adequacy or load assessment.
