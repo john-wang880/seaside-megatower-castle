@@ -1,5 +1,5 @@
-# S523 · Family sitting room west portal
+# S524 · Blackthorn along the east cliff
 
-The west opening from the private corridor gets a fitted shellstone frame on both faces. Fifteen radial arch stones gather over a low-profile, cambered slate sill; the inner roll has a line of sea-green glaze instead of a separate ornament. It gives the domestic entry a legible threshold without changing where the family or visitors walk. The indigo fold screen inside still screens the sitting room, and the adjacent drafting boards and cloak hooks remain.
+Eight wind-combed blackthorns step from the edge of the sea promenade toward the older whitebeam trees. Staggered sizes, sinuous dark stems, warmer leaf pads and restrained pale blossom patches make the previously open edge read as a woodland transition, rather than extending the tall pine row across it. The old heath, salt-wind pines and promenade paving remain.
 
-The route remains open; there is no added door or gameplay trigger. Checks re-open the native file and sample the original corridor connection, room-side turn, bearing into the jamb and lintel, and slate height. The matched cutaway excludes unrelated walls and ceiling to document the reveal from the room.
+The existing landward strip and paved promenade stay clear of new geometry. The matched local view is temporary; it does not change the saved castle camera or scene visibility. Reopening verifies the root seating, modeled plant spacing against prior surfaces and height envelopes. This is static landscaping, not a wind simulation.
