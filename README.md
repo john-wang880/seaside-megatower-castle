@@ -1,5 +1,5 @@
-# S542 — Pigment box beside the family harbor chart
+# S543 — Silver drift on the west shore
 
-A compact walnut and green-felt pigment chest occupies the free end of the family reading table. The open brass-hinged lid carries three inlaid tide marks. Five glazed pigment wells, an ink phial, and two brushes on a leather rest make the old harbor chart feel in use.
+A storm-tumbled, silvered oak trunk and a smaller spar have caught on the same shingle shoulder below the west bluff. The larger log has asymmetrical broken roots, split grain and irregular end rings. Wind-carried splinters and a handful of flat pebbles extend the deposit along the slope. No original terrain, coastal route, or other scene meshes were edited.
 
-The existing chart stand, flat paper tray, reflector, chairs, table, and floor remain untouched. Checks cover the seated pads, the supports of the ceramic wells and ink phial, the hinge contacts, and separation from the old chart. The lid and props are static.
+The scene checks closed geometry, intersections of the roots and stump, contact with the terrain, and clearance from the existing landscape. This is static scenery.

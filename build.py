@@ -2,7 +2,7 @@ import bpy,bmesh,sys,math,array,struct,hashlib,json
 from pathlib import Path
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-S=bpy.context.scene;P='S542 | '
+S=bpy.context.scene;P='S543 | '
 
 def digest():
  h=hashlib.sha256()
@@ -34,126 +34,145 @@ def bvh(objs,bounds):
   return (tuple(round(v,6) for v in q),n[i]) if q else None
  return hit
 from math import sin,cos,pi
+from random import Random
 A=sys.argv[sys.argv.index('--')+1:];out=Path(A[0]);verify='verify' in A
 OLD=[o for o in S.objects if not o.name.startswith(P)]
-R=((16.30,17.30),(45.97,47.04),(29.794,30.28))
-E=bvh(OLD,R)
-C=None;M=[]
-def T(u,v,h):return (17.259-v,46.536+u,29.8+h)
-def put(n,V,F,k):
- d=bpy.data.meshes.new(P+n);d.from_pydata([T(*v) for v in V],[],F);d.materials.append(M[k]);d.update()
+R=((-278,-270.7),(-99,-87.3),(1.2,13.0))
+rock=[o for o in OLD if o.name.startswith('V002 | western headland')]
+G=bvh(rock,R)
+E=bvh([o for o in OLD if o not in rock and not o.name.startswith(('Open sea','Distant ocean','Broken coastal surf'))],R)
+def ground(x,y):
+ p=G((x,y,12.98),(0,0,-1),11.77)
+ assert p,(x,y)
+ return p[0][2]
+C=None; M=[]
+def mesh(n,V,F,K):
+ d=bpy.data.meshes.new(P+n);d.from_pydata(V,[],F);d.update()
+ for m in M:d.materials.append(m)
+ for f,k in zip(d.polygons,K):f.material_index=k
  bm=bmesh.new();bm.from_mesh(d);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(d);bm.free()
  o=bpy.data.objects.new(P+n,d);C.objects.link(o);return o
-def loft(n,rows,k):
- N=len(rows[0]);L=len(rows)
- F=[tuple(reversed(range(N)))]+[(i*N+j,i*N+(j+1)%N,(i+1)*N+(j+1)%N,(i+1)*N+j) for i in range(L-1) for j in range(N)]+[tuple(range((L-1)*N,L*N))]
- return put(n,[a for row in rows for a in row],F,k)
-def box(n,a,b,c,d,e,f,k,r=.002,tr=None):
- rows=[[(a+q,c+q,z),(b-q,c+q,z),(b-q,d-q,z),(a+q,d-q,z)] for z,q in ((e,r),(e+r,0),(f-r,0),(f,r))]
- if tr:rows=[[tr(*p) for p in row] for row in rows]
- return loft(n,rows,k)
-def lathe(n,u,v,profile,k,N=26):
- return loft(n,[[(u+r*cos(i*2*pi/N),v+r*sin(i*2*pi/N),z) for i in range(N)] for z,r in profile],k)
-def rod(n,a,b,profile,k):
- a,b=Vector(a),Vector(b);D=(b-a).normalized();Q=D.cross(Vector((0,0,1))).normalized()
- if Q.length<1e-6:Q=Vector((1,0,0))
- Rr=Q.cross(D).normalized()
- return loft(n,[[tuple(a+(b-a)*t+r*(Q*cos(i*2*pi/12)+Rr*sin(i*2*pi/12))) for i in range(12)] for t,r in profile],k)
-def lid(u,v,h):
- # Local lid thickness t, height along the open lid q. Backward slope away from the reader.
- return (u,.220+.145*h+v,.077+h-.145*v)
+def shaft(n,PX,seed,bands=18):
+ rng=Random(seed);L=len(PX);N=bands
+ phi=[2*pi*j/N for j in range(N)]
+ cof=[rng.uniform(.91,1.12) for j in range(N)]
+ lengths=[rng.uniform(-.75,.75) for j in range(N)]
+ rows=[];centers=[];axes=[]
+ for i,(x,y,z,r) in enumerate(PX):
+  a=Vector(PX[max(i-1,0)][:3]);b=Vector(PX[min(i+1,L-1)][:3]);t=(b-a).normalized()
+  u=t.cross(Vector((0,0,1))).normalized();v=u.cross(t).normalized()
+  assert u.length>.9
+  p=Vector((x,y,z));centers.append(p);axes.append(t)
+  row=[]
+  for j,ang in enumerate(phi):
+   ang+=.081*sin(.75*i)+.035*sin(.29*i+j)
+   r2=r*cof[j]*(1+.052*sin(1.20*i+2.6*j))
+   l=(r*.53*lengths[j] if i in (0,L-1) else .028*sin(.62*i+1.77*j))
+   # Broken end fibres vary in length; the long faces remain split into grain bands.
+   row.append(tuple(p+r2*(u*cos(ang)+.89*v*sin(ang))+l*t))
+  rows.append(row)
+ V=[p for row in rows for p in row];F=[];K=[]
+ for i in range(L-1):
+  for j in range(N):
+   a=i*N+j;b=i*N+(j+1)%N
+   F.append((a,b,b+N,a+N))
+   k=(0,1,2,0,3,1,4,2,1,2,3,2,1,0,5,1,0,2)[j%18]
+   if i in (0,L-2) and j%5==3:k=4
+   K.append(k)
+ for k in (0,L-1):
+  p=centers[k];t=axes[k]*(1 if k==L-1 else -1)
+  prev=[k*N+j for j in range(N)]
+  for f,col in ((.82,3),(.74,2),(.61,6),(.50,4),(.37,2),(.23,6)):
+   base=len(V)
+   V.extend(tuple(p+f*(Vector(b)-p)+.014*sin(7.3*f)*t) for b in rows[k]);nxt=[base+j for j in range(N)]
+   F.extend((prev[j],prev[(j+1)%N],nxt[(j+1)%N],nxt[j]) for j in range(N));K.extend((col,)*N);prev=nxt
+  F.append(tuple(prev));K.append(3)
+ return mesh(n,V,F,K)
+def set_log(pos):
+ return [(x,y,ground(x,y)+.61*r+a,r) for x,y,r,a in pos]
+mainp=[(-275.22,-97.38,.40,.047),(-275.30,-96.91,.48,.020),(-275.22,-96.27,.46,.022),(-275.15,-95.56,.423,.037),(-275.09,-94.82,.386,.063),(-274.95,-94.17,.334,.044),(-274.65,-93.43,.300,.018),(-274.37,-92.80,.277,.044),(-274.29,-92.14,.235,.054),(-274.18,-91.57,.182,.065),(-274.03,-91.18,.134,.091)]
+minor=[(-273.51,-93.91,.23,.022),(-273.51,-93.45,.25,.028),(-273.64,-92.87,.222,.031),(-273.77,-92.23,.201,.024),(-273.62,-91.62,.158,.046),(-273.50,-91.06,.136,.033),(-273.28,-90.51,.087,.066)]
+small=[(-276.01,-96.80,.42,.14,.022),(-276.15,-95.79,.32,.144,.021),(-275.80,-94.68,.40,.106,.020),(-275.61,-93.22,.32,.098,.028),(-274.90,-92.03,.29,.105,.010),(-275.32,-91.12,.37,.112,.017),(-274.39,-89.70,.29,.108,.006),(-273.85,-89.33,.23,.082,.006),(-273.02,-92.87,.45,.094,.008),(-273.06,-94.58,.40,.100,.023),(-274.12,-95.84,.45,.089,.029),(-274.38,-96.92,.37,.112,.008)]
 def build():
  global C,M
- C=bpy.data.collections.new(P+'Family reading table | tide-chart pigment chest');S.collection.children.link(C)
- for n,c,r in [('Tidewood walnut',(.300,.171,.091),.83),('Ochre oak edge',(.476,.338,.180),.77),('Deep petrol felt',(.127,.233,.220),.92),('Cast gilt brass',(.510,.364,.144),.52),('Ivory tin glaze',(.726,.688,.551),.55),('Verdigris wash',(.208,.424,.335),.82),('Lapis meal',(.149,.295,.495),.87),('Red ochre cake',(.487,.209,.122),.87),('Warm yellow earth',(.643,.480,.202),.91),('Carbon wash',(.158,.157,.147),.86),('Ink-blue glass',(.139,.261,.315),.41),('Deerskin brush rest',(.421,.240,.164),.89),('Bundled dark hair',(.184,.123,.081),.93)]:
+ C=bpy.data.collections.new(P+'West shore catch of silvered driftwood');S.collection.children.link(C)
+ for n,c,r in [('Silver bark shard',(.459,.410,.347),.86),('Grey weathered wood',(.366,.321,.267),.91),('Sun-bleached grain',(.572,.503,.373),.89),('Damp root stain',(.285,.243,.196),.92),('Washed heartwood',(.631,.521,.340),.84),('Olive-black bark pockets',(.253,.259,.188),.94),('Light exposed silver fibre',(.696,.602,.456),.85),('Shale warming in the sun',(.382,.383,.335),.94),('Pale flat shell flecks',(.670,.638,.541),.92)]:
   m=bpy.data.materials.new(P+n);m.diffuse_color=(*c,1);m.use_nodes=True
-  p=m.node_tree.nodes.get('Principled BSDF');p.inputs['Base Color'].default_value=(*c,1);p.inputs['Roughness'].default_value=r;M.append(m)
- # Thin pegs seat the chest at the unoccupied reader's end of the existing oak table.
- for s,u in ((-1,-.238),(1,.236)):
-  for j,v in enumerate((.019,.186)):
-   box(f'Bedded chest pad {s:+d}/{j+1}',u-.019,u+.019,v-.011,v+.015,-.002,.013,0)
- box('Walnut chest solid base',-.274,.274,.0,.221,.009,.033,0,.004)
- box('Deep felt tray liner',-.252,.252,.018,.201,.031,.037,2,.002)
- for s,u in ((-1,-.266),(1,.266)):
-  box(f'Joined side cheek {s:+d}',u-.009,u+.009,.007,.218,.030,.077,1,.002)
- box('Joined front wall',-.271,.271,.002,.020,.031,.079,0,.003)
- box('Joined back wall',-.271,.271,.202,.222,.029,.083,0,.003)
- box('Ochre crest strip',-.246,.246,-.002,.004,.053,.069,1,.0015)
- box('Cast latch escutcheon',-.037,.037,-.007,.004,.044,.078,3,.002)
- box('Cast latch catch',-.014,.014,-.014,-.004,.054,.066,3,.001)
- for u in (-.176,.174):
-  rod(f'Lid turned hinge {u:+.2f}',(u-.033,.221,.076),(u+.033,.221,.076),[(0,.009),(.07,.011),(.93,.011),(1,.009)],3)
-  box(f'Bronze short hinge leaf {u:+.2f}',u-.024,u+.024,.204,.222,.068,.078,3,.002)
- box('Open lid framed tidewood board',-.274,.274,-.006,.018,.001,.201,0,.005,lid)
- box('Recessed green lid facing',-.249,.249,-.010,-.005,.022,.18,2,.0016,lid)
- for s,u in ((-1,-.26),(1,.26)):
-  box(f'Ochre lid perimeter side {s:+d}',u-.008,u+.008,-.012,-.002,.009,.193,1,.002,lid)
- for s,h in ((-1,.012),(1,.190)):
-  box(f'Ochre lid perimeter tie {s:+d}',-.253,.253,-.012,-.002,h-.005,h+.006,1,.0017,lid)
- # Tiny knocked-in brass strips form a tide motif on the inside of the lid.
- for j in range(3):
-  for i in range(9):
-   a=-.164+i*.040
-   h=.054+.035*j+.006*sin(1.14*i+.63*j)
-   box(f'Brass lid tide line {j+1}/{i+1}',a,a+.025,-.012,-.008,h,h+.0033,3,.0008,lid)
- for j,(u,k) in enumerate(((-.202,6),(-.116,5),(-.030,7),(.057,8),(.144,9))):
-  v=.145
-  # A true ceramic pan with an inward turn, with a shallow visible pigment cake.
-  lathe(f'Tin glaze pigment well {j+1}',u,v,[(.036,.030),(.041,.034),(.069,.036),(.074,.033),(.074,.027),(.067,.026),(.044,.023)],4)
-  lathe(f'Seated mineral pigment {j+1}',u,v,[(.043,.020),(.047,.024),(.058+.001*sin(j),.024),(.061+.002*cos(j),.021)],k)
- lathe('Ink phial shaped base and neck',.222,.145,[(.035,.021),(.040,.027),(.072,.028),(.088,.026),(.101,.012),(.115,.012),(.118,.014)],10)
- lathe('Ink phial cork stop',.222,.145,[(.116,.011),(.123,.014),(.134,.012)],1)
- box('Long deerskin double brush bed',-.237,.218,.036,.085,.035,.045,11)
- for j,(ua,ub,v) in enumerate(((-.207,.111,.050),(-.139,.202,.071))):
-  a=(ua,v,.051);b=(ub,v+.007,.051)
-  rod(f'Polished brush handle {j+1}',a,b,[(0,.0042),(.19,.0054),(.81,.006),(1,.0044)],1)
-  tip=(ub+.035,v+.008,.051)
-  rod(f'Bronze quill ferrule {j+1}',(ub-.030,v+.006,.051),(ub+.009,v+.007,.051),[(0,.006),(.95,.0061),(1,.0052)],3)
-  rod(f'Hand cut brush hair {j+1}',(ub+.006,v+.007,.051),tip,[(0,.005),(.32,.0055),(.89,.0023),(1,.0008)],12)
+  bs=m.node_tree.nodes.get('Principled BSDF');bs.inputs['Base Color'].default_value=(*c,1);bs.inputs['Roughness'].default_value=r;M.append(m)
+ roots=set_log(mainp)
+ shaft('Tide-smoothed split oak trunk',roots,543)
+ shaft('Companion spindrift spar',set_log(minor),654)
+ for j,(i,deltas) in enumerate([
+  (1,((-.27,-.19,.00,.21),(-.55,-.37,-.12,.155),(-.74,-.60,-.17,.105),(-.97,-.82,-.17,.060))),
+  (1,((.25,-.13,.15,.23),(.47,-.34,.17,.145),(.56,-.55,.11,.085),(.65,-.79,.17,.027))),
+  (0,((-.04,-.34,.16,.227),(-.13,-.56,.18,.160),(-.10,-.76,.13,.081),(.00,-.95,.09,.028))),
+  (4,((-.24,.13,.16,.139),(-.46,.38,.18,.101),(-.66,.46,.19,.058),(-.83,.54,.27,.025))),
+  (7,((.21,.04,.18,.152),(.37,.26,.30,.098),(.42,.51,.48,.052),(.53,.66,.45,.021))),
+  (8,((-.11,.15,.14,.086),(-.28,.40,.19,.053),(-.37,.57,.21,.021))),
+ ]):
+  x,y,z,r=roots[i];bb=[(x,y,z,.27 if j<3 else .13)]
+  for dx,dy,dz,r in deltas:
+   a,b=x+dx,y+dy;c=max(z+dz,ground(a,b)+.5*r)
+   bb.append((a,b,c,r))
+  shaft(f'Bedded root or snapped branch {j+1:02d}',bb,721+j,14)
+ for j,(x,y,l,r,dz) in enumerate(small):
+  ang=(.43,1.36,.84,1.73,1.11,2.05,1.15,.35,1.91,1.39,.64,.92)[j]
+  # Split the smaller debris into tapered ends, never spanning a sharp height jump.
+  ch=[]
+  for t,s in ((-.49,.4),(-.27,.91),(.05,1),(.30,.83),(.5,.38)):
+   a=x+2*l*t*cos(ang);b=y+2*l*t*sin(ang);rr=r*s
+   ch.append((a,b,ground(a,b)+rr*.54+dz-.031,rr))
+  shaft(f'Low silver splinter {j+1:02d}',ch,1001+j,10)
+ for j,(x,y,w,l) in enumerate(((-276.42,-97.09,.17,.23),(-276.55,-96.35,.14,.16),(-275.94,-94.30,.20,.14),(-275.50,-94.14,.23,.17),(-274.88,-92.75,.19,.14),(-273.24,-94.11,.24,.20),(-272.99,-91.87,.16,.17),(-274.82,-89.79,.29,.17))):
+  N=9;V=[];h=.085+.045*sin(j*1.2);rng=Random(955+j);rr=[rng.uniform(.81,1.10) for _ in range(N)]
+  for z,sc,dx in ((-.057,.88,0),(.014,1.03,0),(h,.57,.04)):
+   for k in range(N):
+    a=2*pi*k/N;x1=x+w*rr[k]*cos(a)*sc+dx;y1=y+l*rr[k]*sin(a)*sc
+    V.append((x1,y1,ground(x1,y1)+z))
+  F=[tuple(reversed(range(N)))]+[(i*N+k,i*N+(k+1)%N,(i+1)*N+(k+1)%N,(i+1)*N+k) for i in range(2) for k in range(N)]+[tuple(range(2*N,3*N))]
+  mesh(f'Damp pebble flanking the drift {j+1:02d}',V,F,[7]+[7 if i%4 else 8 for i in range(2*N)]+[7])
 def tri(o):
  d=o.data;d.calc_loop_triangles()
  return BVHTree.FromPolygons([v.co for v in d.vertices],[tuple(t.vertices) for t in d.loop_triangles],all_triangles=True)
 def qa():
  ns=sorted((o for o in S.objects if o.name.startswith(P)),key=lambda o:o.name)
- assert len(ns)==69,len(ns)
+ assert len(ns)==28,len(ns)
  for o in ns:
   bm=bmesh.new();bm.from_mesh(o.data)
-  assert bm.calc_volume(signed=True)>2e-10 and all(e.is_manifold and e.is_contiguous for e in bm.edges),o.name
+  assert bm.calc_volume(signed=True)>1e-6 and all(e.is_manifold and e.is_contiguous for e in bm.edges),o.name
   bm.free()
- N=bvh(ns,R);sc=0;pad=0;outside=0
- for j in range(15):
-  u=-.28+j*.04
-  for i in range(12):
-   v=-.017+i*.025
-   a=E(T(u,v,.29),(0,0,-1),.32)
-   assert a and a[1]=='S89 | family reading table top' and abs(a[0][2]-29.8)<.00001,(u,v,a)
-   sc+=1
- for u in (-.24,-.23,.23,.24):
-  for v in (.018,.023,.182,.187):
-   a=N(T(u,v,-.005),(0,0,1),.012)
-   assert a and 'Bedded chest pad' in a[1] and -.004<a[0][2]-29.8<0,(u,v,a)
-   pad+=1
- for i in range(12):
-  x=16.37+i*.051
-  for j in range(13):
-   y=46.247+j*.047
-   assert N((x,y,30.23),(0,0,-1),.447) is None,(x,y)
-   outside+=1
- take=lambda n:next(o for o in ns if n in o.name)
- B=tri(take('felt tray liner'))
+ test=B=bvh(ns,R);shaftG=0;chips=0;cl=0;lim=0;buried=0
+ trunk=next(o for o in ns if 'oak trunk' in o.name);T=tri(trunk)
  for o in ns:
-  if 'glaze pigment well' in o.name or 'shaped base and neck' in o.name:
-   assert B.overlap(tri(o)),o.name
- O=tri(take('Open lid framed'))
- for o in ns:
-  if 'Lid turned hinge' in o.name:
-   assert O.overlap(tri(o)) and tri(take('Joined back wall')).overlap(tri(o)),o.name
- return dict(stage='S542',closed_parts=len(ns),contact_pads=pad,prior_tabletop_clearance_probes=sc,clear_chart_stand_probes=outside,pan_and_phial_seated_contacts=6,lid_hinge_joints=2,retained_scene_digest=digest())
+  if 'snapped branch' in o.name:
+   assert T.overlap(tri(o)),o.name
+ for spec,label in ((mainp,'oak trunk'),(minor,'spindrift spar')):
+  o=next(o for o in ns if label in o.name);c=bvh([o],R)
+  for x,y,r,a in spec[1:-1]:
+   h=ground(x,y)
+   lo=c((x,y,h-.65),(0,0,1),.98);hi=c((x,y,h+1.56),(0,0,-1),1.56)
+   assert lo and hi and .095<hi[0][2]-h<1.25,(x,y,lo,hi)
+   buried+=lo[0][2]<h+.021;shaftG+=1
+ assert buried>=10,buried
+ for k,(x,y,*_) in enumerate(small):
+  z=ground(x,y);q=test((x,y,z-.35),(0,0,1),.34)
+  assert q and 'splinter' in q[1],(k,q)
+  chips+=1
+ for i in range(32):
+  x=-277.02+.147*i
+  for j in range(52):
+   y=-98.55+.194*j
+   z=ground(x,y);q=E((x,y,z+2.25),(0,0,-1),2.30)
+   assert not q,(x,y,q);cl+=1
+ for x in (-277.08,-271.15):
+  for i in range(40):
+   y=-98.45+.245*i;assert not test((x,y,12.9),(0,0,-1),11.6),(x,y);lim+=1
+ return dict(stage='S543',closed_parts=len(ns),placed_primary_logs=2,verified_root_and_branch_joints=6,trunk_surface_probes=shaftG,trunk_bearing_probes=buried,grounded_splinter_centers=chips,legacy_exclusion_probes=cl,outside_strip_clearance=lim,old_digest=digest())
 h=digest()
 if not verify:build();bpy.context.view_layer.update()
-q=qa();assert q['retained_scene_digest']==h
+q=qa();assert q['old_digest']==h
 if not verify:
- S['S542 Family tide-chart painting box']='An open pigment case sits at the clear end of the family table, alongside the existing reading chart, tray and reflector. Five mineral colors, brushes and ink are fixed props.'
+ S['S543 West shore silver drift']='Weathered oak and a companion spar lie on a clear shingle shoulder; modeled grain, snapped roots and small lodged fragments are static scenery.'
  bpy.context.preferences.filepaths.save_version=0
  bpy.ops.wm.save_as_mainfile(filepath=str(out),compress=True)
 out.with_suffix('.json').write_text(json.dumps(q,indent=2)+'\n')
