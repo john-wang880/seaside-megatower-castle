@@ -1,5 +1,5 @@
-# S534 — West headland slate waymarks
+# S535 • Atlas Hall lantern-pier settle
 
-Three small dressed waystones line the higher shoulder of the western aspen glade. Broad blue-grey split faces, buried footings and overlapping saddle caps give them a shared mason's pattern, while their dimensions and angles follow the terrain. Pale calcite arrows and weathered bronze plates are visible on both sides. The open walking band uphill, older fern drifts and aspens remain intact.
+A low shellstone arch carries a chestnut settle against the pier between the central and eastern north windows. A pair of flax pads sits beneath the existing alabaster lantern. The chestnut plank and split back fit around the historic pier without intersecting it. The arch has visible depth between the legs. The old map table, western window bench, floor inlays and neighboring sightlines remain available.
 
-The matched view uses the same camera, lighting and existing objects for both frames. Blender checks closed, consistently oriented mesh, buried seating, previously occupied space, visible arrow faces and the unchanged open contour lane. This is static modeled scenery; it adds no scripted navigation.
+The matched Workbench view isolates the hall's pier, adjacent window bays and floor. Reopened checks verify closed meshes, bedded bearing, open arch clearance, padded seat coverage, preserved wall junction and clear hall approach. Restore from exact S534. This is static modeled stonework and furniture, not a structural rating.
