@@ -2,7 +2,7 @@ import bpy,bmesh,sys,math,array,struct,hashlib,json
 from pathlib import Path
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-S=bpy.context.scene;P='S543 | '
+S=bpy.context.scene;P='S544 | '
 
 def digest():
  h=hashlib.sha256()
@@ -33,146 +33,148 @@ def bvh(objs,bounds):
   q,_,i,_=T.ray_cast(Vector(p),Vector(d),s)
   return (tuple(round(v,6) for v in q),n[i]) if q else None
  return hit
-from math import sin,cos,pi
-from random import Random
+from math import sin,cos,pi,sqrt
 A=sys.argv[sys.argv.index('--')+1:];out=Path(A[0]);verify='verify' in A
 OLD=[o for o in S.objects if not o.name.startswith(P)]
-R=((-278,-270.7),(-99,-87.3),(1.2,13.0))
-rock=[o for o in OLD if o.name.startswith('V002 | western headland')]
-G=bvh(rock,R)
-E=bvh([o for o in OLD if o not in rock and not o.name.startswith(('Open sea','Distant ocean','Broken coastal surf'))],R)
-def ground(x,y):
- p=G((x,y,12.98),(0,0,-1),11.77)
- assert p,(x,y)
- return p[0][2]
-C=None; M=[]
+R=((23.13,25.7),(53.91,54.68),(29.54,31.47))
+WALL=[o for o in OLD if o.name=='S89 | south rooms crosshall wall pier.001']
+W=bvh(WALL,R)
+E=bvh([o for o in OLD if o not in WALL],R)
+CX=23.415;CY=54.315
+C=None;M=[]
 def mesh(n,V,F,K):
  d=bpy.data.meshes.new(P+n);d.from_pydata(V,[],F);d.update()
  for m in M:d.materials.append(m)
  for f,k in zip(d.polygons,K):f.material_index=k
  bm=bmesh.new();bm.from_mesh(d);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(d);bm.free()
  o=bpy.data.objects.new(P+n,d);C.objects.link(o);return o
-def shaft(n,PX,seed,bands=18):
- rng=Random(seed);L=len(PX);N=bands
- phi=[2*pi*j/N for j in range(N)]
- cof=[rng.uniform(.91,1.12) for j in range(N)]
- lengths=[rng.uniform(-.75,.75) for j in range(N)]
- rows=[];centers=[];axes=[]
- for i,(x,y,z,r) in enumerate(PX):
-  a=Vector(PX[max(i-1,0)][:3]);b=Vector(PX[min(i+1,L-1)][:3]);t=(b-a).normalized()
-  u=t.cross(Vector((0,0,1))).normalized();v=u.cross(t).normalized()
-  assert u.length>.9
-  p=Vector((x,y,z));centers.append(p);axes.append(t)
-  row=[]
-  for j,ang in enumerate(phi):
-   ang+=.081*sin(.75*i)+.035*sin(.29*i+j)
-   r2=r*cof[j]*(1+.052*sin(1.20*i+2.6*j))
-   l=(r*.53*lengths[j] if i in (0,L-1) else .028*sin(.62*i+1.77*j))
-   # Broken end fibres vary in length; the long faces remain split into grain bands.
-   row.append(tuple(p+r2*(u*cos(ang)+.89*v*sin(ang))+l*t))
-  rows.append(row)
- V=[p for row in rows for p in row];F=[];K=[]
- for i in range(L-1):
+def loft(n,rows,k,wrap=False):
+ N=len(rows[0]);L=len(rows)
+ F=[];K=[]
+ if not wrap:F.append(tuple(reversed(range(N))));K.append(k if isinstance(k,int) else k[0])
+ for i in range(L if wrap else L-1):
+  a=i*N;b=((i+1)%L)*N
   for j in range(N):
-   a=i*N+j;b=i*N+(j+1)%N
-   F.append((a,b,b+N,a+N))
-   k=(0,1,2,0,3,1,4,2,1,2,3,2,1,0,5,1,0,2)[j%18]
-   if i in (0,L-2) and j%5==3:k=4
-   K.append(k)
- for k in (0,L-1):
-  p=centers[k];t=axes[k]*(1 if k==L-1 else -1)
-  prev=[k*N+j for j in range(N)]
-  for f,col in ((.82,3),(.74,2),(.61,6),(.50,4),(.37,2),(.23,6)):
-   base=len(V)
-   V.extend(tuple(p+f*(Vector(b)-p)+.014*sin(7.3*f)*t) for b in rows[k]);nxt=[base+j for j in range(N)]
-   F.extend((prev[j],prev[(j+1)%N],nxt[(j+1)%N],nxt[j]) for j in range(N));K.extend((col,)*N);prev=nxt
-  F.append(tuple(prev));K.append(3)
- return mesh(n,V,F,K)
-def set_log(pos):
- return [(x,y,ground(x,y)+.61*r+a,r) for x,y,r,a in pos]
-mainp=[(-275.22,-97.38,.40,.047),(-275.30,-96.91,.48,.020),(-275.22,-96.27,.46,.022),(-275.15,-95.56,.423,.037),(-275.09,-94.82,.386,.063),(-274.95,-94.17,.334,.044),(-274.65,-93.43,.300,.018),(-274.37,-92.80,.277,.044),(-274.29,-92.14,.235,.054),(-274.18,-91.57,.182,.065),(-274.03,-91.18,.134,.091)]
-minor=[(-273.51,-93.91,.23,.022),(-273.51,-93.45,.25,.028),(-273.64,-92.87,.222,.031),(-273.77,-92.23,.201,.024),(-273.62,-91.62,.158,.046),(-273.50,-91.06,.136,.033),(-273.28,-90.51,.087,.066)]
-small=[(-276.01,-96.80,.42,.14,.022),(-276.15,-95.79,.32,.144,.021),(-275.80,-94.68,.40,.106,.020),(-275.61,-93.22,.32,.098,.028),(-274.90,-92.03,.29,.105,.010),(-275.32,-91.12,.37,.112,.017),(-274.39,-89.70,.29,.108,.006),(-273.85,-89.33,.23,.082,.006),(-273.02,-92.87,.45,.094,.008),(-273.06,-94.58,.40,.100,.023),(-274.12,-95.84,.45,.089,.029),(-274.38,-96.92,.37,.112,.008)]
+   j1=(j+1)%N;F.append((a+j,a+j1,b+j1,b+j));K.append(k if isinstance(k,int) else k[i%len(k)])
+ if not wrap:F.append(tuple(range((L-1)*N,L*N)));K.append(k if isinstance(k,int) else k[-1])
+ return mesh(n,[a for row in rows for a in row],F,K)
+def box(n,a,b,c,d,e,f,k,h=.004):
+ return loft(n,[[(a+r,c+r,z),(b-r,c+r,z),(b-r,d-r,z),(a+r,d-r,z)] for z,r in ((e,h),(e+h,0),(f-h,0),(f,h))],k)
+def curve(n,path,thick,k,segs=12,w=1.0):
+ rows=[]
+ for j,p in enumerate(path):
+  a=Vector(path[max(j-1,0)]);b=Vector(path[min(j+1,len(path)-1)])
+  t=(b-a).normalized();u=t.cross(Vector((1,0,0))).normalized();v=u.cross(t).normalized();q=Vector(p)
+  assert u.length>.8
+  r=thick(j) if callable(thick) else thick
+  rows.append([tuple(q+r*(u*cos(2*pi*i/segs)+v*w*sin(2*pi*i/segs))) for i in range(segs)])
+ return loft(n,rows,k)
+def spin(n,x,y,p,k,N=44,wrap=False):
+ return loft(n,[[(x+r*cos(i*2*pi/N),y+r*sin(i*2*pi/N),z) for i in range(N)] for z,r in p],k,wrap)
+def eye(n,x,y,z,r,t,k,axis='x'):
+ V=[];F=[];m=32;nn=10
+ for i in range(m):
+  a=2*pi*i/m
+  for j in range(nn):
+   b=2*pi*j/nn;v=(r+t*cos(b))*cos(a);w=(r+t*cos(b))*sin(a)
+   V.append((x+t*sin(b),y+v,z+w) if axis=='x' else (x+v,y+t*sin(b),z+w))
+ for i in range(m):
+  for j in range(nn):
+   F.append((i*nn+j,((i+1)%m)*nn+j,((i+1)%m)*nn+(j+1)%nn,i*nn+(j+1)%nn))
+ return mesh(n,V,F,[k]*len(F))
 def build():
  global C,M
- C=bpy.data.collections.new(P+'West shore catch of silvered driftwood');S.collection.children.link(C)
- for n,c,r in [('Silver bark shard',(.459,.410,.347),.86),('Grey weathered wood',(.366,.321,.267),.91),('Sun-bleached grain',(.572,.503,.373),.89),('Damp root stain',(.285,.243,.196),.92),('Washed heartwood',(.631,.521,.340),.84),('Olive-black bark pockets',(.253,.259,.188),.94),('Light exposed silver fibre',(.696,.602,.456),.85),('Shale warming in the sun',(.382,.383,.335),.94),('Pale flat shell flecks',(.670,.638,.541),.92)]:
+ C=bpy.data.collections.new(P+'Kitchen crossing | shell bronze service bell');S.collection.children.link(C)
+ for n,c,r,mx in [('Shore iron forged dark',(.129,.151,.148),.67,.33),('Iron rubbed gray edge',(.238,.258,.225),.55,.48),('Warm bell bronze',(.538,.339,.142),.49,.58),('Verdigris in grooves',(.214,.366,.302),.68,.29),('Bright bronze lip',(.662,.464,.247),.47,.63),('Oiled black bronze bell interior',(.268,.200,.124),.72,.43),('Indigo flax cord',(.178,.270,.348),.94,0),('Pale hand-twisted flax',(.620,.545,.381),.89,0),('Russet binding',(.418,.217,.135),.85,0),('Old pale oak pull',(.497,.340,.195),.81,0)]:
   m=bpy.data.materials.new(P+n);m.diffuse_color=(*c,1);m.use_nodes=True
-  bs=m.node_tree.nodes.get('Principled BSDF');bs.inputs['Base Color'].default_value=(*c,1);bs.inputs['Roughness'].default_value=r;M.append(m)
- roots=set_log(mainp)
- shaft('Tide-smoothed split oak trunk',roots,543)
- shaft('Companion spindrift spar',set_log(minor),654)
- for j,(i,deltas) in enumerate([
-  (1,((-.27,-.19,.00,.21),(-.55,-.37,-.12,.155),(-.74,-.60,-.17,.105),(-.97,-.82,-.17,.060))),
-  (1,((.25,-.13,.15,.23),(.47,-.34,.17,.145),(.56,-.55,.11,.085),(.65,-.79,.17,.027))),
-  (0,((-.04,-.34,.16,.227),(-.13,-.56,.18,.160),(-.10,-.76,.13,.081),(.00,-.95,.09,.028))),
-  (4,((-.24,.13,.16,.139),(-.46,.38,.18,.101),(-.66,.46,.19,.058),(-.83,.54,.27,.025))),
-  (7,((.21,.04,.18,.152),(.37,.26,.30,.098),(.42,.51,.48,.052),(.53,.66,.45,.021))),
-  (8,((-.11,.15,.14,.086),(-.28,.40,.19,.053),(-.37,.57,.21,.021))),
- ]):
-  x,y,z,r=roots[i];bb=[(x,y,z,.27 if j<3 else .13)]
-  for dx,dy,dz,r in deltas:
-   a,b=x+dx,y+dy;c=max(z+dz,ground(a,b)+.5*r)
-   bb.append((a,b,c,r))
-  shaft(f'Bedded root or snapped branch {j+1:02d}',bb,721+j,14)
- for j,(x,y,l,r,dz) in enumerate(small):
-  ang=(.43,1.36,.84,1.73,1.11,2.05,1.15,.35,1.91,1.39,.64,.92)[j]
-  # Split the smaller debris into tapered ends, never spanning a sharp height jump.
-  ch=[]
-  for t,s in ((-.49,.4),(-.27,.91),(.05,1),(.30,.83),(.5,.38)):
-   a=x+2*l*t*cos(ang);b=y+2*l*t*sin(ang);rr=r*s
-   ch.append((a,b,ground(a,b)+rr*.54+dz-.031,rr))
-  shaft(f'Low silver splinter {j+1:02d}',ch,1001+j,10)
- for j,(x,y,w,l) in enumerate(((-276.42,-97.09,.17,.23),(-276.55,-96.35,.14,.16),(-275.94,-94.30,.20,.14),(-275.50,-94.14,.23,.17),(-274.88,-92.75,.19,.14),(-273.24,-94.11,.24,.20),(-272.99,-91.87,.16,.17),(-274.82,-89.79,.29,.17))):
-  N=9;V=[];h=.085+.045*sin(j*1.2);rng=Random(955+j);rr=[rng.uniform(.81,1.10) for _ in range(N)]
-  for z,sc,dx in ((-.057,.88,0),(.014,1.03,0),(h,.57,.04)):
-   for k in range(N):
-    a=2*pi*k/N;x1=x+w*rr[k]*cos(a)*sc+dx;y1=y+l*rr[k]*sin(a)*sc
-    V.append((x1,y1,ground(x1,y1)+z))
-  F=[tuple(reversed(range(N)))]+[(i*N+k,i*N+(k+1)%N,(i+1)*N+(k+1)%N,(i+1)*N+k) for i in range(2) for k in range(N)]+[tuple(range(2*N,3*N))]
-  mesh(f'Damp pebble flanking the drift {j+1:02d}',V,F,[7]+[7 if i%4 else 8 for i in range(2*N)]+[7])
+  b=m.node_tree.nodes.get('Principled BSDF');b.inputs['Base Color'].default_value=(*c,1);b.inputs['Roughness'].default_value=r;b.inputs['Metallic'].default_value=mx;M.append(m)
+ # Iron backplate is flared to two bearing pads. Rounded crown sits below the lantern spring line.
+ rows=[]
+ for z,w in ((30.768,.045),(30.797,.083),(30.844,.092),(30.985,.076),(31.071,.094),(31.136,.091),(31.174,.051)):
+  rows.append([(CX-w+.008,53.987,z),(CX+w-.008,53.987,z),(CX+w,53.996,z),(CX+w-.012,54.027,z),(CX-w+.012,54.027,z),(CX-w,53.996,z)])
+ loft('Bedded forged wall plate with lobed crown',rows,0)
+ for i,(u,z) in enumerate(((-.058,30.841),(.058,30.841),(-.059,31.089),(.059,31.089))):
+  x=CX+u;curve(f'Peened bronze wall rivet {i+1}',[(x,53.995,z),(x,54.023,z),(x,54.031,z),(x,54.039,z)],lambda j:(.016,.016,.015,.009)[j],4)
+ curve('Swan-neck forged bearing',[(CX,54.006,31.065),(CX,54.068,31.105),(CX,54.128,31.145),(CX,54.197,31.157),(CX,54.254,31.145),(CX,54.295,31.109),(CX,54.316,31.061),(CX,54.316,31.032)],lambda j:(.035,.035,.034,.033,.031,.028,.026,.021)[j],0,16,1.04)
+ curve('Forged lower wall stay',[(CX,54.007,30.828),(CX,54.043,30.832),(CX,54.088,30.856),(CX,54.134,30.904),(CX,54.176,30.966),(CX,54.202,31.050),(CX,54.214,31.117),(CX,54.221,31.147)],lambda j:(.027,.025,.021,.018,.017,.016,.017,.018)[j],1,14)
+ eye('Forged bearing eye',CX,CY,31.015,.029,.011,1,'x')
+ eye('Bronze crossover bell loop',CX,CY,30.976,.026,.010,4,'y')
+ spin('Shaped bronze bell crown stud',CX,CY,[(30.914,.029),(30.921,.032),(30.944,.025),(30.961,.012)],2,32)
+ prof=[(30.667,.140),(30.671,.147),(30.684,.147),(30.691,.138),(30.712,.119),(30.747,.103),(30.794,.080),(30.851,.064),(30.890,.049),(30.911,.033),(30.922,.024),(30.922,.011),(30.898,.014),(30.879,.030),(30.843,.045),(30.789,.060),(30.739,.076),(30.707,.094),(30.677,.125),(30.667,.127)]
+ spin('Open-mouth bronze bell and inner bore',CX,CY,prof,[4,4,2,3,2,2,2,2,2,4,2,5,5,5,5,5,5,5,5,4],56,True)
+ for j,(za,r) in enumerate(((30.706,.122),(30.724,.114),(30.867,.060))):
+  spin(f'Cast accent band {j+1}',CX,CY,[(za-.004,r-.002),(za-.003,r+.004),(za+.002,r+.005),(za+.006,r-.002),(za+.006,r-.005),(za-.004,r-.005)],3 if j==1 else 4,48,True)
+ # Shrunk overlapping copper scallops read as chasing on the shoulder, not a label.
+ for j in range(12):
+  t=2*pi*j/12+.05
+  p=[]
+  for i in range(13):
+   u=i/12;z=30.713+.012*sin(pi*u);a=t+(u-.5)*.237;r=.1195-.47*(z-30.713)
+   p.append((CX+r*cos(a),CY+r*sin(a),z))
+  if abs(sin(t))<.28:
+   for i in range(len(p)):
+    x,y,z=p[i];p[i]=(x+.001*i,y+.0002*i,z+.0007*i)
+  curve(f'Hand chased shoulder shell arc {j+1:02d}',p,.0037,4,8)
+ spin('Internal clapper shaft',CX,CY,[(30.696,.010),(30.715,.013),(30.890,.009),(30.918,.009)],5,24)
+ spin('Cast clapper bulb and cord groove',CX,CY,[(30.655,.015),(30.662,.025),(30.686,.029),(30.707,.025),(30.714,.013)],4,32)
+ for j in range(3):
+  data=[]
+  for i in range(131):
+   u=i/130;v=2*pi*(j/3+12*u)
+   data.append((CX+.012*sin(2.9*u)+.0043*cos(v),CY+.026*sin(pi*u*.87)+.0043*sin(v),30.661-.493*u))
+  curve(f'Twisted flax call cord fillet {j+1}',data,.0041,6 if j!=1 else 7,8)
+ xx=CX+.012*sin(2.9);yy=CY+.026*sin(pi*.87)
+ spin('Turned oak call pendant',xx,yy,[(30.003,.025),(30.012,.034),(30.025,.038),(30.098,.030),(30.135,.026),(30.168,.016),(30.181,.019)],9,32)
+ for j,z in enumerate((30.024,30.049,30.147,30.155)):
+  r=(.038,.038,.027,.022)[j]
+  spin(f'Varnished grip accent {j+1}',xx,yy,[(z-.003,r-.004),(z-.001,r+.002),(z+.003,r+.002),(z+.004,r-.005),(z-.003,r-.007)],8 if j%2 else 4,32,True)
 def tri(o):
- d=o.data;d.calc_loop_triangles()
- return BVHTree.FromPolygons([v.co for v in d.vertices],[tuple(t.vertices) for t in d.loop_triangles],all_triangles=True)
+ d=o.evaluated_get(bpy.context.evaluated_depsgraph_get()).data if o.modifiers else o.data;d.calc_loop_triangles()
+ return BVHTree.FromPolygons([o.matrix_world@v.co for v in d.vertices],[tuple(t.vertices) for t in d.loop_triangles],all_triangles=True)
 def qa():
- ns=sorted((o for o in S.objects if o.name.startswith(P)),key=lambda o:o.name)
- assert len(ns)==28,len(ns)
+ ns=[o for o in S.objects if o.name.startswith(P)]
+ assert len(ns)==36,len(ns)
  for o in ns:
   bm=bmesh.new();bm.from_mesh(o.data)
-  assert bm.calc_volume(signed=True)>1e-6 and all(e.is_manifold and e.is_contiguous for e in bm.edges),o.name
+  assert bm.calc_volume(signed=True)>1e-9 and all(e.is_manifold and e.is_contiguous for e in bm.edges),o.name
   bm.free()
- test=B=bvh(ns,R);shaftG=0;chips=0;cl=0;lim=0;buried=0
- trunk=next(o for o in ns if 'oak trunk' in o.name);T=tri(trunk)
+ find=lambda n:next(o for o in ns if n in o.name)
+ plate=tri(find('wall plate'));wall=tri(WALL[0])
+ assert plate.overlap(wall)
+ for n in ('Swan-neck','lower wall stay','wall rivet 1','wall rivet 2','wall rivet 3','wall rivet 4'):
+  assert tri(find(n)).overlap(plate),n
+ assert tri(find('Swan-neck')).overlap(tri(find('Forged bearing eye')))
+ assert tri(find('crossover bell loop')).overlap(tri(find('crown stud')))
+ assert tri(find('crown stud')).overlap(tri(find('inner bore')))
+ assert tri(find('clapper bulb')).overlap(tri(find('clapper shaft')))
  for o in ns:
-  if 'snapped branch' in o.name:
-   assert T.overlap(tri(o)),o.name
- for spec,label in ((mainp,'oak trunk'),(minor,'spindrift spar')):
-  o=next(o for o in ns if label in o.name);c=bvh([o],R)
-  for x,y,r,a in spec[1:-1]:
-   h=ground(x,y)
-   lo=c((x,y,h-.65),(0,0,1),.98);hi=c((x,y,h+1.56),(0,0,-1),1.56)
-   assert lo and hi and .095<hi[0][2]-h<1.25,(x,y,lo,hi)
-   buried+=lo[0][2]<h+.021;shaftG+=1
- assert buried>=10,buried
- for k,(x,y,*_) in enumerate(small):
-  z=ground(x,y);q=test((x,y,z-.35),(0,0,1),.34)
-  assert q and 'splinter' in q[1],(k,q)
-  chips+=1
- for i in range(32):
-  x=-277.02+.147*i
-  for j in range(52):
-   y=-98.55+.194*j
-   z=ground(x,y);q=E((x,y,z+2.25),(0,0,-1),2.30)
-   assert not q,(x,y,q);cl+=1
- for x in (-277.08,-271.15):
-  for i in range(40):
-   y=-98.45+.245*i;assert not test((x,y,12.9),(0,0,-1),11.6),(x,y);lim+=1
- return dict(stage='S543',closed_parts=len(ns),placed_primary_logs=2,verified_root_and_branch_joints=6,trunk_surface_probes=shaftG,trunk_bearing_probes=buried,grounded_splinter_centers=chips,legacy_exclusion_probes=cl,outside_strip_clearance=lim,old_digest=digest())
+  if 'call cord fillet' in o.name:assert tri(o).overlap(tri(find('call pendant'))) and tri(o).overlap(tri(find('clapper bulb'))),o.name
+ N=bvh(ns,R);old=0;walk=0;ap=0
+ for i in range(15):
+  x=23.249+i*.024
+  for j in range(29):
+   z=29.98+j*.043
+   assert not E((x,54.665,z),(0,-1,0),.659),(x,z)
+   old+=1
+ for i in range(33):
+  x=24.127+i*.040
+  for j in range(21):
+   z=29.06+j*.100
+   assert not N((x,54.64,z),(0,-1,0),.719),(x,z)
+   walk+=1
+ shell=bvh([find('inner bore')],R)
+ for i in range(16):
+  a=2*pi*i/16
+  for r in (.026,.052,.083):
+   x=CX+r*cos(a);y=CY+r*sin(a);p=shell((x,y,30.635),(0,0,1),.302)
+   assert p and p[0][2]>30.716,(i,r,p)
+   ap+=1
+ return dict(stage='S544',closed_parts=len(ns),direct_masonry_seat=True,bracket_fastener_contacts=6,bell_and_hanger_contacts=3,scrolled_bell_mouth_rays=ap,legacy_exclusion_probes=old,unchanged_door_passage_samples=walk,retained_scene_digest=digest())
 h=digest()
 if not verify:build();bpy.context.view_layer.update()
-q=qa();assert q['old_digest']==h
+q=qa();assert q['retained_scene_digest']==h
 if not verify:
- S['S543 West shore silver drift']='Weathered oak and a companion spar lie on a clear shingle shoulder; modeled grain, snapped roots and small lodged fragments are static scenery.'
+ S['S544 Kitchen crossing service bell']='A shell-bronze call bell and flax pull outside the kitchen arch. Static fixture with wall bracket and a formed hollow bell body.'
  bpy.context.preferences.filepaths.save_version=0
  bpy.ops.wm.save_as_mainfile(filepath=str(out),compress=True)
 out.with_suffix('.json').write_text(json.dumps(q,indent=2)+'\n')

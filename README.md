@@ -1,5 +1,5 @@
-# S543 — Silver drift on the west shore
+# S544 — Kitchen crossing service bell
 
-A storm-tumbled, silvered oak trunk and a smaller spar have caught on the same shingle shoulder below the west bluff. The larger log has asymmetrical broken roots, split grain and irregular end rings. Wind-carried splinters and a handful of flat pebbles extend the deposit along the slope. No original terrain, coastal route, or other scene meshes were edited.
+A small bronze service bell hangs beside the kitchen arch on the crosshall side. Its sea-green casting grooves and chased shell arcs echo the old arch's tide mark. The swan-neck wall bracket, forged stay, loop, hollow bell and clapper are modeled separately. A twisted flax pull ends in a turned oak pendant.
 
-The scene checks closed geometry, intersections of the roots and stump, contact with the terrain, and clearance from the existing landscape. This is static scenery.
+The fixture sits beside the doorway, not in the walking lane. Existing arch, threshold, lantern, walls, and floors remain unchanged. The geometry is static; no sound or bell animation is claimed.
