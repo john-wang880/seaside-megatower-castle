@@ -1,5 +1,7 @@
-# S526 — Split slate beds beneath the northwest woodland stair
+# S527 · Openable inner shutter pair for the watch-room east bay
 
-Low, segmented slate outcrops tie the bare slope below the original woodland ascent to the adjoining outcrops. Soft mica highlights pick out cleavage faces, while lowered rear beds and buried toes leave them joined to the hillside. The gaps break the exposed rock into independent shoulders rather than one wall. This is static terrain shaping, not a slope-stability or drainage simulation.
+The eastern window of the north watch room now has two hinged oak leaves within its deep reveal, complementing the original west-window shutters. No change to the west bay, existing glass, S198 seats, wall lining or stair passage. The east leaves fold toward the room inside the window tunnel, not into the seating or approach.
 
-The woodland route is not extended or resurfaced. QA checks the original model's digest, buried toes, exposed ledges and sampled spacing from existing landscape features. The matched comparison momentarily suppresses unrelated distant geometry. It does not modify the saved scene.
+The native scene's custom properties **S527 left leaf angle** and **S527 right leaf angle** independently set each leaf: 0 closes, 87 parks it nearly parallel to the jamb. Both default to 87. The after review uses 87 left and 0 right so viewers can see both positions together; the comparison temporarily hides distant rooms and glass. No operational latch, weather rating or collision simulation is implied.
+
+Validation reopens the saved model, checks independent actuation, samples the panel sweep, and compares the original reveal, window sightlines and room approach.
