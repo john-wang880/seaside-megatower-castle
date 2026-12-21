@@ -1,9 +1,8 @@
-"""S539 coast geometry."""
 import bpy,bmesh,sys,math,array,struct,hashlib,json
 from pathlib import Path
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-S=bpy.context.scene;P='S539 | '
+S=bpy.context.scene;P='S540 | '
 
 def digest():
  h=hashlib.sha256()
@@ -35,138 +34,135 @@ def bvh(objs,bounds):
   return (tuple(round(v,6) for v in q),n[i]) if q else None
  return hit
 from math import sin,cos,pi
-from random import Random
 A=sys.argv[sys.argv.index('--')+1:];out=Path(A[0]);verify='verify' in A
-TX=-.84; TY=-.62
-R=((-162,-149.5),(164.6,171.34),(8.5,29.8))
-old=[o for o in S.objects if not o.name.startswith(P)]
-terrain=('V002 | western headland',)
-G=bvh([o for o in old if o.name.startswith(terrain)],R)
-E=bvh([o for o in old if not o.name.startswith(terrain+('Open sea |','Broken coastal surf','V010 | headland','Distant ocean'))],R)
-def cast(B,p,d,l):return B((p[0]+TX,p[1]+TY,p[2]),d,l)
-def g(x,y):
- q=cast(G,(x,y,29.7),(0,0,-1),21.1)
- assert q,(x,y);return q[0][2]
-X=-154.45
-Y=(166.28,166.73,167.25,167.95,168.48,169.12,169.68,170.01)
+# Cabinet is built from local u (front width), v (depth), h (height).
+X,Y,Z=34.263,56.12,45.8
+ROT=pi/2
+def T(u,v,h):
+ return (X+u*cos(ROT)-v*sin(ROT),Y+u*sin(ROT)+v*cos(ROT),Z+h)
+C=None; M=[]
+def make_mat(n,c,r):
+ m=bpy.data.materials.new(P+n);m.diffuse_color=(*c,1);m.use_nodes=True
+ b=m.node_tree.nodes.get('Principled BSDF');b.inputs['Base Color'].default_value=(*c,1);b.inputs['Roughness'].default_value=r
+ return m
+def obj(n,V,F,k):
+ d=bpy.data.meshes.new(P+n);d.from_pydata([T(*a) for a in V],[],F);d.materials.append(M[k]);d.update()
+ bm=bmesh.new();bm.from_mesh(d);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(d);bm.free()
+ o=bpy.data.objects.new(P+n,d);C.objects.link(o)
+def box(n,a,b,c,d,e,f,k,ch=.007):
+ assert min(b-a,d-c,f-e)>2*ch,(n,a,b,c,d,e,f,ch)
+ V=[]
+ for h,r in ((e,ch),(e+ch,0),(f-ch,0),(f,ch)):
+  V.extend(((a+r,c+r,h),(b-r,c+r,h),(b-r,d-r,h),(a+r,d-r,h)))
+ F=[(3,2,1,0)]+[(i+j,i+(j+1)%4,i+4+(j+1)%4,i+4+j) for i in (0,4,8) for j in range(4)]+[(12,13,14,15)]
+ obj(n,V,F,k)
+def lathe(n,x,y,profile,k):
+ N=24;V=[(x+r*cos(2*pi*j/N),y+r*sin(2*pi*j/N),z) for z,r in profile for j in range(N)]
+ F=[tuple(reversed(range(N)))]+[(i*N+j,i*N+(j+1)%N,(i+1)*N+(j+1)%N,(i+1)*N+j) for i in range(len(profile)-1) for j in range(N)]+[tuple(range(len(V)-N,len(V)))]
+ obj(n,V,F,k)
 def build():
- C=bpy.data.collections.new(P+'Broken folded crown and open shelter on the northern bluff');S.collection.children.link(C)
- M=[]
- for n,c in [('shadowed blue slate',(.177,.230,.250)),('bedded grey slate',(.276,.319,.327)),('worn olive-gray shale',(.334,.362,.313)),('dark fold crease',(.126,.170,.176)),('calcite fracture threads',(.633,.596,.491)),('oxidized iron clay',(.424,.312,.236)),('moss in lee',(.270,.330,.200)),('slate and quartz blade',(.459,.481,.454)),('pale moss tips',(.364,.407,.264))]:
-  m=bpy.data.materials.new(P+n);m.diffuse_color=(*c,1);m.use_nodes=True
-  b=m.node_tree.nodes.get('Principled BSDF');b.inputs['Base Color'].default_value=(*c,1);b.inputs['Roughness'].default_value=.89
-  M.append(m)
- def mesh(n,V,F,K):
-  name=P+n;d=bpy.data.meshes.new(name);d.from_pydata([(x+TX,y+TY,z) for x,y,z in V],[],F);d.update()
-  for m in M:d.materials.append(m)
-  for f,k in zip(d.polygons,K):f.material_index=k
-  bm=bmesh.new();bm.from_mesh(d);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(d);bm.free()
-  o=bpy.data.objects.new(name,d);C.objects.link(o)
- def rows(n,verts,color):
-  N=len(verts[0]);L=len(verts);V=[p for row in verts for p in row];F=[];K=[]
-  for i in range(L-1):
-   for j in range(N):
-    k=(j+1)%N;F.append((i*N+j,i*N+k,(i+1)*N+k,(i+1)*N+j));K.append(color(i,j))
-  F.extend((tuple(reversed(range(N))),tuple(range((L-1)*N,L*N))));K.extend((1,1))
-  mesh(n,V,F,K)
- # Two continuous bearing walls. Cross sections taper and shift against the old sediment.
- for s,l in ((-1,'west'),(1,'east')):
-  V=[]
-  for js in range((len(Y)-1)*5+1):
-   k0=min(len(Y)-2,js//5);f=js/5-k0;j=k0+f
-   y=Y[k0]*(1-f)+Y[k0+1]*f
-   def mix(vals):return vals[k0]*(1-f)+vals[k0+1]*f
-   Cx=X+s*(1.87+.36*cos(j*pi/9))+.11*sin(j*.95+.64*s)
-   w=mix((.62,.90,1.09,1.20,1.08,.95,.74,.28))*(.81 if s>0 else 1.02)
-   H=mix((.51,.88,1.12,1.48,1.93,2.17,1.34,.40))*(1 if s>0 else 1.03)
-   pts=((-1.02,-.22),(-1.15,.09),(-.76,.42),(-.47,.73),(.02,1.01),(.46,.88),(.71,.51),(1.05,.15),(.93,-.24))
-   a=[]
-   for k,(f,t) in enumerate(pts):
-    x=Cx+w*f;yy=y+.091*sin(k*.7+j*.95+s)*sin(j*pi/7);z=g(x,yy)+(H*t if t>0 else -.62+H*t)+.068*sin(k*1.31+j*.97)*(t>.15)
-    a.append((x,yy,z))
-   V.append(a)
-  rows(l+' buried folded bearing tongue',V,lambda i,j:4 if j in (3,5) and (i+(s>0))%5==2 else 5 if j==2 and i in (3,5) else [1,0,1,2,7,1,3,0,3][j])
- # Offset broad crown and slimmer upper fracture sheet, leaving the low eye underneath.
- for top in (False,True):
-  V=[]
-  for j,y in enumerate((167.72,168.02,168.37,168.70,169.12,169.52,169.69)):
-   if top:y+=.036*sin(j+.44)
-   w=(1.52,1.91,2.06,2.20,2.33,2.13,1.72)[j]*(.84 if top else 1.0)
-   cx=X+.12*sin(j*1.57)-(.21 if top else .0);a=[]
-   for k,(f,u) in enumerate(((-1,.14),(-.79,.03),(-.33,-.08),(.30,-.13),(.81,.01),(1,.28),(.73,.76),(.20,.96),(-.28,.94),(-.70,.78),(-.96,.55))):
-    x=cx+w*f; yy=y+.074*cos(.73*k+.42*j)
-    h=1.23+.091*sin(j*.67+k*.39)
-    if abs(f)>.68:h-=.25*(abs(f)-.68)/.32
-    H=(.55+.16*sin(j*.41+.42)) if not top else (.40+.09*cos(j*.65))
-    # Protection is measured against the actual terrain below the roof, not an assumed plane.
-    z=g(x,yy)+h+u*H+(.58 if top else 0)
-    a.append((x,yy,z))
-   V.append(a)
-  rows('Fractured thin upper slate plate' if top else 'Overhanging north-facing slate lintel',V,lambda i,j:4 if j in (6,8) and i in (1,2,5) else 5 if j in (5,10) and i%3==1 else [0,0,3,1,0,1,7,2,2,1,1][j])
- # Small wedge fragments stop well outside the central sightline.
- for j,(x,y,w,l,h) in enumerate(((-157.78,168.36,.62,.78,.45),(-158.21,169.44,.54,.69,.35),(-157.46,169.80,.49,.50,.32),(-151.37,168.81,.63,.68,.47),(-151.36,169.93,.52,.47,.43),(-152.30,170.30,.49,.40,.35),(-158.20,167.32,.46,.67,.29),(-150.83,167.93,.51,.60,.40))):
-  # Compact shards follow one terrain panel; never span a cliff-face height jump.
-  done=False
-  for dy in (0,-.22,-.44,-.66,-.88,-1.10):
-   for k in (1,.85,.70,.57,.46,.34,.25):
-    z=[g(x+px*w*k,y+dy+py*l*k) for px,py in [(0,0),(1.1,0),(-1.1,0),(0,1.1),(0,-1.1),(.8,.8),(-.8,.8),(.8,-.8),(-.8,-.8)]]
-    if max(z)-min(z)<.75:
-     w*=k;l*=k;y+=dy;done=True;break
-   if done:break
-  assert done,(j,x,y)
-  V=[];rng=Random(539+j);N=7
-  zz=[(cos(k*2*pi/N)*rng.uniform(.82,1.11),sin(k*2*pi/N)*rng.uniform(.82,1.11)) for k in range(N)]
-  for z,L in ((-.16,.91),(.063,1.0),(h,.62)):
-   a=[]
-   for k,(u,v) in enumerate(zz):
-    DX=x+u*w*L-.04*(z>.1);D=y+v*l*L
-    a.append((DX,D,g(DX,D)+z+(h*.21*sin(k+j) if z>.1 else 0)))
-   V.append(a)
-  rows(f'Embedded angular shoulder fragment {j+1:02d}',V,lambda i,k:(4 if k==j%N else (2 if i else 1)))
+ global C,M
+ C=bpy.data.collections.new(P+'Watch changeover cupboard and hourglass');S.collection.children.link(C)
+ M=[make_mat(*a) for a in [
+  ('Oiled honey oak',(.441,.271,.139),.75),('Dark oak end grain',(.246,.143,.084),.83),
+  ('Patinated sea-green paint',(.131,.271,.216),.67),('Bronze fittings',(.522,.329,.128),.46),
+  ('Buff paper',(.774,.689,.486),.91),('Russet hide',(.344,.105,.062),.8),
+  ('Green glass with sand',(.348,.587,.498),.28),('Dry flax',(.605,.527,.363),.85),
+  ('Dark iron pin',(.18,.176,.157),.6)]]
+ # Two visibly grounded plinth feet, restrained cap and airy divided shelf.
+ for i,x in enumerate((-.53,.42)):
+  box(f'Load bearing oak foot {i+1}',x,x+.11,.016,.373,-.014,.122,1)
+ for i,x in enumerate((-.56,.491)):
+  box(f'Green side cheek {i+1}',x,x+.069,0,.402,.113,1.125,2)
+ box('Beveled continuous oak cap',-.584,.584,-.041,.431,1.12,1.186,0,.018)
+ for i,z in enumerate((.126,.524)):
+  box(f'Oak service shelf {i+1}',-.499,.499,-.003,.393,z,z+.062,0)
+ box('Back boarding',-.505,.505,.358,.415,.183,1.122,1)
+ box('Green upper cubby septum',-.029,.029,.038,.359,.58,1.128,2)
+ # A low, faceted drawer and face trim. Static joinery, no animated furniture.
+ box('Recessed lower drawer front',-.487,.487,-.029,.041,.226,.503,2)
+ for i,(a,b,e,f) in enumerate(((-.465,.465,.450,.466),(-.465,.465,.263,.279),(-.465,-.449,.28,.449),(.449,.465,.28,.449))):
+  box(f'Thin oak drawer beading {i+1}',a,b,-.043,-.028,e,f,0,.003)
+ box('Bronze label plaque',-.078,.078,-.048,-.034,.350,.406,3,.004)
+ for i,x in enumerate((-.047,.047)):
+  box(f'Bronze grip seated boss {i+1}',x-.013,x+.013,-.081,-.046,.353,.381,3,.003)
+ box('Bronze drawer pull',-.061,.061,-.088,-.067,.351,.383,3,.005)
+ # A small set of stitched duty folios, one laid flat in the left cubby.
+ for j,(z,w,k) in enumerate(((.584,.303,5),(.649,.27,2),(.708,.231,1))):
+  l=-.42+j*.013
+  box(f'Folio {j+1} lower cover',l,l+w,.079,.312,z,z+.013,k,.003)
+  box(f'Folio {j+1} exposed leaf block',l+.010,l+w-.010,.087,.304,z+.011,z+.047,4,.004)
+  box(f'Folio {j+1} upper cover',l,l+w,.079,.312,z+.045,z+.060,k,.003)
+  box(f'Folio {j+1} stitched spine',l,l+w,.066,.093,z,z+.060,k,.004)
+ for j in range(3):
+  box(f'Folded flax duty towel {j+1}',.100-.006*j,.426+.006*j,.077+j*.012,.300,.583+.055*j,.641+.055*j,7,.011)
+  box(f'Blue-green woven towel selvedge {j+1}',.110,.413,.073+j*.012,.088+j*.012,.595+.055*j,.617+.055*j,2,.003)
+ # Turned base and cap of the crew changeover hourglass.
+ for i,z in enumerate((1.185,1.499)):
+  lathe(f'Hourglass turned retaining crown {i+1}',.293,.184,[(z,.111),(z+.012,.118),(z+.028,.105),(z+.042,.088)],0)
+ for j in range(3):
+  t=j*2*pi/3+.2;x=.293+.094*cos(t);y=.184+.094*sin(t)
+  lathe(f'Hourglass bronze upright {j+1}',x,y,[(1.204,.015),(1.218,.013),(1.479,.013),(1.512,.015)],3)
+ lathe('Hourglass bottle silhouette',.293,.184,[(1.225,.065),(1.254,.069),(1.294,.052),(1.328,.022),(1.347,.011),(1.365,.020),(1.413,.051),(1.462,.064),(1.505,.054)],6)
+ # A separate handoff slip on top, weighted by a little seal stamp.
+ box('Ledger slip unrolled top',-.408,-.100,.066,.295,1.185,1.197,4,.003)
+ for j,w in enumerate((.168,.139,.184,.104)):
+  box(f'Ink line {j+1}',-.366,-.366+w,.108+j*.036,.112+j*.036,1.196,1.199,1,.0005)
+ lathe('Dark stamping seal on slip',-.154,.249,[(1.196,.027),(1.213,.029),(1.227,.016),(1.258,.019),(1.266,.014)],8)
+R=((33.69,40.01),(54.0,60.0),(45.75,48.65))
+old=[o for o in S.objects if not o.name.startswith(P)]
+def tri(o):
+ d=o.data;d.calc_loop_triangles()
+ return BVHTree.FromPolygons([v.co for v in d.vertices],[tuple(t.vertices) for t in d.loop_triangles],all_triangles=True)
 def qa():
- obs=sorted((o for o in S.objects if o.name.startswith(P)),key=lambda o:o.name);assert len(obs)==12,len(obs)
+ obs=sorted((o for o in S.objects if o.name.startswith(P)),key=lambda o:o.name)
+ assert len(obs)==48,len(obs)
  for o in obs:
-  if 'shoulder fragment' in o.name:
-   zs=[v.co.z for v in o.data.vertices];assert max(zs)-min(zs)<1.43,(o.name,min(zs),max(zs))
-  bm=bmesh.new();bm.from_mesh(o.data);assert bm.calc_volume(signed=True)>.003 and all(e.is_manifold and e.is_contiguous for e in bm.edges),o.name;bm.free()
- def tri(o):
-  d=o.data;d.calc_loop_triangles()
-  return BVHTree.FromPolygons([v.co for v in d.vertices],[tuple(t.vertices) for t in d.loop_triangles],all_triangles=True)
- crown=tri(next(o for o in obs if 'lintel' in o.name))
- for o in obs:
-  if 'bearing tongue' in o.name or 'upper fracture plate' in o.name:
-   assert crown.overlap(tri(o)),('No seated crown joint',o.name)
- N=bvh(obs,R);B=bvh([o for o in obs if 'bearing tongue' in o.name],R);eye=0;clear=0;bearing=0;legacy=0;minimum=5
- for j in range(13):
-  y=168.04+.109*j
-  for i in range(13):
-   x=X-.59+i*.098;z=g(x,y);a=cast(N,(x,y,z+.077),(0,0,1),2.8)
-   assert a and 'lintel' in a[1] and a[0][2]-z>.86,(x,y,z,a)
-   minimum=min(minimum,a[0][2]-z);eye+=1
- for s in (-1,1):
-  for j in range(21):
-   y=166.75+j*.137; seen=0
-   for d in (1.34,1.47,1.60,1.73,1.86,1.99,2.12,2.25,2.38,2.51,2.64,2.77):
-    x=X+s*d;z=g(x,y);a=cast(B,(x,y,z-2.20),(0,0,1),2.12)
-    if a and 'bearing tongue' in a[1]:seen+=1;bearing+=1
-   assert seen>=2,(s,y,seen)
- for y in (165.44,165.61,165.81,170.96,171.11):
-  for i in range(55):
-   x=-159.2+.165*i
-   assert not cast(N,(x,y,29.65),(0,0,-1),21.13),(x,y);clear+=1
- for j in range(26):
-  y=166.11+j*.169
-  for i in range(33):
-   x=-158.76+i*.260;q=cast(G,(x,y,29.7),(0,0,-1),21.1);z=q[0][2] if q else 8.5
-   alt=min(29.7,z+3.1) if q else 29.7
-   old=cast(E,(x,y,alt),(0,0,-1),alt-z+.08)
-   assert not old,(x,y,old);legacy+=1
- return dict(stage='S539',closed_mesh_parts=len(obs),seated_crown_contacts=3,bearing_tongue_probes=bearing,roof_over_open_eye_probes=eye,min_sampled_eye_height_m=round(minimum,4),unchanged_outside_strips=clear,prior_feature_exclusion_probes=legacy,old_mesh_digest=digest())
+  bm=bmesh.new();bm.from_mesh(o.data)
+  assert bm.calc_volume(signed=True)>1e-8 and all(e.is_manifold and e.is_contiguous for e in bm.edges),o.name
+  bm.free()
+ E=bvh(old,R);N=bvh(obs,R)
+ feet=0;wall=0;empty=0;route=0;front=0
+ for uu in (-.507,-.476,-.448,.442,.475,.505):
+  for vv in (.044,.13,.25,.33):
+   p=T(uu,vv,.18)
+   q=E(p,(0,0,-1),.23)
+   assert q and q[1]=='S91 | watch floor' and abs(q[0][2]-Z)<.00005,(uu,vv,q)
+   q=N(T(uu,vv,-.023),(0,0,1),.025)
+   assert q and 'bearing oak foot' in q[1],(uu,vv,q);feet+=1
+ for u in (-.51,-.30,0,.32,.51):
+  for h in (.18,.39,.59,.86,1.13):
+   q=E(T(u,.429,h),(-1,0,0),.08)
+   assert q and q[1]=='S91 | relief partition south' and .024<(X-.429)-q[0][0]<.048,(u,h,q)
+   wall+=1
+ for i in range(15):
+  for j in range(8):
+   q=E(T(-.57+.081*i,-.06+.07*j,1.60),(0,0,-1),1.572)
+   if j<=6:
+    assert not q,(i,j,q);empty+=1
+ for i in range(14):
+  y=55.48+.141*i
+  for z in (45.94,46.28,46.64,47.1,47.65):
+   assert not N((35.36,y,z),(-1,0,0),1.000),(y,z)
+   assert not E((35.36,y,z),(-1,0,0),1.000),(y,z)
+   route+=1
+ for i in range(19):
+  x=34.16+.306*i
+  for y in (58.28,58.57,58.84):
+   assert not N((x,y,45.86),(0,0,1),2.36),(x,y)
+   front+=1
+ # Affirm the tools and linen sit on their supports, rather than just sharing a frame.
+ by=lambda n:next(o for o in obs if n in o.name)
+ assert tri(by('Folio 1 lower cover')).overlap(tri(by('service shelf 2')))
+ assert tri(by('Folded flax duty towel 1')).overlap(tri(by('service shelf 2')))
+ assert tri(by('retaining crown 1')).overlap(tri(by('continuous oak cap')))
+ assert tri(by('Ledger slip')).overlap(tri(by('continuous oak cap')))
+ return dict(stage='S540',closed_mesh_parts=len(obs),seated_contacts=4,sampled_floor_contacts=feet,back_wall_probes=wall,legacy_clearance_probes=empty,desk_route_probes=route,entry_route_probes=front,min_sampled_free_strip_m=1.000,old_mesh_digest=digest())
 h=digest()
 if not verify:build();bpy.context.view_layer.update()
 q=qa();assert q['old_mesh_digest']==h
 if not verify:
- S['S539 Northern bluff folded rock shelter']='Two buried slate supports carry a low cracked crown west of the lee shore spur, retaining terrain below and leaving an open eye. This is static scenery.'
+ S['S540 North tower changeover cupboard']='Low oak cupboard along the relief-room partition for the watch crew beside the duty table; separate shelves hold stitched watch folios and folded flax. The hourglass and handoff slip are static props.'
  bpy.context.preferences.filepaths.save_version=0
  bpy.ops.wm.save_as_mainfile(filepath=str(out),compress=True)
 out.with_suffix('.json').write_text(json.dumps(q,indent=2)+'\n')
