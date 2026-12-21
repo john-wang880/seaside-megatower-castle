@@ -1,5 +1,5 @@
-# S540 — North tower watch changeover cupboard
+# S541 — Beacon boarding steps: bronzework and grit grate
 
-A low sea-green and oak cupboard lives against the relief-room partition beside the original watch duty table. The two cubbies hold stitched duty folios and folded flax; the top holds a bronze-framed hourglass and a handoff slip weighted with a seal. A small drawer and bronze pull sit below the cubbies. These are static props.
+The existing timber link from the beacon service quay to the offshore stair already has an intact timber flight (S182). This stage keeps that flight and all of its mooring posts, side rails, decks and structural supports, and adds a shallow bronze boot grate in a clear stretch of its lower boards. Six dark oak comb spines with bronze crests sit between two sloped brass-colored aprons. Pairs of low, worn bronze cues identify the outer tread edges above the grate without filling the stair's walking center.
 
-Matched views isolate the same watch-room cutaway and furniture in both files. Existing geometry, shutters, relief entry, table, chairs and east ledger wall remain untouched. Build audits check closed meshes, physical support, separation from the partition, and an unobstructed strip beside the table and across the landing route.
+The build checks actual contact with the existing boards, clearance from mooring and handrail geometry, open grit slots in the grate, and unchanged old meshes. The fittings are scenery, not a real-world slip-resistance or accessibility specification.
