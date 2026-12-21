@@ -1,30 +1,25 @@
 import bpy,sys
 from mathutils import Vector
-S=bpy.context.scene;C=bpy.data.cameras.new('Matched view into the north watch reveals');c=bpy.data.objects.new('Temporary S527 watch reveal camera',C);S.collection.objects.link(c);S.camera=c
-c.location=(37.55,55.62,48.26);c.rotation_euler=(Vector((37.53,61.56,47.46))-c.location).to_track_quat('-Z','Y').to_euler()
-C.type='PERSP';C.lens=42;C.clip_end=45
-if 'S527 right leaf angle' in S:
- S['S527 right leaf angle']=0.;S['S527 left leaf angle']=87.;S.update_tag();bpy.context.view_layer.update()
+S=bpy.context.scene;C=bpy.data.cameras.new('Matched southwest runoff apron review');c=bpy.data.objects.new('Temporary S528 southwest wash camera',C);S.collection.objects.link(c);S.camera=c
+c.location=(-270.6,-137.8,32.4);c.rotation_euler=(Vector((-252.75,-124.9,11.2))-c.location).to_track_quat('-Z','Y').to_euler()
+C.type='ORTHO';C.ortho_scale=25.6;C.clip_end=78
+keep=('V002 | western headland','S206 |','S244 |','S360 |','S430 |','S419 |','S528 |')
 mats={}
-prefix=('S91 | north low wall','S91 | north upper wall','S91 | north pier lining','S91 | watch floor','S91 | window 1 ','S91 | window 2 ','S198 | Bay 1 ','S198 | Bay 2 ','S259 |','S299 |','S527 |')
 for o in S.objects:
  if o.type!='MESH' or o.hide_render:continue
- if not o.name.startswith(prefix):o.hide_render=True;continue
- if o.name.startswith('S527 |'):continue
- if o.name.startswith('S91 | window') and 'glass' in o.name:
-  o.hide_render=True;continue
+ if not o.name.startswith(keep):o.hide_render=True;continue
+ if o.name.startswith('S528 |'):continue
  for slot in o.material_slots:
   if not slot.material:continue
-  typ=0 if o.name.startswith(('S91 | north','S91 | window')) else 1
-  key=(slot.material.name,typ)
-  if key not in mats:
+  key=(slot.material.name,o.name.split(' |')[0]);m=mats.get(key)
+  if not m:
    m=slot.material.copy()
-   if typ==0 and sum(m.diffuse_color[:3])>2.22:m.diffuse_color=(.585,.549,.471,1)
-   else:m.diffuse_color=(*[.81*v+.06 for v in m.diffuse_color[:3]],1)
-   mats[key]=m
-  slot.link='OBJECT';slot.material=mats[key]
+   if o.name.startswith('V002 |'):r=(.390,.399,.316)
+   else:r=tuple(.80*v+.041 for v in m.diffuse_color[:3])
+   m.diffuse_color=(*r,1);mats[key]=m
+  slot.link='OBJECT';slot.material=m
 S.render.engine='BLENDER_WORKBENCH';q=S.display.shading
 q.light='STUDIO';q.studio_light='paint.sl';q.color_type='MATERIAL';q.show_shadows=False;q.show_cavity=True;q.cavity_type='BOTH';q.show_object_outline=False
-S.render.resolution_x=1320;S.render.resolution_y=940;S.render.resolution_percentage=100
+S.render.resolution_x=1360;S.render.resolution_y=920;S.render.resolution_percentage=100
 S.render.image_settings.file_format='PNG';S.render.image_settings.color_mode='RGB';S.render.filepath=sys.argv[sys.argv.index('--')+1]
 bpy.ops.render.render(write_still=True)
