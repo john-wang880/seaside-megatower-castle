@@ -1,5 +1,5 @@
-# S537 • Drying rail at the west harvest shelter
+# S538 • Wet-cloak bay beside the guest crosshall
 
-A chestnut rail and two bronze collars span the existing east posts above the west harvest shelter's sorting bench. Six individually tied sage, lavender and seed bunches hang in the lee of the wind baffles. The rail occupies the rear of the work zone, leaving the deck approach, turning head, and the older worktop intact. There are no scripted changes to weather, plants, or use.
+Four bronze hooks, two modeled wool cloaks and a chestnut boot grate make a dry transition beside the original waiting seat. The slate-blue wall shield and shallow shellstone drip receptacle take their colors from the adjacent canopied bay. The cloaks have fully modeled folds, finished hems and different silhouettes. The neighboring guest and wash doors and the central floor remain untouched.
 
-Matched cutaways temporarily omit the roof sheet. The saved castle retains it. The validation checks that the rail is continuous, older posts are captured, the herbs and ties are closed geometry, the original bench remains usable, and the deck stays open.
+This is static décor and architecture. There is no water flow or cloth simulation. The paired cutaway checks the original wall, footing, hook reach, visible grate, door-adjacent exclusion and clear corridor strip without altering the saved castle.

@@ -1,9 +1,9 @@
-"""S537 coast geometry."""
+"""S538 coast geometry."""
 import bpy,bmesh,sys,math,array,struct,hashlib,json
 from pathlib import Path
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-S=bpy.context.scene;P='S537 | '
+S=bpy.context.scene;P='S538 | '
 
 def digest():
  h=hashlib.sha256()
@@ -35,117 +35,123 @@ def bvh(objs,bounds):
   return (tuple(round(v,6) for v in q),n[i]) if q else None
  return hit
 from math import sin,cos,pi
-from random import Random
 A=sys.argv[sys.argv.index('--')+1:];out=Path(A[0]);verify='verify' in A
-R=((-58.4,-56.60),(-64.40,-61.99),(14.33,17.1))
+R=((23.96,25.87),(54.50,56.43),(28.94,31.43))
 old=[o for o in S.objects if not o.name.startswith(P)]
 E=bvh(old,R)
-Y=(-64.178,-62.174); X=-56.975; Z=16.483
-clumps=[(-63.708,.47,0),(-63.48,.43,1),(-63.22,.52,0),(-62.98,.40,2),(-62.75,.49,1),(-62.51,.44,0)]
+Rc=(24.09,25.74)
 def build():
- C=bpy.data.collections.new(P+'Suspended herb-drying rail above the harvest sorting bench');S.collection.children.link(C)
+ C=bpy.data.collections.new(P+'Fitted guest crosshall wet-cloak station');S.collection.children.link(C)
  M=[]
- for name,c in [('smoke cured chestnut',(.284,.170,.102)),('worn grain',(.403,.268,.148)),('aged bronze',(.290,.315,.244)),('pale braided flax',(.594,.465,.285)),('dried stems',(.374,.345,.170)),('grey sage underside',(.311,.382,.295)),('dark dry herb',(.240,.340,.190)),('warm green tips',(.424,.491,.274)),('ochre seed heads',(.645,.501,.249)),('rust-orange petals',(.607,.347,.174)),('lavender dry bracts',(.415,.351,.470))]:
-  m=bpy.data.materials.new(P+name);m.diffuse_color=(*c,1);m.use_nodes=True
-  bs=m.node_tree.nodes.get('Principled BSDF');bs.inputs['Base Color'].default_value=(*c,1);bs.inputs['Roughness'].default_value=.81
-  if name=='aged bronze':bs.inputs['Metallic'].default_value=.48
+ for n,c,r in [
+  ('dressed shellstone',(.69,.593,.446),.86),('old slate undercut',(.342,.351,.331),.88),('sea green glazed field',(.181,.325,.346),.74),('old chestnut',(.331,.203,.126),.76),('waxed edge',(.463,.305,.176),.65),('antiqued bronze',(.520,.405,.226),.55),('indigo wool',(.116,.198,.285),.90),('indigo lit pleat',(.152,.264,.339),.91),('madder wool',(.421,.225,.172),.89),('madder lit pleat',(.536,.307,.211),.91),('pale woven selvage',(.635,.538,.340),.91),('dark lining',(.178,.167,.145),.88)]:
+  m=bpy.data.materials.new(P+n);m.diffuse_color=(*c,1);m.use_nodes=True
+  b=m.node_tree.nodes.get('Principled BSDF');b.inputs['Base Color'].default_value=(*c,1);b.inputs['Roughness'].default_value=r
+  if n=='antiqued bronze':b.inputs['Metallic'].default_value=.48
   M.append(m)
- def mesh(label,q):
-  V,F,K=q;name=P+label;d=bpy.data.meshes.new(name);d.from_pydata(V,[],F);d.update()
+ def mesh(n,q):
+  V,F,K=q;name=P+n;d=bpy.data.meshes.new(name);d.from_pydata(V,[],F);d.update()
   for m in M:d.materials.append(m)
   for f,k in zip(d.polygons,K):f.material_index=k
   bm=bmesh.new();bm.from_mesh(d);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(d);bm.free()
   o=bpy.data.objects.new(name,d);C.objects.link(o)
- def tube(q,points,radii,k,N=8,loop=False):
-  V,F,K=q;n=len(V)
-  dirs=[((points[(i+1)%len(points)]-points[i-1]) if loop else (points[min(i+1,len(points)-1)]-points[max(i-1,0)])).normalized() for i in range(len(points))]
-  idx=min(range(3),key=lambda i:max(abs(d[i]) for d in dirs));ref=Vector(tuple(1 if i==idx else 0 for i in range(3)))
-  for i,(p,r,D) in enumerate(zip(points,radii,dirs)):
-   T=D.cross(ref).normalized();B=D.cross(T)
-   for j in range(N):a=2*pi*j/N;V.append(tuple(p+r*(T*cos(a)+B*sin(a))))
-  for i in range(len(points) if loop else len(points)-1):
-   p=(i+1)%len(points)
+ def rings(n,verts,idx,cap,close=True):
+  N=len(verts[0]);L=len(verts)
+  f=[];k=[];v=[p for row in verts for p in row]
+  for i in range(L if close else L-1):
+   r=(i+1)%L
    for j in range(N):
-    u=(j+1)%N;F.append((n+i*N+j,n+i*N+u,n+p*N+u,n+p*N+j));K.append(k if k!=0 or (i+j)%4 else 1)
-  if not loop:
-   F.extend((tuple(reversed(range(n,n+N))),tuple(range(len(V)-N,len(V)))));K.extend((k,k))
- def leaf(q,p,a,w,l,k):
-  V,F,K=q;n=len(V);D=a.normalized();L=D.cross(Vector((0,0,1))).normalized()
-  if L.length<.01:L=Vector((1,0,0))
-  W=L.cross(D)
-  V.extend(tuple(v) for v in (p,p+l*.37*D+w*L,p+l*D,p+l*.44*D-w*L,p+l*.45*D+w*.29*W,p+l*.44*D-w*.23*W))
-  for j in range(4):
-   r=(j+1)%4;F.extend(((n+4,n+j,n+r),(n+5,n+r,n+j)));K.extend((k,5))
- q=[[],[],[]]
- tube(q,[Vector((X,y,Z)) for y in (-64.295,-64.245,-64.198,-63.69,-63.08,-62.63,-62.15,-62.092,-62.036)],
-      (.023,.038,.041,.042,.041,.039,.040,.038,.022),0,10)
- mesh('Eased continuous chestnut drying rail',q)
- for i,y in enumerate(Y):
-  q=[[],[],[]]
-  for z in (16.417,16.574):
-   tube(q,[Vector((-56.810,y,z)),Vector((-56.857,y,z)),Vector((-56.902,y,z-.001)),Vector((-56.942,y,z-.027)),Vector((X,y,z-.045))],[.017,.022,.022,.019,.012],2,8)
-  tube(q,[Vector((X+.049*cos(a*pi/12),y,Z+.049*sin(a*pi/12))) for a in range(24)],[.011]*24,2,8,True)
-  mesh('Offset bronze collar and captured post bolts '+str(i+1),q)
- for i,(y,l,ty) in enumerate(clumps):
-  r=Random(55100+i);x=X+r.uniform(-.027,.008)
-  q=[[],[],[]]
-  tube(q,[Vector((X+.045*cos(a*pi/12),y+.003*cos(a*pi/6),Z+.045*sin(a*pi/12))) for a in range(24)],[.0058]*24,3,7,True)
-  tube(q,[Vector((X-.017,y,Z-.039)),Vector((x-.006,y-.007,Z-.108)),Vector((x,y,Z-.147)),Vector((x+.007,y+.011,Z-.18))],[.006,.0055,.006,.0048],3,7)
-  for j in range(3):
-   rr=.021+j*.001
-   tube(q,[Vector((x+rr*cos(a*pi/9),y+rr*sin(a*pi/9),Z-.165-j*.009+.002*sin(a*pi/3))) for a in range(18)],[.0047]*18,3,6,True)
-  mesh('Flax tie and binding '+str(i+1),q)
-  q=[[],[],[]]
-  for s in range(8+2*(ty==0)):
-   t=s*pi*.763+r.uniform(-.22,.22);u=Vector((cos(t),sin(t),0));v=Vector((-sin(t),cos(t),0))
-   p=Vector((x,y,Z-.159))+u*r.uniform(.003,.015)
-   h=l*r.uniform(.62,.98);dr=r.uniform(.030,.082)*(1 if ty!=2 else .78)
-   def axis(g):return p+u*(g**1.23*dr)+Vector((0,0,-g*h))
-   tube(q,[axis(j/10) for j in range(11)],[.0047-.0028*j/10 for j in range(11)],4,6)
-   for j in range(5 if ty!=1 else 7):
-    g=.28+.64*j/(4 if ty!=1 else 6)
-    for sign in (-1,1):
-     D=sign*v*.75+u*.49+Vector((0,0,-.45))
-     width=r.uniform(.009,.018) if ty==0 else r.uniform(.004,.009)
-     leaf(q,axis(g+sign*.012),D,width,r.uniform(.034,.083)*(1 if ty==0 else .8),(6 if (i+j)%3 else 7) if ty!=1 or j<3 else 10)
-   if ty!=0:
-    for q1 in range(5):
-     D=u*cos(q1*1.256)+v*sin(q1*1.256)+Vector((0,0,-.52))
-     leaf(q,axis(1),D,.009,.024+r.uniform(0,.008),8 if ty==1 else 9)
-  mesh('Bunched '+('silver sage','dry lavender','seed and calendula')[ty]+' '+str(i+1),q)
+    a=(j+1)%N;f.append((i*N+j,i*N+a,r*N+a,r*N+j));k.append(idx[i])
+  if not close:
+   f.extend((tuple(reversed(range(N))),tuple(range((L-1)*N,L*N))));k.extend(cap)
+  mesh(n,[v,f,k])
+ def rounded(x0,x1,y0,y1,z,c):
+  return [(x0+c,y0,z),(x1-c,y0,z),(x1,y0+c,z),(x1,y1-c,z),(x1-c,y1,z),(x0+c,y1,z),(x0,y1-c,z),(x0,y0+c,z)]
+ def box(n,d,c,k0,k1):
+  x0,x1,y0,y1,z0,z1=d;b=min(c,.15*(x1-x0),.15*(y1-y0),.15*(z1-z0))
+  def i(z,s):return rounded(x0+s,x1-s,y0+s,y1-s,z,b*.9)
+  rings(n,[i(z0,b),i(z0+b,0),i(z1-b,0),i(z1,b)],[k0,k1,k0],[k0,k1],False)
+ # A hollow raised shellstone drip tray, closed as one mesh with a shallow inner bowl.
+ def rr(d,z,c):return rounded(Rc[0]+d,Rc[1]-d,55.781+d,56.291-d,z,c)
+ rings('Monolithic shellstone drip tray with raised return',[
+  rr(.028,28.986,.031),rr(0,29.050,.038),rr(.004,29.125,.039),rr(.057,29.125,.042),rr(.098,29.047,.044),rr(.16,29.029,.046)],
+  [1,0,0,2,2,2],[1,2],False)
+ # Open oak boot grate stands just above the bowl on twin runners.
+ for x in (24.265,25.565):
+  box('Removable grate end runner '+str(x),(x-.034,x+.034,55.893,56.184,29.044,29.093),.011,3,3)
+ for j in range(5):
+  y=55.905+j*.062;box('Lift-out boot grate slat '+str(j+1),(24.217,25.610,y,y+.042,29.088,29.116),.008,3,4)
+ # Low-profile stone protection and oak clothes rail in a neighboring wall bay.
+ box('Glazed salt-splash backboard',(24.124,25.706,56.231,56.308,29.135,30.886),.013,1,2)
+ for s,x in enumerate((24.139,25.691)):
+  box('Narrow shellstone edge '+str(s+1),(x-.033,x+.033,56.207,56.309,29.126,30.881),.011,0,0)
+ box('Double-beveled oak pegboard',(24.14,25.69,56.158,56.302,30.871,31.079),.021,3,4)
+ box('Oak pegboard cap',(24.105,25.725,56.137,56.311,31.056,31.119),.022,3,4)
+ def tube(n,points,rs,k):
+  rows=[]
+  for i,p in enumerate(points):
+   t=(points[min(i+1,len(points)-1)]-points[max(i-1,0)]).normalized()
+   a=Vector((1,0,0));b=t.cross(a).normalized()
+   rows.append([tuple(p+r*(cos(j*pi/6)*a+sin(j*pi/6)*b)) for j in range(12) for r in [rs[i]]])
+  rings(n,rows,[k]*len(rows),[k,k],False)
+ for i,x in enumerate((24.343,24.716,25.113,25.491)):
+  tube('Curved double-radius bronze peg '+str(i+1),[Vector((x,y,z)) for y,z in [(56.208,30.962),(56.161,30.962),(56.098,30.952),(56.016,30.923),(55.970,30.937),(55.948,30.985),(55.951,31.012)]],[.052,.039,.018,.018,.020,.021,.011],5)
+ # Layered, sewn wool shells: irregular hems and compressed folds at hanging points.
+ for i,(x,H,W) in enumerate(((24.716,1.050,.284),(25.491,.890,.254))):
+  m=38;n=30
+  def p(u,t,ds):
+   spread=.049+(W-.049)*(sin(t*pi/2)**.78)
+   rnd=sin(u*8.5+i*.62)*.018*t+sin(u*4.2+i)*.014*t
+   X=x+spread*u+(sin(3.1*t+i)*.018*t)+rnd
+   Y=55.977+.090*sin(t*pi*.61)+.049*sin(13.4*u+i+.52*t)*(sin(t*pi*.93)**.48)+.016*cos(31*u-1.4*t)*t+.017*u*u+ds
+   Z=30.926-H*t+.078*t**6*abs(u)**1.5+.030*t**3*sin(9*u+i)+.024*(1-t)**2*cos(2.1*u)
+   return X,Y,Z
+  V=[p(-1+2*j/m,k/n,d) for d in (-.009,.009) for k in range(n+1) for j in range(m+1)]
+  I=(m+1)*(n+1);F=[];K=[]
+  for s in (0,1):
+   for k in range(n):
+    for j in range(m):
+     a=s*I+k*(m+1)+j;b=a+m+1;F.append((a,a+1,b+1,b))
+     K.append(11 if s else (10 if j in (0,m-1) or k in (n-2,) else 6+2*i+(cos((j/m*2-1)*13.4+i+.52*k/n)>.38)))
+  edge=[j for j in range(m)]+[k*(m+1)+m for k in range(n)]+[n*(m+1)+j for j in range(m,0,-1)]+[k*(m+1) for k in range(n,0,-1)]
+  for j,a in enumerate(edge):
+   b=edge[(j+1)%len(edge)];F.append((a,b,b+I,a+I));K.append(10)
+  mesh(('Indigo','Madder')[i]+' folded wool cloak with woven edge',[V,F,K])
 def qa():
- obs=sorted((o for o in S.objects if o.name.startswith(P)),key=lambda o:o.name);assert len(obs)==15,len(obs)
+ obs=sorted((o for o in S.objects if o.name.startswith(P)),key=lambda o:o.name);assert len(obs)==19,len(obs)
  for o in obs:
-  bm=bmesh.new();bm.from_mesh(o.data);assert bm.calc_volume(signed=True)>1e-7 and all(e.is_manifold and e.is_contiguous for e in bm.edges),o.name;bm.free()
- N=bvh(obs,R);attach=rail=ties=space=route=0
- for y in Y:
-  for z in (16.417,16.574):
-   a=E((-57.105,y,z),(1,0,0),.37);b=N((-57.105,y,z),(1,0,0),.37)
-   assert a and 'roof frame column' in a[1] and b and 'bronze collar' in b[1],(y,z,a,b)
-   for x in (-56.854,-56.838,-56.824):
-    q=N((x,y,z+.057),(0,0,-1),.119);assert q and 'bronze collar' in q[1],(x,y,z,q);attach+=1
- for i in range(91):
-  y=-64.21+i*.022
-  q=N((X,y,16.58),(0,0,-1),.137);assert q,(y,q);rail+=1
- for y,l,ty in clumps:
-  q=N((X,y,Z+.069),(0,0,-1),.057)
-  assert q and 'binding' in q[1],(y,q);ties+=1
-  for x in (-57.07,-57.03,-56.99,-56.95,-56.91,-56.87):
-   for d in (-.079,0,.079):
-    q=E((x,y+d,15.66),(0,0,-1),.35)
-    assert q and 'sorting surface' in q[1] and abs(q[0][2]-15.36)<.01,(x,y,d,q);space+=1
- for x in (-58.31,-58.1,-57.90,-57.69,-57.48,-57.25,-57.17):
-  for i in range(44):
-   y=-64.28+i*.045
-   assert not N((x,y,16.81),(0,0,-1),2.36),(x,y);route+=1
- floor=min(v.co.z for o in obs if 'Bunched' in o.name for v in o.data.vertices)
- assert floor-15.36>.39,floor
- return dict(stage='S537',closed_mesh_batches=len(obs),hung_herb_bunches=len(clumps),post_junctions=attach,rail_continuity=rail,hung_flax_ties=ties,sorting_surface_checks=space,clear_walkway=route,minimum_herb_to_table_clearance_m=round(floor-15.36,4),old_mesh_digest=digest())
-d=digest()
+  bm=bmesh.new();bm.from_mesh(o.data);assert bm.calc_volume(signed=True)>1e-6 and all(e.is_manifold and e.is_contiguous for e in bm.edges),o.name;bm.free()
+ N=bvh(obs,R);walls=bed=aisle=hooks=shelf=existing=0
+ for x in (24.18,24.26,24.55,24.85,25.15,25.41,25.62):
+  for z in (29.335,29.485,29.66,29.84,30.17,30.59,30.78,30.843,31.021):
+   a=E((x,55.75,z),(0,1,0),.615)
+   assert a and 'crosshall wall pier' in a[1] and abs(a[0][1]-56.3)<.013,(x,z,a);walls+=1
+   b=N((x,55.75,z),(0,1,0),.615)
+   assert b,(x,z)
+  for y in (55.847,55.915,56.013,56.091,56.176,56.226):
+   a=E((x,y,29.24),(0,0,-1),.33);b=N((x,y,28.963),(0,0,1),.066)
+   assert a and abs(a[0][2]-29)<.01 and b and b[0][2]<29,(x,y,a,b);bed+=1
+ for x in (24.343,24.716,25.113,25.491):
+  b=N((x,55.836,30.949),(0,1,0),.24);assert b and ('bronze peg' in b[1] or 'wool cloak' in b[1]),(x,b);hooks+=1
+ for i in range(5):
+  for x in (24.24,24.45,24.7,24.97,25.26,25.51):
+   y=55.925+i*.062
+   b=N((x,y,29.262),(0,0,-1),.27)
+   assert b and 'grate slat' in b[1],(x,y,b);shelf+=1
+ for i in range(43):
+  x=23.98+i*.043
+  for y in (54.64,54.85,55.06,55.27,55.48,55.65,55.72):
+   assert not N((x,y,31.36),(0,0,-1),2.43),(x,y)
+   aisle+=1
+ for x in (23.98,25.80):
+  for z in (29.1,29.4,29.75,30.13,30.58,30.99,31.245):
+   assert not N((x,55.46,z),(0,1,0),.82);existing+=1
+ return dict(stage='S538',closed_mesh_parts=len(obs),new_bearing_contacts=bed,existing_wall_checks=walls,hook_probes=hooks,open_grate_surface_probes=shelf,unobstructed_aisle_probes=aisle,outer_bay_exclusion_probes=existing,old_mesh_digest=digest())
+h=digest()
 if not verify:build();bpy.context.view_layer.update()
-q=qa();assert q['old_mesh_digest']==d
+q=qa();assert q['old_mesh_digest']==h
 if not verify:
- S['S537 Harvest shelter drying rail']='Open aired six herb bundles over the back of the original sorting table, captured by an oak rail and bronze collars on the east timbers. Main work route and table remain clear.'
+ S['S538 Guest crosshall wet-cloak station']='Four bronze pegs, two wool cloaks, shallow shellstone drip tray and removable oak grate beside the waiting bay. Guest and wash doors stay clear; this is static geometry.'
  bpy.context.preferences.filepaths.save_version=0
  bpy.ops.wm.save_as_mainfile(filepath=str(out),compress=True)
 out.with_suffix('.json').write_text(json.dumps(q,indent=2)+'\n')
