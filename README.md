@@ -1,5 +1,5 @@
-# S535 • Atlas Hall lantern-pier settle
+# S536 • Perched washway pools below the western rock gate
 
-A low shellstone arch carries a chestnut settle against the pier between the central and eastern north windows. A pair of flax pads sits beneath the existing alabaster lantern. The chestnut plank and split back fit around the historic pier without intersecting it. The arch has visible depth between the legs. The old map table, western window bench, floor inlays and neighboring sightlines remain available.
+Three shallow schist cups catch the storm wash on an exposed strip between the western gate and the old storm bench. Each has its own level water lens and a rock rim broken into slate, oxide and pale quartz patches. Open runs remain between the cups and beside the larger bedrock features. The surface of the original sea and the gate are unchanged.
 
-The matched Workbench view isolates the hall's pier, adjacent window bays and floor. Reopened checks verify closed meshes, bedded bearing, open arch clearance, padded seat coverage, preserved wall junction and clear hall approach. Restore from exact S534. This is static modeled stonework and furniture, not a structural rating.
+The saved geometry is static. It represents perched pools after spray or surge, not tide height, flooding dynamics, or a seawater simulation. The matched view retains the surrounding gate and shore, with reopening checks for burial, level water, rim height and open washways.

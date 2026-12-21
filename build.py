@@ -1,9 +1,9 @@
-"""S535 coast geometry."""
+"""S536 coast geometry."""
 import bpy,bmesh,sys,math,array,struct,hashlib,json
 from pathlib import Path
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-S=bpy.context.scene;P='S535 | '
+S=bpy.context.scene;P='S536 | '
 
 def digest():
  h=hashlib.sha256()
@@ -34,135 +34,115 @@ def bvh(objs,bounds):
   q,_,i,_=T.ray_cast(Vector(p),Vector(d),s)
   return (tuple(round(v,6) for v in q),n[i]) if q else None
  return hit
-from math import sin,cos,pi
+from math import sin,cos,pi,hypot
+from random import Random
 A=sys.argv[sys.argv.index('--')+1:];out=Path(A[0]);verify='verify' in A
-X=35.25; SCALE=.83
-R=((X-1.05,X+1.05),(58.65,60.80),(39.73,43.22))
+R=((-278,-264),(-44,-18),(-2,16.9))
 old=[o for o in S.objects if not o.name.startswith(P)]
-E=bvh(old,R)
+terrain=('V002 | western headland',);sea=('Open sea |','Broken coastal surf','Distant ocean','V010 | headland')
+G=bvh([o for o in old if o.name.startswith(terrain)],R)
+E=bvh([o for o in old if not o.name.startswith(terrain+sea)],R)
+def g(x,y):
+ a=G((x,y,16.82),(0,0,-1),18.4);assert a,(x,y);return a[0][2]
+def pset():
+ for i,(x,y,rx,ry,az) in enumerate(((-273.08,-39.09,1.32,2.10,-.098),(-272.9,-31.24,1.26,2.10,.13),(-271.59,-23.03,1.20,1.94,-.15))):
+  r=Random(9187+17*i);N=28
+  d=[]
+  for j in range(N):
+   a=2*pi*j/N; a+=.025*sin(3*a+i);f=1+.133*sin(3*a+i)+.056*sin(6*a+.8*i)+r.uniform(-.045,.045)
+   u,v=rx*f*cos(a),ry*f*sin(a)
+   d.append((u*cos(az)-v*sin(az),u*sin(az)+v*cos(az),r.uniform(-1,1)))
+  def xy(f,j):
+   u,v,_=d[j];return x+f*u,y+f*v
+  tests=[g(*xy(f,j)) for f in (.0,.16,.33,.49,.63,.72) for j in range(N)]
+  W=max(tests)+.123+(.016*i)
+  yield i,d,xy,W
 def build():
- C=bpy.data.collections.new(P+'Bedded shellstone settle at Atlas Hall lantern pier');S.collection.children.link(C)
+ C=bpy.data.collections.new(P+'Three wave-filled catch cups below the western rock gate');S.collection.children.link(C)
  M=[]
- for label,col in [('shellstone ivory',(.72,.62,.465)),('weathered buff',(.56,.478,.355)),('edge and mortar',(.384,.379,.324)),('aged chestnut',(.295,.171,.106)),('polished chestnut',(.404,.238,.133)),('smoked verdigris linen',(.162,.366,.353)),('sunlit linen',(.242,.442,.395)),('pale seam thread',(.565,.563,.389)),('dull brass',(.57,.433,.247))]:
-  m=bpy.data.materials.new(P+label);m.diffuse_color=(*col,1);m.use_nodes=True
-  bs=m.node_tree.nodes.get('Principled BSDF');bs.inputs['Base Color'].default_value=(*col,1);bs.inputs['Roughness'].default_value=.79
-  if label=='dull brass':bs.inputs['Metallic'].default_value=.38
+ for n,c,r in [('deep washed schist',(.129,.180,.205),.92),('slate blue cleavage',(.237,.300,.325),.86),('faint auburn oxide',(.356,.304,.247),.84),('pale broken quartz thread',(.550,.535,.451),.9),('organically darkened wet line',(.109,.225,.204),.73),('damp slate fines',(.164,.238,.230),.84),('sheltered shallow water',(.096,.395,.409),.27),('calmer deeper center',(.060,.303,.344),.23)]:
+  m=bpy.data.materials.new(P+n);m.diffuse_color=(*c,1);m.use_nodes=True
+  bs=m.node_tree.nodes.get('Principled BSDF');bs.inputs['Base Color'].default_value=(*c,1);bs.inputs['Roughness'].default_value=r
+  if 'water' in n or 'deeper' in n:bs.inputs['IOR'].default_value=1.333
   M.append(m)
- def piece(name,V,F,K):
-  d=bpy.data.meshes.new(P+name);d.from_pydata([(X+SCALE*x,y,40+z) for x,y,z in V],[],F);d.update()
-  for m in M:d.materials.append(m)
-  for f,k in zip(d.polygons,K):f.material_index=k
-  bm=bmesh.new();bm.from_mesh(d);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(d);bm.free()
-  o=bpy.data.objects.new(P+name,d);C.objects.link(o)
- def rings(name,rows):
-  V=[];F=[];K=[];n=len(rows[0][0]); mats=[k for _,k in rows]
-  for j,(r,k) in enumerate(rows):
-   V.extend(r)
-   if j:
-    for a in range(n):
-     b=(a+1)%n;F.append(((j-1)*n+a,(j-1)*n+b,j*n+b,j*n+a));K.append(k)
-  F.extend((tuple(reversed(range(n))),tuple(range(len(V)-n,len(V)))));K.extend((mats[0],mats[-1]))
-  piece(name,V,F,K)
- def box(name,x0,x1,y0,y1,z0,z1,b,m0,m1):
-  b=min(b,(x1-x0)*.16,(y1-y0)*.16,(z1-z0)*.16)
-  def rect(Z,d,c):
-   a,b1,cc,dd=x0+d,x1-d,y0+d,y1-d
-   return [(a+c,cc,Z),(b1-c,cc,Z),(b1,cc+c,Z),(b1,dd-c,Z),(b1-c,dd,Z),(a+c,dd,Z),(a,dd-c,Z),(a,cc+c,Z)]
-  rings(name,[(rect(z0,b,b*.75),m0),(rect(z0+b,0,b),m0),(rect(z1-b,0,b),m0),(rect(z1,b,b*.75),m1)])
- for s in (-1,1):
-  xa,xb=sorted((s*.625,s*.983))
-  box(f'Footing {s}',xa-.015,xb+.015,59.731,60.419,-.024,.096,.019,1,0)
-  box(f'Eased ashlar pier {s}',xa,xb,59.759,60.429,.078,.363,.017,0,1)
-  box(f'Cap springer {s}',xa-.018,xb+.018,59.739,60.430,.341,.428,.013,1,0)
- # A slightly recessed continuous joint bed prevents visually floating segment joints.
- V=[];F=[]
- for j in range(19):
-  a=pi*j/18
-  V.extend([(.660*cos(a),59.792,.111+.207*sin(a)),(.759*cos(a),59.792,.111+.303*sin(a)),(.759*cos(a),60.249,.111+.303*sin(a)),(.660*cos(a),60.249,.111+.207*sin(a))])
-  if j:
-   for k in range(4):
-    b=(k+1)%4;F.append(((j-1)*4+k,(j-1)*4+b,j*4+b,j*4+k))
- F.extend(((0,1,2,3),(72,73,74,75)))
- piece('Recessed radial mortar bed',V,F,[2]*len(F))
- # Low nine-block elliptical arch. Slight butt joints are distinct from the open arch below.
- for j in range(9):
-  a0=pi*j/9+.006;a1=pi*(j+1)/9-.006
-  poly=[]
-  for u,r,h in [(a0,.652,.199),(a1,.652,.199),(a1,.764,.306),(a0,.764,.306)]:
-   poly.append((r*cos(u),.111+h*sin(u)))
-  V=[(u,v,w) for v in (59.767,60.253) for u,w in poly]
-  F=[(0,3,2,1),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)]
-  piece(f'Cut arch voussoir {j+1:02d}',V,F,[0 if j%3 else 1,1,2,1,0,1])
- box('Recessed oak load header',-.918,.918,59.782,60.252,.389,.443,.016,3,3)
- def notched(Z,t):
-  L=1.02-t;F=59.687+t;B=60.421-t;G=.320+t;D=60.253-t
-  return [(-L+.019,F,Z),(L-.019,F,Z),(L,F+.019,Z),(L,B-.019,Z),(L-.019,B,Z),(G+.018,B,Z),(G,B-.018,Z),(G,D+.018,Z),(G-.018,D,Z),(-G+.018,D,Z),(-G,D+.018,Z),(-G,B-.018,Z),(-G-.018,B,Z),(-L+.019,B,Z),(-L,B-.019,Z),(-L,F+.019,Z)]
- rings('Solid chestnut seat with fitted pier notch',[(notched(.415,.012),3),(notched(.431,0),3),(notched(.477,0),3),(notched(.491,.012),4)])
- for s in (-1,1):
-  a,b=sorted((s*.315,s*.991))
-  box('Chestnut back rail ' + str(s),a,b,60.331,60.428,.476,.841,.015,3,4)
-  Xc=s*.481; Y=60.001
-  def layer(Z,rx,ry):
-   rr=min(.069,ry*.53)
-   return [(Xc+cx+rr*cos(az+j*pi/10),Y+cy+rr*sin(az+j*pi/10),Z) for cx,cy,az in [(rx-rr,ry-rr,0),(-rx+rr,ry-rr,pi/2),(-rx+rr,-ry+rr,pi),(rx-rr,-ry+rr,3*pi/2)] for j in range(6)]
-  rings('Rounded flax seat pad '+str(s),[(layer(.487,.422,.203),5),(layer(.507,.452,.23),5),(layer(.515,.454,.235),7),(layer(.524,.454,.234),5),(layer(.555,.448,.22),5),(layer(.566,.422,.193),6),(layer(.572,.389,.170),6)])
-  box('Bronze rail fix '+str(s),s*.815-.038,s*.815+.038,60.319,60.345,.643,.721,.012,8,8)
+ for i,d,xy,W in pset():
+  N=len(d)
+  def part(name,vertices,rings,rule,cap):
+   v=vertices;f=[];k=[]
+   for z in range(1,rings):
+    for j in range(N):
+     a=(z-1)*N+j;b=(z-1)*N+(j+1)%N;f.append((a,b,b+N,a+N));k.append(rule(z,j))
+   if cap==0:
+    f.append(tuple(reversed(range(N))));k.append(0)
+    Z=len(v);v.append((*xy(0,0),W-.135))
+    for j in range(N):f.append(((rings-1)*N+j,(rings-1)*N+(j+1)%N,Z));k.append(5)
+   else:
+    f.append(tuple(reversed(range(N))));k.append(7)
+    Z=len(v);v.append((*xy(0,0),W))
+    for j in range(N):f.append(((rings-1)*N+j,(rings-1)*N+(j+1)%N,Z));k.append(7)
+   mesh=bpy.data.meshes.new(P+name);mesh.from_pydata(v,[],f);mesh.update()
+   for m in M:mesh.materials.append(m)
+   for f,m in zip(mesh.polygons,k):f.material_index=m
+   bm=bmesh.new();bm.from_mesh(mesh);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(mesh);bm.free()
+   o=bpy.data.objects.new(P+name,mesh);C.objects.link(o)
+  V=[]
+  # Walk from the buried skirt up the outer fracture, then descend into the eroded cup.
+  for f in (1.015,1.082,1.032,.980,.918,.820,.754,.714,.675,.515,.285,.120):
+   for j in range(N):
+    x,y=xy(f,j);u,v,h=d[j];Z=g(*xy(1.015,j));a=2*pi*j/N
+    crest=max(W+.245+.053*h+.038*sin(3*a),Z+.35+.072*h)
+    if f==1.015:z=Z-.23
+    elif f==1.082:z=Z+.045+.041*h
+    elif f==1.032:z=Z+.135+.062*h
+    elif f==.980:z=Z+.198+.079*h
+    elif f==.918:z=.43*(Z+.23)+.57*crest
+    elif f==.820:z=crest
+    elif f==.754:z=W+.091+.017*h
+    elif f==.714:z=W
+    elif f==.675:z=W-.084-.017*h
+    else:z=W-.161-.028*h
+    V.append((x,y,z))
+  def shale(z,j):
+   if z>=8:return 4 if z<10 else 5
+   if z==7:return 1 if j%4 else 4
+   if z in (3,4) and ((j+2*i)%13 in (2,3,4,5)):return 3
+   if z==3 and j%7<2:return 2
+   return 0 if (z+j)%5<2 else 1
+  part(f'Perched cup {i+1} | closed split shale bowl',V,12,shale,0)
+  VV=[]
+  for f,z in ((.672,W-.111),(.714,W),(.551,W),(.384,W)):
+   for j in range(N):VV.append((*xy(f,j),z))
+  part(f'Perched cup {i+1} | static water lens',VV,4,lambda z,j:7 if z==3 and (j+2*i)%9>4 or z>=4 else 6,1)
 def qa():
- obs=sorted((o for o in S.objects if o.name.startswith(P)),key=lambda o:o.name);assert len(obs)==24,len(obs)
+ obs=sorted((o for o in S.objects if o.name.startswith(P)),key=lambda o:o.name);assert len(obs)==6,len(obs)
  for o in obs:
-  bm=bmesh.new();bm.from_mesh(o.data);assert bm.calc_volume(signed=True)>1e-6 and all(e.is_manifold and e.is_contiguous for e in bm.edges),o.name;bm.free()
- assert max(v.co.z for o in obs for v in o.data.vertices)<40.85
- def tri_tree(objects):
-  vv=[];ff=[]
-  for o in objects:
-   dd=o.data;dd.calc_loop_triangles();k=len(vv);vv.extend(o.matrix_world@v.co for v in dd.vertices)
-   ff.extend(tuple(k+i for i in t.vertices) for t in dd.loop_triangles)
-  return BVHTree.FromPolygons(vv,ff,all_triangles=True)
- L=tri_tree([o for o in old if o.name.startswith('S275 | Pier 3')])
- assert not L.overlap(tri_tree(obs)), 'Existing pier/lantern geometry must not meet the settle'
- N=bvh(obs,R)
- approach=foot=opening=top=wall=bay=0
- for i in range(35):
-  x=X+SCALE*(-.95+i*.055)
-  for y in (58.76,58.95,59.15,59.34,59.49,59.58):
-   q=E((x,y,40.94),(0,0,-1),2.18);assert q and abs(q[0][2]-40)<.014,(x,y,q)
-   assert not N((x,y,40.94),(0,0,-1),2.18);approach+=1
- for s in (-1,1):
-  for u in (.68,.74,.80,.86,.92):
-   x=X+SCALE*s*u
-   for y in (59.82,59.93,60.04,60.16,60.28,60.36):
-    f=E((x,y,40.95),(0,0,-1),1.03);assert f and abs(f[0][2]-40)<.012,(x,y,f)
-    q=N((x,y,39.9),(0,0,1),.17);assert q and q[0][2]<40,(x,y,q);foot+=1
- for i in range(25):
-  u=-.50+i/24
-  assert not N((X+SCALE*u,59.66,40.158),(0,1,0),.53),(u,);opening+=1
- for s in (-1,1):
-  for i in range(13):
-   x=X+SCALE*(s*.481+(i-6)*.054)
-   for y in (59.847,59.900,59.975,60.055,60.125,60.167):
-    f=E((x,y,40.80),(0,0,-1),.9);assert f and abs(f[0][2]-40)<.015,(x,y,f)
-    q=N((x,y,40.81),(0,0,-1),.40);assert q and 'flax' in q[1] and q[0][2]>=40.55,(x,y,q);top+=1
- for x in (X-.8*SCALE,X-.6*SCALE,X-.41*SCALE,X+.41*SCALE,X+.6*SCALE,X+.8*SCALE):
-  for z in (40.58,40.66,40.72,40.79):
-   e=E((x,60.23,z),(0,1,0),.27);q=N((x,60.23,z),(0,1,0),.27)
-   assert e and q and abs(e[0][1]-60.42)<.015 and .06<e[0][1]-q[0][1]<.12,(x,z,e,q);wall+=1
- for X0 in (33,37.5):
-  for i in range(25):
-   x=X0-.91+i*.076
-   for z in (40.22,40.49,40.85,41.075,41.5,42.17,42.90,43.16):
-    assert not N((x,59.4,z),(0,1,0),1.4)
-    bay+=1
- for i in range(17):
-  x=X+(i-8)*.095
-  for z in (40.97,41.05,41.30,41.68,42.06):
-   assert not N((x,59.55,z),(0,1,0),1.1)
-   bay+=1
- return dict(stage='S535',closed_mesh_parts=len(obs),existing_pier_mesh_overlap=0,approach_probes=approach,bedded_footing_probes=foot,open_under_arch_probes=opening,pad_clearance_probes=top,rail_wall_junction_probes=wall,untouched_window_light_probes=bay,old_mesh_digest=digest())
+  bm=bmesh.new();bm.from_mesh(o.data);assert bm.calc_volume(signed=True)>1e-5 and all(e.is_manifold and e.is_contiguous for e in bm.edges),o.name;bm.free()
+ N=bvh(obs,R);water=rim=old_ok=gaps=bearing=0;levels=[]
+ for i,d,xy,W in pset():
+  levels.append(round(W,4))
+  for j in range(len(d)):
+   for f in (0,.25,.45,.61,.69):
+    x,y=xy(f,j); gz=g(x,y)
+    a=N((x,y,15.9),(0,0,-1),16.8);assert a and 'water lens' in a[1] and abs(a[0][2]-W)<.0001 and W-gz>.066,(i,j,f,a,gz,W)
+    water+=1
+   for f in (.74,.78,.82,.90,1.0,1.07):
+    x,y=xy(f,j);gz=g(x,y);q=E((x,y,max(gz+1.6,W+1.6)),(0,0,-1),max(gz+1.6,W+1.6)-gz+.06)
+    assert not q,(i,j,f,q)
+    old_ok+=1
+   x,y=xy(.819,j);a=N((x,y,15.9),(0,0,-1),16.8);assert a and 'shale bowl' in a[1] and a[0][2]>W+.13,(i,j,a,W)
+   rim+=1
+   x,y=xy(1.021,j);gz=g(x,y);a=N((x,y,gz-.65),(0,0,1),.65);assert a and a[0][2]<gz-.045,(i,j,a,gz)
+   bearing+=1
+ for y in (-35.73,-35.47,-35.21,-27.80,-27.52,-27.25,-20.26):
+  for j in range(32):
+   x=-275.2+.173*j;assert not N((x,y,15.9),(0,0,-1),16.8),(x,y)
+   gaps+=1
+ return dict(stage='S536',closed_parts=len(obs),perched_pools=3,sampled_water_heights_m=levels,level_water_checks=water,freeboard_checks=rim,seating_checks=bearing,old_feature_clearance=old_ok,washway_clearance=gaps,old_mesh_digest=digest())
 d=digest()
 if not verify:build();bpy.context.view_layer.update()
 q=qa();assert q['old_mesh_digest']==d
 if not verify:
- S['S535 Atlas Hall lantern pier settle']='Limestone ashlar and a low open arch carry a chestnut window seat, with dull bronze mounts and two sea-green flax pads. Older floor, hall circulation and the neighboring bays are retained.'
+ S['S536 Western washway pools']='Three bedded schist bowls with distinct water levels and shallow eroded rims. Gaps, existing rock gate, storm bench and the main sea remain. Static geometry, not tide or overtopping simulation.'
  bpy.context.preferences.filepaths.save_version=0
  bpy.ops.wm.save_as_mainfile(filepath=str(out),compress=True)
 out.with_suffix('.json').write_text(json.dumps(q,indent=2)+'\n')
