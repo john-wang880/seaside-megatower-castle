@@ -1,5 +1,5 @@
-# S536 • Perched washway pools below the western rock gate
+# S537 • Drying rail at the west harvest shelter
 
-Three shallow schist cups catch the storm wash on an exposed strip between the western gate and the old storm bench. Each has its own level water lens and a rock rim broken into slate, oxide and pale quartz patches. Open runs remain between the cups and beside the larger bedrock features. The surface of the original sea and the gate are unchanged.
+A chestnut rail and two bronze collars span the existing east posts above the west harvest shelter's sorting bench. Six individually tied sage, lavender and seed bunches hang in the lee of the wind baffles. The rail occupies the rear of the work zone, leaving the deck approach, turning head, and the older worktop intact. There are no scripted changes to weather, plants, or use.
 
-The saved geometry is static. It represents perched pools after spray or surge, not tide height, flooding dynamics, or a seawater simulation. The matched view retains the surrounding gate and shore, with reopening checks for burial, level water, rim height and open washways.
+Matched cutaways temporarily omit the roof sheet. The saved castle retains it. The validation checks that the rail is continuous, older posts are captured, the herbs and ties are closed geometry, the original bench remains usable, and the deck stays open.
