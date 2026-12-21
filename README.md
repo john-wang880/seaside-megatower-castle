@@ -1,3 +1,5 @@
-# S533 • Guest bed half-tester
-Two carved oak uprights on shellstone shoes and curved brackets carry a fixed indigo and teal flax canopy over the pillow half of the original guest bed. The warm selvedge offsets the existing green bed linen, while the open sides and lack of posts at the foot leave the bed easy to make and enter. The original mattress, headboard, window seat and folding privacy screen are unchanged. The textile is static, not an operable curtain or a physical cloth simulation.
-Rebuild against exact S532 with build.py and a native output path after --; append verify on the output to recompute QA without saving. Before and after isolate the room with the same temporary camera. QA checks seating, canopy continuity, side clearance and the retained native scene.
+# S534 — West headland slate waymarks
+
+Three small dressed waystones line the higher shoulder of the western aspen glade. Broad blue-grey split faces, buried footings and overlapping saddle caps give them a shared mason's pattern, while their dimensions and angles follow the terrain. Pale calcite arrows and weathered bronze plates are visible on both sides. The open walking band uphill, older fern drifts and aspens remain intact.
+
+The matched view uses the same camera, lighting and existing objects for both frames. Blender checks closed, consistently oriented mesh, buried seating, previously occupied space, visible arrow faces and the unchanged open contour lane. This is static modeled scenery; it adds no scripted navigation.
