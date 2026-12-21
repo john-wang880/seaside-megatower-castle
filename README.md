@@ -1,5 +1,5 @@
-# S541 — Beacon boarding steps: bronzework and grit grate
+# S542 — Pigment box beside the family harbor chart
 
-The existing timber link from the beacon service quay to the offshore stair already has an intact timber flight (S182). This stage keeps that flight and all of its mooring posts, side rails, decks and structural supports, and adds a shallow bronze boot grate in a clear stretch of its lower boards. Six dark oak comb spines with bronze crests sit between two sloped brass-colored aprons. Pairs of low, worn bronze cues identify the outer tread edges above the grate without filling the stair's walking center.
+A compact walnut and green-felt pigment chest occupies the free end of the family reading table. The open brass-hinged lid carries three inlaid tide marks. Five glazed pigment wells, an ink phial, and two brushes on a leather rest make the old harbor chart feel in use.
 
-The build checks actual contact with the existing boards, clearance from mooring and handrail geometry, open grit slots in the grate, and unchanged old meshes. The fittings are scenery, not a real-world slip-resistance or accessibility specification.
+The existing chart stand, flat paper tray, reflector, chairs, table, and floor remain untouched. Checks cover the seated pads, the supports of the ceramic wells and ink phial, the hinge contacts, and separation from the old chart. The lid and props are static.

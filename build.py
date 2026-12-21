@@ -2,7 +2,7 @@ import bpy,bmesh,sys,math,array,struct,hashlib,json
 from pathlib import Path
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-S=bpy.context.scene;P='S541 | '
+S=bpy.context.scene;P='S542 | '
 
 def digest():
  h=hashlib.sha256()
@@ -35,109 +35,125 @@ def bvh(objs,bounds):
  return hit
 from math import sin,cos,pi
 A=sys.argv[sys.argv.index('--')+1:];out=Path(A[0]);verify='verify' in A
-old=[o for o in S.objects if not o.name.startswith(P)]
-R=((124.10,125.81),(182.42,185.52),(.33,2.08))
-E=bvh(old,R)
-legacy=[o for o in old if o.name.startswith('S182 |')]
-D=bvh([o for o in legacy if 'deck board' in o.name or 'broad tread' in o.name or 'approach board' in o.name],R)
-X0=124.38;X1=125.54;Y0=183.110;Y1=183.487;Z=.46
-C=None;MAT=[]
+OLD=[o for o in S.objects if not o.name.startswith(P)]
+R=((16.30,17.30),(45.97,47.04),(29.794,30.28))
+E=bvh(OLD,R)
+C=None;M=[]
+def T(u,v,h):return (17.259-v,46.536+u,29.8+h)
 def put(n,V,F,k):
- d=bpy.data.meshes.new(P+n);d.from_pydata(V,[],F);d.materials.append(MAT[k]);d.update()
+ d=bpy.data.meshes.new(P+n);d.from_pydata([T(*v) for v in V],[],F);d.materials.append(M[k]);d.update()
  bm=bmesh.new();bm.from_mesh(d);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(d);bm.free()
  o=bpy.data.objects.new(P+n,d);C.objects.link(o);return o
 def loft(n,rows,k):
  N=len(rows[0]);L=len(rows)
- F=[tuple(reversed(range(N)))]+[(i*N+j,i*N+(j+1)%N,(i+1)*N+(j+1)%N,i*N+j) for i in range(L-1) for j in range(N)]+[tuple(range((L-1)*N,L*N))]
- # Set each connecting face to a proper quad with matching side labels.
- F=[F[0]]+[(i*N+j,i*N+(j+1)%N,(i+1)*N+(j+1)%N,(i+1)*N+j) for i in range(L-1) for j in range(N)]+[F[-1]]
+ F=[tuple(reversed(range(N)))]+[(i*N+j,i*N+(j+1)%N,(i+1)*N+(j+1)%N,(i+1)*N+j) for i in range(L-1) for j in range(N)]+[tuple(range((L-1)*N,L*N))]
  return put(n,[a for row in rows for a in row],F,k)
-def box(n,a,b,c,d,e,f,k,r=.002):
- pts=[(z,q) for z,q in ((e,r),(e+r,0),(f-r,0),(f,r))]
- return loft(n,[[(a+q,c+q,z),(b-q,c+q,z),(b-q,d-q,z),(a+q,d-q,z)] for z,q in pts],k)
-def bead(n,x,y,z,r,h,k):
- N=12
- return loft(n,[[(x+g*cos(2*pi*j/N),y+g*sin(2*pi*j/N),z+a) for j in range(N)] for a,g in ((0,r*.83),(.25*h,r),(.72*h,r),(h,r*.74))],k)
-def surf(ray,x,y,z=2.07):
- return ray((x,y,z),(0,0,-1),1.74)
+def box(n,a,b,c,d,e,f,k,r=.002,tr=None):
+ rows=[[(a+q,c+q,z),(b-q,c+q,z),(b-q,d-q,z),(a+q,d-q,z)] for z,q in ((e,r),(e+r,0),(f-r,0),(f,r))]
+ if tr:rows=[[tr(*p) for p in row] for row in rows]
+ return loft(n,rows,k)
+def lathe(n,u,v,profile,k,N=26):
+ return loft(n,[[(u+r*cos(i*2*pi/N),v+r*sin(i*2*pi/N),z) for i in range(N)] for z,r in profile],k)
+def rod(n,a,b,profile,k):
+ a,b=Vector(a),Vector(b);D=(b-a).normalized();Q=D.cross(Vector((0,0,1))).normalized()
+ if Q.length<1e-6:Q=Vector((1,0,0))
+ Rr=Q.cross(D).normalized()
+ return loft(n,[[tuple(a+(b-a)*t+r*(Q*cos(i*2*pi/12)+Rr*sin(i*2*pi/12))) for i in range(12)] for t,r in profile],k)
+def lid(u,v,h):
+ # Local lid thickness t, height along the open lid q. Backward slope away from the reader.
+ return (u,.220+.145*h+v,.077+h-.145*v)
 def build():
- global C,MAT
- C=bpy.data.collections.new(P+'Beacon boarding steps | grit grate and bronze scuff marks');S.collection.children.link(C)
- for n,c,r in [('Tarred end grain',(.180,.136,.097),.84),('Beaten sea bronze',(.402,.292,.145),.52),('Verdigris darkened bronze',(.230,.313,.248),.58),('Work-hardened brass glints',(.577,.418,.192),.43),('Old slate grit enamel',(.235,.254,.252),.92),('Warm dark iron',(.214,.172,.133),.66)]:
+ global C,M
+ C=bpy.data.collections.new(P+'Family reading table | tide-chart pigment chest');S.collection.children.link(C)
+ for n,c,r in [('Tidewood walnut',(.300,.171,.091),.83),('Ochre oak edge',(.476,.338,.180),.77),('Deep petrol felt',(.127,.233,.220),.92),('Cast gilt brass',(.510,.364,.144),.52),('Ivory tin glaze',(.726,.688,.551),.55),('Verdigris wash',(.208,.424,.335),.82),('Lapis meal',(.149,.295,.495),.87),('Red ochre cake',(.487,.209,.122),.87),('Warm yellow earth',(.643,.480,.202),.91),('Carbon wash',(.158,.157,.147),.86),('Ink-blue glass',(.139,.261,.315),.41),('Deerskin brush rest',(.421,.240,.164),.89),('Bundled dark hair',(.184,.123,.081),.93)]:
   m=bpy.data.materials.new(P+n);m.diffuse_color=(*c,1);m.use_nodes=True
-  p=m.node_tree.nodes.get('Principled BSDF');p.inputs['Base Color'].default_value=(*c,1);p.inputs['Roughness'].default_value=r
-  MAT.append(m)
- # A pair of low entry ramps, shaped as tapers ending at deck level, frame a comb of replaceable bars.
- for s,y in ((1,Y0),(-1,Y1)):
-  pts=[(y,Z-.003,.004),(y+s*.036,Z-.003,.019),(y+s*.058,Z-.003,.027)]
-  loft(f'Sloped bronze entry apron {s:+d}',[[(X0+.02,y,z),(X1-.02,y,z),(X1,y,z+h*.55),(X1-.016,y,z+h),(X0+.016,y,z+h),(X0,y,z+h*.55)] for y,z,h in pts],1)
- for s,x in ((-1,X0+.015),(1,X1-.015)):
-  box(f'Continuous bronze cheek {s:+d}',x-.015,x+.015,Y0+.029,Y1-.029,Z-.004,Z+.022,2,.003)
- for j in range(6):
-  y=Y0+.057+j*.0523
-  # The footing bears on the existing boards. A narrow bronze crest sits above the matte oak comb.
-  box(f'Oak comb bedded spine {j+1}',X0+.021,X1-.021,y-.012,y+.014,Z-.005,Z+.021,0,.002)
-  box(f'Bronze comb wear crest {j+1}',X0+.025,X1-.025,y-.0077,y+.0094,Z+.018,Z+.027,1 if j%3 else 2,.002)
-  for i,x in enumerate((X0+.045,X1-.045)):
-   bead(f'Peened comb stud {j+1}-{i+1}',x,y,Z+.025,.013,.009,3)
- # Eight shallow cues at the outer edges of existing steps, leaving their existing center clear.
- for j,(y,h) in enumerate(((183.982,.46),(184.344,.64),(184.705,.82),(185.072,1.0))):
-  for s,x in ((-1,124.37),(1,125.545)):
-   # Two tapering teeth pick up the last light without a painted band across the stair.
-   for i in (0,1):
-    u=x+.048*i
-    loft(f'Bronze tread glint {j+1} {s:+d}/{i+1}',[[(u-.012,p,h+e),(u+.012,p,h+e),(u+.012,p,h+f),(u-.012,p,h+f)] for p,e,f in ((y-.022,-.006,.001),(y-.010,-.006,.012),(y+.027,-.006,.012),(y+.046,-.006,.001))],3 if i==0 else 2)
-   for i in (0,1):
-    bead(f'Tread glint rivet {j+1} {s:+d}/{i+1}',x+i*.048,y+.008,h+.009,.009,.009,5)
-def B(ob):
- m=ob.matrix_world; d=ob.data; d.calc_loop_triangles()
- return BVHTree.FromPolygons([m@v.co for v in d.vertices],[tuple(t.vertices) for t in d.loop_triangles],all_triangles=True)
+  p=m.node_tree.nodes.get('Principled BSDF');p.inputs['Base Color'].default_value=(*c,1);p.inputs['Roughness'].default_value=r;M.append(m)
+ # Thin pegs seat the chest at the unoccupied reader's end of the existing oak table.
+ for s,u in ((-1,-.238),(1,.236)):
+  for j,v in enumerate((.019,.186)):
+   box(f'Bedded chest pad {s:+d}/{j+1}',u-.019,u+.019,v-.011,v+.015,-.002,.013,0)
+ box('Walnut chest solid base',-.274,.274,.0,.221,.009,.033,0,.004)
+ box('Deep felt tray liner',-.252,.252,.018,.201,.031,.037,2,.002)
+ for s,u in ((-1,-.266),(1,.266)):
+  box(f'Joined side cheek {s:+d}',u-.009,u+.009,.007,.218,.030,.077,1,.002)
+ box('Joined front wall',-.271,.271,.002,.020,.031,.079,0,.003)
+ box('Joined back wall',-.271,.271,.202,.222,.029,.083,0,.003)
+ box('Ochre crest strip',-.246,.246,-.002,.004,.053,.069,1,.0015)
+ box('Cast latch escutcheon',-.037,.037,-.007,.004,.044,.078,3,.002)
+ box('Cast latch catch',-.014,.014,-.014,-.004,.054,.066,3,.001)
+ for u in (-.176,.174):
+  rod(f'Lid turned hinge {u:+.2f}',(u-.033,.221,.076),(u+.033,.221,.076),[(0,.009),(.07,.011),(.93,.011),(1,.009)],3)
+  box(f'Bronze short hinge leaf {u:+.2f}',u-.024,u+.024,.204,.222,.068,.078,3,.002)
+ box('Open lid framed tidewood board',-.274,.274,-.006,.018,.001,.201,0,.005,lid)
+ box('Recessed green lid facing',-.249,.249,-.010,-.005,.022,.18,2,.0016,lid)
+ for s,u in ((-1,-.26),(1,.26)):
+  box(f'Ochre lid perimeter side {s:+d}',u-.008,u+.008,-.012,-.002,.009,.193,1,.002,lid)
+ for s,h in ((-1,.012),(1,.190)):
+  box(f'Ochre lid perimeter tie {s:+d}',-.253,.253,-.012,-.002,h-.005,h+.006,1,.0017,lid)
+ # Tiny knocked-in brass strips form a tide motif on the inside of the lid.
+ for j in range(3):
+  for i in range(9):
+   a=-.164+i*.040
+   h=.054+.035*j+.006*sin(1.14*i+.63*j)
+   box(f'Brass lid tide line {j+1}/{i+1}',a,a+.025,-.012,-.008,h,h+.0033,3,.0008,lid)
+ for j,(u,k) in enumerate(((-.202,6),(-.116,5),(-.030,7),(.057,8),(.144,9))):
+  v=.145
+  # A true ceramic pan with an inward turn, with a shallow visible pigment cake.
+  lathe(f'Tin glaze pigment well {j+1}',u,v,[(.036,.030),(.041,.034),(.069,.036),(.074,.033),(.074,.027),(.067,.026),(.044,.023)],4)
+  lathe(f'Seated mineral pigment {j+1}',u,v,[(.043,.020),(.047,.024),(.058+.001*sin(j),.024),(.061+.002*cos(j),.021)],k)
+ lathe('Ink phial shaped base and neck',.222,.145,[(.035,.021),(.040,.027),(.072,.028),(.088,.026),(.101,.012),(.115,.012),(.118,.014)],10)
+ lathe('Ink phial cork stop',.222,.145,[(.116,.011),(.123,.014),(.134,.012)],1)
+ box('Long deerskin double brush bed',-.237,.218,.036,.085,.035,.045,11)
+ for j,(ua,ub,v) in enumerate(((-.207,.111,.050),(-.139,.202,.071))):
+  a=(ua,v,.051);b=(ub,v+.007,.051)
+  rod(f'Polished brush handle {j+1}',a,b,[(0,.0042),(.19,.0054),(.81,.006),(1,.0044)],1)
+  tip=(ub+.035,v+.008,.051)
+  rod(f'Bronze quill ferrule {j+1}',(ub-.030,v+.006,.051),(ub+.009,v+.007,.051),[(0,.006),(.95,.0061),(1,.0052)],3)
+  rod(f'Hand cut brush hair {j+1}',(ub+.006,v+.007,.051),tip,[(0,.005),(.32,.0055),(.89,.0023),(1,.0008)],12)
+def tri(o):
+ d=o.data;d.calc_loop_triangles()
+ return BVHTree.FromPolygons([v.co for v in d.vertices],[tuple(t.vertices) for t in d.loop_triangles],all_triangles=True)
 def qa():
- N=[o for o in S.objects if o.name.startswith(P)]
- assert len(N)==60,len(N)
- for o in N:
+ ns=sorted((o for o in S.objects if o.name.startswith(P)),key=lambda o:o.name)
+ assert len(ns)==69,len(ns)
+ for o in ns:
   bm=bmesh.new();bm.from_mesh(o.data)
-  assert bm.calc_volume(signed=True)>1e-9 and all(e.is_manifold and e.is_contiguous for e in bm.edges),o.name
+  assert bm.calc_volume(signed=True)>2e-10 and all(e.is_manifold and e.is_contiguous for e in bm.edges),o.name
   bm.free()
- rails={k:B(o) for o in N if 'bedded spine' in (k:=o.name)}
- boards=[B(o) for o in legacy if 'deck board' in o.name]
- oldsteps=[B(o) for o in legacy if 'broad tread' in o.name or 'approach board' in o.name]
- ext=[B(o) for o in legacy if 'side handrail' in o.name or 'stanchion' in o.name or 'mooring bit' in o.name or 'Copper collar' in o.name]
- for o in N:
-  b=B(o)
-  assert not any(b.overlap(e) for e in ext),o.name
-  if 'bedded spine' in o.name or 'bronze cheek' in o.name.lower() or 'entry apron' in o.name:
-   assert any(b.overlap(a) for a in boards),('Unseated grate',o.name)
-  if 'wear crest' in o.name:
-   assert any(b.overlap(a) for a in rails.values()),('Unseated crest',o.name)
-  if 'Bronze tread glint ' in o.name:
-   assert any(b.overlap(a) for a in oldsteps),('Unseated marker',o.name)
- K=bvh(N,R);count=0;slot_count=0
- for j in range(6):
-  y=Y0+.057+j*.0523
-  for i in range(25):
-   x=X0+.062+i*.043
-   a=surf(K,x,y);b=surf(D,x,y)
-   assert a and b and 'wear crest' in a[1] and 0<=a[0][2]-b[0][2]<.036,(a,b)
-   assert not K((x,y,.496),(0,0,1),1.55),(x,y)
-   count+=1
-   if j<5:
-    assert not surf(K,x,y+.025),(x,y)
-    slot_count+=1
- clear=0
- for j in range(24):
-  y=183.58+j*.078
-  for i in range(8):
-   x=124.59+i*.100
-   assert not surf(K,x,y),(x,y)
-   clear+=1
- # Center of each original approach flight remains free of new hardware.
- return dict(stage='S541',closed_trim_parts=len(N),bedded_spines=6,bedded_frame_pieces=4,bedded_wear_crests=6,bedded_tread_markers=16,boarding_grate_probes=count,uncovered_grit_slot_probes=slot_count,preserved_stair_center_probes=clear,legacy_mesh_digest=digest())
+ N=bvh(ns,R);sc=0;pad=0;outside=0
+ for j in range(15):
+  u=-.28+j*.04
+  for i in range(12):
+   v=-.017+i*.025
+   a=E(T(u,v,.29),(0,0,-1),.32)
+   assert a and a[1]=='S89 | family reading table top' and abs(a[0][2]-29.8)<.00001,(u,v,a)
+   sc+=1
+ for u in (-.24,-.23,.23,.24):
+  for v in (.018,.023,.182,.187):
+   a=N(T(u,v,-.005),(0,0,1),.012)
+   assert a and 'Bedded chest pad' in a[1] and -.004<a[0][2]-29.8<0,(u,v,a)
+   pad+=1
+ for i in range(12):
+  x=16.37+i*.051
+  for j in range(13):
+   y=46.247+j*.047
+   assert N((x,y,30.23),(0,0,-1),.447) is None,(x,y)
+   outside+=1
+ take=lambda n:next(o for o in ns if n in o.name)
+ B=tri(take('felt tray liner'))
+ for o in ns:
+  if 'glaze pigment well' in o.name or 'shaped base and neck' in o.name:
+   assert B.overlap(tri(o)),o.name
+ O=tri(take('Open lid framed'))
+ for o in ns:
+  if 'Lid turned hinge' in o.name:
+   assert O.overlap(tri(o)) and tri(take('Joined back wall')).overlap(tri(o)),o.name
+ return dict(stage='S542',closed_parts=len(ns),contact_pads=pad,prior_tabletop_clearance_probes=sc,clear_chart_stand_probes=outside,pan_and_phial_seated_contacts=6,lid_hinge_joints=2,retained_scene_digest=digest())
 h=digest()
 if not verify:build();bpy.context.view_layer.update()
-q=qa();assert q['legacy_mesh_digest']==h
+q=qa();assert q['retained_scene_digest']==h
 if not verify:
- S['S541 Beacon landing weathered fittings']='Shallow bronze boot grate and edge tread cues on the original S182 boarding route. Existing structural deck, mooring bits and side rails retained.'
+ S['S542 Family tide-chart painting box']='An open pigment case sits at the clear end of the family table, alongside the existing reading chart, tray and reflector. Five mineral colors, brushes and ink are fixed props.'
  bpy.context.preferences.filepaths.save_version=0
  bpy.ops.wm.save_as_mainfile(filepath=str(out),compress=True)
 out.with_suffix('.json').write_text(json.dumps(q,indent=2)+'\n')
