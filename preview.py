@@ -1,12 +1,12 @@
 import bpy,sys
 from mathutils import Vector
 S=bpy.context.scene;C=bpy.data.cameras.new('Matched covered court copper rain drop documentation');c=bpy.data.objects.new('Temporary copper court camera',C);S.collection.objects.link(c);S.camera=c
-c.location=(-165.7,81.5,55.5);c.rotation_euler=(Vector((-136.45,63.14,39.40))-c.location).to_track_quat('-Z','Y').to_euler();C.type="ORTHO";C.ortho_scale=20.5;C.clip_end=67
-keep=('V002 | western headland','S49 |','S50 |','S52 |','S53 |','S66 |','S322 |','S522 |')
+c.location=(11.50,45.44,31.54);c.rotation_euler=(Vector((7.51,46.28,30.28))-c.location).to_track_quat('-Z','Y').to_euler();C.type="ORTHO";C.ortho_scale=4.80;C.clip_end=14
+keep=('S89 | private wing corridor wall','S89 | north wing continuous floor','S89 | entry corridor floor','S89 | family sitting room floor border','S132 |','S139 |','S168 |','S321 |','S523 |')
 for o in S.objects:
  if o.type!='MESH' or o.hide_render:continue
  if not o.name.startswith(keep):o.hide_render=True;continue
- if o.name.startswith('S522 |'):continue
+ if o.name.startswith(('S132 |','S523 |')):continue
  for slot in o.material_slots:
   if not slot.material:continue
   m=slot.material.copy()
