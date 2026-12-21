@@ -1,9 +1,9 @@
-"""S538 coast geometry."""
+"""S539 coast geometry."""
 import bpy,bmesh,sys,math,array,struct,hashlib,json
 from pathlib import Path
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-S=bpy.context.scene;P='S538 | '
+S=bpy.context.scene;P='S539 | '
 
 def digest():
  h=hashlib.sha256()
@@ -35,123 +35,138 @@ def bvh(objs,bounds):
   return (tuple(round(v,6) for v in q),n[i]) if q else None
  return hit
 from math import sin,cos,pi
+from random import Random
 A=sys.argv[sys.argv.index('--')+1:];out=Path(A[0]);verify='verify' in A
-R=((23.96,25.87),(54.50,56.43),(28.94,31.43))
+TX=-.84; TY=-.62
+R=((-162,-149.5),(164.6,171.34),(8.5,29.8))
 old=[o for o in S.objects if not o.name.startswith(P)]
-E=bvh(old,R)
-Rc=(24.09,25.74)
+terrain=('V002 | western headland',)
+G=bvh([o for o in old if o.name.startswith(terrain)],R)
+E=bvh([o for o in old if not o.name.startswith(terrain+('Open sea |','Broken coastal surf','V010 | headland','Distant ocean'))],R)
+def cast(B,p,d,l):return B((p[0]+TX,p[1]+TY,p[2]),d,l)
+def g(x,y):
+ q=cast(G,(x,y,29.7),(0,0,-1),21.1)
+ assert q,(x,y);return q[0][2]
+X=-154.45
+Y=(166.28,166.73,167.25,167.95,168.48,169.12,169.68,170.01)
 def build():
- C=bpy.data.collections.new(P+'Fitted guest crosshall wet-cloak station');S.collection.children.link(C)
+ C=bpy.data.collections.new(P+'Broken folded crown and open shelter on the northern bluff');S.collection.children.link(C)
  M=[]
- for n,c,r in [
-  ('dressed shellstone',(.69,.593,.446),.86),('old slate undercut',(.342,.351,.331),.88),('sea green glazed field',(.181,.325,.346),.74),('old chestnut',(.331,.203,.126),.76),('waxed edge',(.463,.305,.176),.65),('antiqued bronze',(.520,.405,.226),.55),('indigo wool',(.116,.198,.285),.90),('indigo lit pleat',(.152,.264,.339),.91),('madder wool',(.421,.225,.172),.89),('madder lit pleat',(.536,.307,.211),.91),('pale woven selvage',(.635,.538,.340),.91),('dark lining',(.178,.167,.145),.88)]:
+ for n,c in [('shadowed blue slate',(.177,.230,.250)),('bedded grey slate',(.276,.319,.327)),('worn olive-gray shale',(.334,.362,.313)),('dark fold crease',(.126,.170,.176)),('calcite fracture threads',(.633,.596,.491)),('oxidized iron clay',(.424,.312,.236)),('moss in lee',(.270,.330,.200)),('slate and quartz blade',(.459,.481,.454)),('pale moss tips',(.364,.407,.264))]:
   m=bpy.data.materials.new(P+n);m.diffuse_color=(*c,1);m.use_nodes=True
-  b=m.node_tree.nodes.get('Principled BSDF');b.inputs['Base Color'].default_value=(*c,1);b.inputs['Roughness'].default_value=r
-  if n=='antiqued bronze':b.inputs['Metallic'].default_value=.48
+  b=m.node_tree.nodes.get('Principled BSDF');b.inputs['Base Color'].default_value=(*c,1);b.inputs['Roughness'].default_value=.89
   M.append(m)
- def mesh(n,q):
-  V,F,K=q;name=P+n;d=bpy.data.meshes.new(name);d.from_pydata(V,[],F);d.update()
+ def mesh(n,V,F,K):
+  name=P+n;d=bpy.data.meshes.new(name);d.from_pydata([(x+TX,y+TY,z) for x,y,z in V],[],F);d.update()
   for m in M:d.materials.append(m)
   for f,k in zip(d.polygons,K):f.material_index=k
   bm=bmesh.new();bm.from_mesh(d);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(d);bm.free()
   o=bpy.data.objects.new(name,d);C.objects.link(o)
- def rings(n,verts,idx,cap,close=True):
-  N=len(verts[0]);L=len(verts)
-  f=[];k=[];v=[p for row in verts for p in row]
-  for i in range(L if close else L-1):
-   r=(i+1)%L
+ def rows(n,verts,color):
+  N=len(verts[0]);L=len(verts);V=[p for row in verts for p in row];F=[];K=[]
+  for i in range(L-1):
    for j in range(N):
-    a=(j+1)%N;f.append((i*N+j,i*N+a,r*N+a,r*N+j));k.append(idx[i])
-  if not close:
-   f.extend((tuple(reversed(range(N))),tuple(range((L-1)*N,L*N))));k.extend(cap)
-  mesh(n,[v,f,k])
- def rounded(x0,x1,y0,y1,z,c):
-  return [(x0+c,y0,z),(x1-c,y0,z),(x1,y0+c,z),(x1,y1-c,z),(x1-c,y1,z),(x0+c,y1,z),(x0,y1-c,z),(x0,y0+c,z)]
- def box(n,d,c,k0,k1):
-  x0,x1,y0,y1,z0,z1=d;b=min(c,.15*(x1-x0),.15*(y1-y0),.15*(z1-z0))
-  def i(z,s):return rounded(x0+s,x1-s,y0+s,y1-s,z,b*.9)
-  rings(n,[i(z0,b),i(z0+b,0),i(z1-b,0),i(z1,b)],[k0,k1,k0],[k0,k1],False)
- # A hollow raised shellstone drip tray, closed as one mesh with a shallow inner bowl.
- def rr(d,z,c):return rounded(Rc[0]+d,Rc[1]-d,55.781+d,56.291-d,z,c)
- rings('Monolithic shellstone drip tray with raised return',[
-  rr(.028,28.986,.031),rr(0,29.050,.038),rr(.004,29.125,.039),rr(.057,29.125,.042),rr(.098,29.047,.044),rr(.16,29.029,.046)],
-  [1,0,0,2,2,2],[1,2],False)
- # Open oak boot grate stands just above the bowl on twin runners.
- for x in (24.265,25.565):
-  box('Removable grate end runner '+str(x),(x-.034,x+.034,55.893,56.184,29.044,29.093),.011,3,3)
- for j in range(5):
-  y=55.905+j*.062;box('Lift-out boot grate slat '+str(j+1),(24.217,25.610,y,y+.042,29.088,29.116),.008,3,4)
- # Low-profile stone protection and oak clothes rail in a neighboring wall bay.
- box('Glazed salt-splash backboard',(24.124,25.706,56.231,56.308,29.135,30.886),.013,1,2)
- for s,x in enumerate((24.139,25.691)):
-  box('Narrow shellstone edge '+str(s+1),(x-.033,x+.033,56.207,56.309,29.126,30.881),.011,0,0)
- box('Double-beveled oak pegboard',(24.14,25.69,56.158,56.302,30.871,31.079),.021,3,4)
- box('Oak pegboard cap',(24.105,25.725,56.137,56.311,31.056,31.119),.022,3,4)
- def tube(n,points,rs,k):
-  rows=[]
-  for i,p in enumerate(points):
-   t=(points[min(i+1,len(points)-1)]-points[max(i-1,0)]).normalized()
-   a=Vector((1,0,0));b=t.cross(a).normalized()
-   rows.append([tuple(p+r*(cos(j*pi/6)*a+sin(j*pi/6)*b)) for j in range(12) for r in [rs[i]]])
-  rings(n,rows,[k]*len(rows),[k,k],False)
- for i,x in enumerate((24.343,24.716,25.113,25.491)):
-  tube('Curved double-radius bronze peg '+str(i+1),[Vector((x,y,z)) for y,z in [(56.208,30.962),(56.161,30.962),(56.098,30.952),(56.016,30.923),(55.970,30.937),(55.948,30.985),(55.951,31.012)]],[.052,.039,.018,.018,.020,.021,.011],5)
- # Layered, sewn wool shells: irregular hems and compressed folds at hanging points.
- for i,(x,H,W) in enumerate(((24.716,1.050,.284),(25.491,.890,.254))):
-  m=38;n=30
-  def p(u,t,ds):
-   spread=.049+(W-.049)*(sin(t*pi/2)**.78)
-   rnd=sin(u*8.5+i*.62)*.018*t+sin(u*4.2+i)*.014*t
-   X=x+spread*u+(sin(3.1*t+i)*.018*t)+rnd
-   Y=55.977+.090*sin(t*pi*.61)+.049*sin(13.4*u+i+.52*t)*(sin(t*pi*.93)**.48)+.016*cos(31*u-1.4*t)*t+.017*u*u+ds
-   Z=30.926-H*t+.078*t**6*abs(u)**1.5+.030*t**3*sin(9*u+i)+.024*(1-t)**2*cos(2.1*u)
-   return X,Y,Z
-  V=[p(-1+2*j/m,k/n,d) for d in (-.009,.009) for k in range(n+1) for j in range(m+1)]
-  I=(m+1)*(n+1);F=[];K=[]
-  for s in (0,1):
-   for k in range(n):
-    for j in range(m):
-     a=s*I+k*(m+1)+j;b=a+m+1;F.append((a,a+1,b+1,b))
-     K.append(11 if s else (10 if j in (0,m-1) or k in (n-2,) else 6+2*i+(cos((j/m*2-1)*13.4+i+.52*k/n)>.38)))
-  edge=[j for j in range(m)]+[k*(m+1)+m for k in range(n)]+[n*(m+1)+j for j in range(m,0,-1)]+[k*(m+1) for k in range(n,0,-1)]
-  for j,a in enumerate(edge):
-   b=edge[(j+1)%len(edge)];F.append((a,b,b+I,a+I));K.append(10)
-  mesh(('Indigo','Madder')[i]+' folded wool cloak with woven edge',[V,F,K])
+    k=(j+1)%N;F.append((i*N+j,i*N+k,(i+1)*N+k,(i+1)*N+j));K.append(color(i,j))
+  F.extend((tuple(reversed(range(N))),tuple(range((L-1)*N,L*N))));K.extend((1,1))
+  mesh(n,V,F,K)
+ # Two continuous bearing walls. Cross sections taper and shift against the old sediment.
+ for s,l in ((-1,'west'),(1,'east')):
+  V=[]
+  for js in range((len(Y)-1)*5+1):
+   k0=min(len(Y)-2,js//5);f=js/5-k0;j=k0+f
+   y=Y[k0]*(1-f)+Y[k0+1]*f
+   def mix(vals):return vals[k0]*(1-f)+vals[k0+1]*f
+   Cx=X+s*(1.87+.36*cos(j*pi/9))+.11*sin(j*.95+.64*s)
+   w=mix((.62,.90,1.09,1.20,1.08,.95,.74,.28))*(.81 if s>0 else 1.02)
+   H=mix((.51,.88,1.12,1.48,1.93,2.17,1.34,.40))*(1 if s>0 else 1.03)
+   pts=((-1.02,-.22),(-1.15,.09),(-.76,.42),(-.47,.73),(.02,1.01),(.46,.88),(.71,.51),(1.05,.15),(.93,-.24))
+   a=[]
+   for k,(f,t) in enumerate(pts):
+    x=Cx+w*f;yy=y+.091*sin(k*.7+j*.95+s)*sin(j*pi/7);z=g(x,yy)+(H*t if t>0 else -.62+H*t)+.068*sin(k*1.31+j*.97)*(t>.15)
+    a.append((x,yy,z))
+   V.append(a)
+  rows(l+' buried folded bearing tongue',V,lambda i,j:4 if j in (3,5) and (i+(s>0))%5==2 else 5 if j==2 and i in (3,5) else [1,0,1,2,7,1,3,0,3][j])
+ # Offset broad crown and slimmer upper fracture sheet, leaving the low eye underneath.
+ for top in (False,True):
+  V=[]
+  for j,y in enumerate((167.72,168.02,168.37,168.70,169.12,169.52,169.69)):
+   if top:y+=.036*sin(j+.44)
+   w=(1.52,1.91,2.06,2.20,2.33,2.13,1.72)[j]*(.84 if top else 1.0)
+   cx=X+.12*sin(j*1.57)-(.21 if top else .0);a=[]
+   for k,(f,u) in enumerate(((-1,.14),(-.79,.03),(-.33,-.08),(.30,-.13),(.81,.01),(1,.28),(.73,.76),(.20,.96),(-.28,.94),(-.70,.78),(-.96,.55))):
+    x=cx+w*f; yy=y+.074*cos(.73*k+.42*j)
+    h=1.23+.091*sin(j*.67+k*.39)
+    if abs(f)>.68:h-=.25*(abs(f)-.68)/.32
+    H=(.55+.16*sin(j*.41+.42)) if not top else (.40+.09*cos(j*.65))
+    # Protection is measured against the actual terrain below the roof, not an assumed plane.
+    z=g(x,yy)+h+u*H+(.58 if top else 0)
+    a.append((x,yy,z))
+   V.append(a)
+  rows('Fractured thin upper slate plate' if top else 'Overhanging north-facing slate lintel',V,lambda i,j:4 if j in (6,8) and i in (1,2,5) else 5 if j in (5,10) and i%3==1 else [0,0,3,1,0,1,7,2,2,1,1][j])
+ # Small wedge fragments stop well outside the central sightline.
+ for j,(x,y,w,l,h) in enumerate(((-157.78,168.36,.62,.78,.45),(-158.21,169.44,.54,.69,.35),(-157.46,169.80,.49,.50,.32),(-151.37,168.81,.63,.68,.47),(-151.36,169.93,.52,.47,.43),(-152.30,170.30,.49,.40,.35),(-158.20,167.32,.46,.67,.29),(-150.83,167.93,.51,.60,.40))):
+  # Compact shards follow one terrain panel; never span a cliff-face height jump.
+  done=False
+  for dy in (0,-.22,-.44,-.66,-.88,-1.10):
+   for k in (1,.85,.70,.57,.46,.34,.25):
+    z=[g(x+px*w*k,y+dy+py*l*k) for px,py in [(0,0),(1.1,0),(-1.1,0),(0,1.1),(0,-1.1),(.8,.8),(-.8,.8),(.8,-.8),(-.8,-.8)]]
+    if max(z)-min(z)<.75:
+     w*=k;l*=k;y+=dy;done=True;break
+   if done:break
+  assert done,(j,x,y)
+  V=[];rng=Random(539+j);N=7
+  zz=[(cos(k*2*pi/N)*rng.uniform(.82,1.11),sin(k*2*pi/N)*rng.uniform(.82,1.11)) for k in range(N)]
+  for z,L in ((-.16,.91),(.063,1.0),(h,.62)):
+   a=[]
+   for k,(u,v) in enumerate(zz):
+    DX=x+u*w*L-.04*(z>.1);D=y+v*l*L
+    a.append((DX,D,g(DX,D)+z+(h*.21*sin(k+j) if z>.1 else 0)))
+   V.append(a)
+  rows(f'Embedded angular shoulder fragment {j+1:02d}',V,lambda i,k:(4 if k==j%N else (2 if i else 1)))
 def qa():
- obs=sorted((o for o in S.objects if o.name.startswith(P)),key=lambda o:o.name);assert len(obs)==19,len(obs)
+ obs=sorted((o for o in S.objects if o.name.startswith(P)),key=lambda o:o.name);assert len(obs)==12,len(obs)
  for o in obs:
-  bm=bmesh.new();bm.from_mesh(o.data);assert bm.calc_volume(signed=True)>1e-6 and all(e.is_manifold and e.is_contiguous for e in bm.edges),o.name;bm.free()
- N=bvh(obs,R);walls=bed=aisle=hooks=shelf=existing=0
- for x in (24.18,24.26,24.55,24.85,25.15,25.41,25.62):
-  for z in (29.335,29.485,29.66,29.84,30.17,30.59,30.78,30.843,31.021):
-   a=E((x,55.75,z),(0,1,0),.615)
-   assert a and 'crosshall wall pier' in a[1] and abs(a[0][1]-56.3)<.013,(x,z,a);walls+=1
-   b=N((x,55.75,z),(0,1,0),.615)
-   assert b,(x,z)
-  for y in (55.847,55.915,56.013,56.091,56.176,56.226):
-   a=E((x,y,29.24),(0,0,-1),.33);b=N((x,y,28.963),(0,0,1),.066)
-   assert a and abs(a[0][2]-29)<.01 and b and b[0][2]<29,(x,y,a,b);bed+=1
- for x in (24.343,24.716,25.113,25.491):
-  b=N((x,55.836,30.949),(0,1,0),.24);assert b and ('bronze peg' in b[1] or 'wool cloak' in b[1]),(x,b);hooks+=1
- for i in range(5):
-  for x in (24.24,24.45,24.7,24.97,25.26,25.51):
-   y=55.925+i*.062
-   b=N((x,y,29.262),(0,0,-1),.27)
-   assert b and 'grate slat' in b[1],(x,y,b);shelf+=1
- for i in range(43):
-  x=23.98+i*.043
-  for y in (54.64,54.85,55.06,55.27,55.48,55.65,55.72):
-   assert not N((x,y,31.36),(0,0,-1),2.43),(x,y)
-   aisle+=1
- for x in (23.98,25.80):
-  for z in (29.1,29.4,29.75,30.13,30.58,30.99,31.245):
-   assert not N((x,55.46,z),(0,1,0),.82);existing+=1
- return dict(stage='S538',closed_mesh_parts=len(obs),new_bearing_contacts=bed,existing_wall_checks=walls,hook_probes=hooks,open_grate_surface_probes=shelf,unobstructed_aisle_probes=aisle,outer_bay_exclusion_probes=existing,old_mesh_digest=digest())
+  if 'shoulder fragment' in o.name:
+   zs=[v.co.z for v in o.data.vertices];assert max(zs)-min(zs)<1.43,(o.name,min(zs),max(zs))
+  bm=bmesh.new();bm.from_mesh(o.data);assert bm.calc_volume(signed=True)>.003 and all(e.is_manifold and e.is_contiguous for e in bm.edges),o.name;bm.free()
+ def tri(o):
+  d=o.data;d.calc_loop_triangles()
+  return BVHTree.FromPolygons([v.co for v in d.vertices],[tuple(t.vertices) for t in d.loop_triangles],all_triangles=True)
+ crown=tri(next(o for o in obs if 'lintel' in o.name))
+ for o in obs:
+  if 'bearing tongue' in o.name or 'upper fracture plate' in o.name:
+   assert crown.overlap(tri(o)),('No seated crown joint',o.name)
+ N=bvh(obs,R);B=bvh([o for o in obs if 'bearing tongue' in o.name],R);eye=0;clear=0;bearing=0;legacy=0;minimum=5
+ for j in range(13):
+  y=168.04+.109*j
+  for i in range(13):
+   x=X-.59+i*.098;z=g(x,y);a=cast(N,(x,y,z+.077),(0,0,1),2.8)
+   assert a and 'lintel' in a[1] and a[0][2]-z>.86,(x,y,z,a)
+   minimum=min(minimum,a[0][2]-z);eye+=1
+ for s in (-1,1):
+  for j in range(21):
+   y=166.75+j*.137; seen=0
+   for d in (1.34,1.47,1.60,1.73,1.86,1.99,2.12,2.25,2.38,2.51,2.64,2.77):
+    x=X+s*d;z=g(x,y);a=cast(B,(x,y,z-2.20),(0,0,1),2.12)
+    if a and 'bearing tongue' in a[1]:seen+=1;bearing+=1
+   assert seen>=2,(s,y,seen)
+ for y in (165.44,165.61,165.81,170.96,171.11):
+  for i in range(55):
+   x=-159.2+.165*i
+   assert not cast(N,(x,y,29.65),(0,0,-1),21.13),(x,y);clear+=1
+ for j in range(26):
+  y=166.11+j*.169
+  for i in range(33):
+   x=-158.76+i*.260;q=cast(G,(x,y,29.7),(0,0,-1),21.1);z=q[0][2] if q else 8.5
+   alt=min(29.7,z+3.1) if q else 29.7
+   old=cast(E,(x,y,alt),(0,0,-1),alt-z+.08)
+   assert not old,(x,y,old);legacy+=1
+ return dict(stage='S539',closed_mesh_parts=len(obs),seated_crown_contacts=3,bearing_tongue_probes=bearing,roof_over_open_eye_probes=eye,min_sampled_eye_height_m=round(minimum,4),unchanged_outside_strips=clear,prior_feature_exclusion_probes=legacy,old_mesh_digest=digest())
 h=digest()
 if not verify:build();bpy.context.view_layer.update()
 q=qa();assert q['old_mesh_digest']==h
 if not verify:
- S['S538 Guest crosshall wet-cloak station']='Four bronze pegs, two wool cloaks, shallow shellstone drip tray and removable oak grate beside the waiting bay. Guest and wash doors stay clear; this is static geometry.'
+ S['S539 Northern bluff folded rock shelter']='Two buried slate supports carry a low cracked crown west of the lee shore spur, retaining terrain below and leaving an open eye. This is static scenery.'
  bpy.context.preferences.filepaths.save_version=0
  bpy.ops.wm.save_as_mainfile(filepath=str(out),compress=True)
 out.with_suffix('.json').write_text(json.dumps(q,indent=2)+'\n')

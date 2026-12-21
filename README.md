@@ -1,5 +1,5 @@
-# S538 • Wet-cloak bay beside the guest crosshall
+# S539 • Folded slate shelter on the north bluff
 
-Four bronze hooks, two modeled wool cloaks and a chestnut boot grate make a dry transition beside the original waiting seat. The slate-blue wall shield and shallow shellstone drip receptacle take their colors from the adjacent canopied bay. The cloaks have fully modeled folds, finished hems and different silhouettes. The neighboring guest and wash doors and the central floor remain untouched.
+Two irregular bedded slate tongues support a low, split crown above the sea-facing turn. Pale quartz and oxide seams catch the broken edges. The small wind-shadow opening under the overhang remains visibly clear; older runoff clefts, slump debris and the lee shore spur are retained. Seated angular shoulder fragments blend the rock back into the original bluff.
 
-This is static décor and architecture. There is no water flow or cloth simulation. The paired cutaway checks the original wall, footing, hook reach, visible grate, door-adjacent exclusion and clear corridor strip without altering the saved castle.
+The opening is modeled terrain, not a navigational clearance guarantee, climbing route, or structural assessment. Matched Workbench views isolate the bluff and shore. Checks cover mesh closure, sampled earth contact, low opening clearance, older feature exclusion and untouched approaches.
