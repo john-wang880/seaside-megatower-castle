@@ -1,9 +1,9 @@
-"""S520 south backshore wind shoulders."""
+"""S521 east rain court north arch."""
 import bpy,bmesh,sys,math,array,struct,hashlib,json
 from pathlib import Path
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-S=bpy.context.scene;P='S520 | '
+S=bpy.context.scene;P='S521 | '
 
 def digest():
  h=hashlib.sha256()
@@ -35,114 +35,113 @@ def bvh(objs,bounds):
   return (tuple(round(v,6) for v in q),n[i]) if q else None
  return hit
 from math import sin,cos,pi
-from random import Random
 out=Path(sys.argv[sys.argv.index('--')+1]);verify='verify' in sys.argv
-R=((-129.1,-115.62),(-171.15,-166.45),(3.35,8.0))
+R=((78.8,82.7),(37.85,40.15),(28.65,31.68));X=80.74;Z=30.425
 old=[o for o in S.objects if not o.name.startswith(P)]
-terrain=('V002 | western headland',)
-G=bvh([o for o in old if o.name.startswith(terrain)],R)
-E=bvh([o for o in old if not o.name.startswith(terrain+('Open sea |','Broken coastal surf','Distant ocean to the horizon'))],R)
-D=[
- ('West shell-grit wind shoulder',-128.36,-123.47,-168.64,-168.74,1.56,.69,.82),
- ('East shell-grit wind shoulder',-122.46,-118.45,-168.83,-169.16,1.55,.91,2.16)]
-def ground(x,y):
- q=G((x,y,7.9),(0,0,-1),4.55);assert q,(x,y)
- return q[0][2]
-def smooth(a,b,x):
- q=max(0,min(1,(x-a)/(b-a)));return q*q*(3-2*q)
-def geom(d,t,u):
- name,a,b,c,e,w,H,p=d
- env=max(0,sin(pi*t))**.66
- x=a+(b-a)*t+.13*env*u*sin(pi*t+p)
- m=c+(e-c)*t+.146*sin(4.4*t+p)+.13*sin(12.2*t+p)*env
- w2=w*(.57+.43*env)*(1+.095*sin(10.7*t+p)+.06*cos(22*t+p))
- y=m+w2*u;g=ground(x,y)
- rim=.70+.30*smooth(-.86,-.28,u)
- lift=H*env*(1-u*u)**1.19*rim*(.84+.108*cos(8.4*t+p)+.052*sin(18*t+p+u))
- z=g+lift-.044*(1-env)-.070*abs(u)**7
- return x,y,z,g
-def tuft_origins():
- for i,d in enumerate(D):
-  rng=Random(520860+i)
-  for j in range(10):
-   t=.11+.077*j+rng.uniform(-.023,.027)
-   u=rng.uniform(-.17,.02) if j%4==2 else rng.uniform(.19,.56)
-   x,y,z,g=geom(d,t,u)
-   yield i,j,x,y,z,rng.uniform(.27,.51)
+paving=bvh([o for o in old if o.name.startswith('S180 | Continuous ashlar court')],R)
+piers=bvh([o for o in old if o.name.startswith('S180 | Pier 5-') and 'full carved' in o.name],R)
+old_scene=bvh(old,R)
+# A two-stage edge roll on the ashlar: the stone face, not an overlaid painted line.
+profile=[(0,38.554),(1,38.554),(1,38.815),(.90,38.870),(.77,38.887),(.20,38.887),(.08,38.865),(0,38.812)]
+pal=[
+ ('Light shell-lime',(.620,.532,.394),.88),('Warm saltstone',(.546,.463,.342),.87),
+ ('Pale cream freestone',(.680,.588,.432),.89),('Weathered ochre shell beds',(.585,.498,.347),.89),
+ ('Blue-grey sandstone roll',(.285,.347,.374),.88),('Deep tide-blue edge',(.157,.260,.299),.85),
+ ('Pale keystone face',(.763,.669,.476),.87)]
 def build():
- C=bpy.data.collections.new(P+'South backshore | wind-grit shoulders');S.collection.children.link(C);M=[]
- for n,c,r in [('Damp shadowed sand',(.394,.363,.283),.94),('Shell-grit sheltered cap',(.546,.516,.383),.89),('Pale flint and shell streak',(.632,.588,.427),.87),('Sedge anchoring turf',(.359,.419,.236),.95),('Olive bent dune grass',(.343,.445,.179),.85),('Muted lime blade',(.468,.529,.265),.83),('Faded russet blade',(.503,.427,.227),.88)]:
-  m=bpy.data.materials.new(P+n);m.diffuse_color=(*c,1);m.use_nodes=True;p=m.node_tree.nodes.get('Principled BSDF');p.inputs['Base Color'].default_value=(*c,1);p.inputs['Roughness'].default_value=r;M.append(m)
- def mesh(n,V,F,K):
-  name=P+n;me=bpy.data.meshes.new(name);me.from_pydata(V,[],F);me.update();assert not me.validate()
-  for m in M:me.materials.append(m)
-  for p,k in zip(me.polygons,K):p.material_index=k
-  bm=bmesh.new();bm.from_mesh(me);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(me);bm.free()
-  C.objects.link(bpy.data.objects.new(name,me))
- for d in D:
-  N=88;Q=30;V=[];F=[];K=[]
-  for lower in (0,1):
-   for i in range(N+1):
-    for j in range(Q+1):
-     x,y,z,g=geom(d,i/N,-1+2*j/Q);V.append((x,y,g-.245 if lower else z))
-  L=(N+1)*(Q+1)
-  def face(a,k):F.append(tuple(a));K.append(k)
-  for i in range(N):
-   for j in range(Q):
-    a=i*(Q+1)+j;b=a+Q+1;t=(i+.5)/N;u=-1+2*(j+.5)/Q
-    w=u+.10*sin(19*t+d[-1])+.061*cos(39*t+d[-1])
-    k=0 if w<-.61 else 2 if -.49<w<-.34 and i%19<16 else 3 if w>.29 or (.07<w<.28 and i%24 in (2,3,4,5)) else 1
-    face((a,b,b+1,a+1),k);face((a+L,a+1+L,b+1+L,b+L),0)
-  per=list(range(Q+1))+[i*(Q+1)+Q for i in range(1,N+1)]+[N*(Q+1)+j for j in range(Q-1,-1,-1)]+[i*(Q+1) for i in range(N-1,0,-1)]
-  for a,b in zip(per,per[1:]+per[:1]):face((a,b,b+L,a+L),0)
-  mesh(d[0],V,F,K)
- for i in range(2):
-  V=[];F=[];K=[];rng=Random(52091+i)
-  for ii,j,x,y,z,H in tuft_origins():
-   if i!=ii:continue
-   for k in range(13):
-    a=k*2.399963+rng.uniform(-.23,.23);dx,dy=cos(a),sin(a)
-    h=H*rng.uniform(.63,1.06);l=h*rng.uniform(.29,.88);r=rng.uniform(.008,.016);n=len(V);L=8
-    for t in (q/(L-1) for q in range(L)):
-     e=r*(.07+.93*(1-t)**.73);B=(x+.046*dx+(l*dx+.22*h)*t**1.47,y+.044*dy+l*dy*t**1.47,z-.036+h*(t-.06*t**3))
-     for v in range(4):
-      q=2*pi*v/4
-      V.append((B[0]-dy*e*cos(q)+dx*.2*e*sin(q),B[1]+dx*e*cos(q)+dy*.2*e*sin(q),B[2]+.21*e*sin(q)))
-    c=(4,5,4,6)[(k+j)%4]
-    F.append(tuple(n+a for a in range(4)));K.append(4)
-    for q in range(L-1):
-     for v in range(4):
-      a=n+4*q+v;b=n+4*q+(v+1)%4;F.append((a,b,b+4,a+4));K.append(c if q>0 else 4)
-    F.append(tuple(n+4*(L-1)+a for a in range(4)));K.append(c)
-  mesh(('West' if i==0 else 'East')+' clustered salt-bent sedges',V,F,K)
+ C=bpy.data.collections.new(P+'East rain court | north shellstone arch');S.collection.children.link(C);M=[]
+ for name,c,rough in pal:
+  m=bpy.data.materials.new(P+name);m.diffuse_color=(*c,1);m.use_nodes=True
+  bs=m.node_tree.nodes.get('Principled BSDF');bs.inputs['Base Color'].default_value=(*c,1);bs.inputs['Roughness'].default_value=rough;M.append(m)
+ def sweep(name,rings,colors,ends):
+  N=len(rings[0]);V=sum(rings,[]);L=len(rings);F=[tuple(reversed(range(N)))];K=[ends]
+  for i in range(L-1):
+   for j in range(N):
+    a=i*N+j;b=i*N+(j+1)%N;F.append((a,b,b+N,a+N));K.append(colors[j])
+  F.append(tuple(range((L-1)*N,L*N)));K.append(ends)
+  m=bpy.data.meshes.new(P+name);m.from_pydata(V,[],F)
+  for s in M:m.materials.append(s)
+  for f,k in zip(m.polygons,K):f.material_index=k
+  bm=bmesh.new();bm.from_mesh(m);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(m);bm.free()
+  o=bpy.data.objects.new(P+name,m);C.objects.link(o)
+ for i in range(17):
+  a=i*pi/17+.0024;b=(i+1)*pi/17-.0024
+  def ring(t):
+   c,s=cos(t),sin(t);p=[]
+   for u,y in profile:
+    dx=1.448+.347*u;dz=.927+(.207 if i==8 else .193)*u
+    p.append((X+dx*c,y+(.014 if i==8 else 0),Z+dz*s))
+   return p
+  k=[1,0,2,3,0,2,1,3,6,3,1,2,0,3,2,0,1][i]
+  sweep('Dressed elliptic voussoir %02d'%(i+1),[ring(a+(b-a)*j/7) for j in range(8)],[k,k,k,4,k,4,5,2],k)
+ for i,side in [(-1,'West'),(1,'East')]:
+  jx=X+i*1.626
+  for j,(z0,z1,w0,w1,ya,yb) in enumerate([(28.789,28.987,.468,.411,38.538,38.981),(28.985,29.236,.374,.368,38.551,38.895),
+                      (29.240,29.575,.368,.364,38.553,38.878),(29.580,29.902,.365,.355,38.551,38.875),
+                      (29.907,30.237,.356,.351,38.551,38.876),(30.241,30.430,.365,.375,38.552,38.882)]):
+   def rr(z,w):
+    a,b=jx-w/2,jx+w/2;t=.027
+    return [(a+t,ya,z),(b-t,ya,z),(b,ya+t,z),(b,yb-t,z),(b-t,yb,z),(a+t,yb,z),(a,yb-t,z),(a,ya+t,z)]
+   k=3 if j in (0,3) else (2 if j in (2,5) else 0)
+   rings=[rr(z0,w0-.028),rr(z0+.015,w0),rr(z1-.015,w1),rr(z1,w1-.028)]
+   sweep(side+' dressed return course %d'%(j+1),rings,[k,k,k,4 if j in (0,5) else k,k,k,k,k],k)
 def qa():
- obs=[o for o in S.objects if o.name.startswith(P)];assert len(obs)==4,len(obs)
- H=bvh(obs,R);soil=bvh([o for o in obs if 'wind shoulder' in o.name],R)
- probes=edges=gap=roots=0;peaks=[]
+ obs=[o for o in S.objects if o.name.startswith(P)];assert len(obs)==29
  for o in obs:
-  bm=bmesh.new();bm.from_mesh(o.data);assert all(e.is_manifold and e.is_contiguous and e.calc_length()>1e-7 for e in bm.edges) and bm.calc_volume(signed=True)>1e-7,o.name;bm.free()
- for d in D:
-  peak=0
-  for i in range(1,57):
-   for j in range(23):
-    u=j/11-1;x,y,z,g=geom(d,i/57,u)
-    q=E((x,y,7.9),(0,0,-1),4.55);assert not q or q[0][2]<g-.029,(d[0],i,j,x,y,z,g,q)
-    if j in (0,22):assert -.122<z-g<-.060;edges+=1
-    probes+=1;peak=max(peak,z-g)
-  assert .4<peak<.90,(d,peak);peaks.append(round(peak,3))
- for i in range(12):
-  x=-123.33+i*.069
-  for j in range(28):
-   y=-170.71+j*.132
-   assert not H((x,y,7.9),(0,0,-1),4.54),(x,y);gap+=1
- for i,j,x,y,z,h in tuft_origins():
-  q=soil((x,y,z+.25),(0,0,-1),.50)
-  assert q and abs(q[0][2]-z)<.015,(i,j,x,y,z,q);roots+=1
- return dict(stage='S520',closed_geometry_batches=len(obs),bedded_wind_shoulders=2,rooted_sedge_clusters=roots,older_geometry_clearance_probes=probes,buried_margin_samples=edges,retained_runoff_gap_rays=gap,wind_shoulder_relief_m=peaks,old_mesh_digest=digest())
+  bm=bmesh.new();bm.from_mesh(o.data);assert all(e.is_manifold and e.is_contiguous for e in bm.edges) and bm.calc_volume(signed=True)>1e-8,o.name;bm.free()
+  assert all(78.84<v.co.x<82.64 and 38.53<v.co.y<38.99 and 28.78<v.co.z<31.564 for v in o.data.vertices),o.name
+ H=bvh(obs,R)
+ floor=seat=passage=head=side=curve=0;hd=99
+ for i in range(49):
+  x=X-1.08+i*.045
+  for j in range(24):
+   y=38.147+j*.045
+   q=paving((x,y,29.05),(0,0,-1),.24)
+   assert q and 28.815<q[0][2]<28.851,(x,y,q)
+   floor+=1
+  for j in range(42):
+   z=28.884+j*.0505
+   p=(x,38.19,z)
+   assert not H(p,(0,1,0),1.33),(p,H(p,(0,1,0),1.33))
+   assert not old_scene(p,(0,1,0),1.33),(p,old_scene(p,(0,1,0),1.33))
+   passage+=1
+  for y in (38.59,38.64,38.69,38.74,38.79,38.84):
+   q=H((x+.00079,y,29.04),(0,0,1),2.51)
+   if q:
+    hd=min(hd,q[0][2]-28.849)
+    assert q[0][2]-28.849>2.17,(x,y,q)
+    head+=1
+ for i in (-1,1):
+  jx=X+i*1.626
+  for j in range(13):
+   x=jx-.110+j*.018
+   for y in (38.61,38.65,38.69,38.73,38.77,38.81,38.85):
+    q=paving((x,y,29.00),(0,0,-1),.22)
+    r=H((x,y,28.77),(0,0,1),.06)
+    assert q and r and r[0][2]+.012<q[0][2],(x,y,q,r)
+    seat+=1
+ for i in (-1,1):
+  for j in range(24):
+   y=38.206+j*.047
+   for z in (29.04,29.66,30.31,30.95,31.34):
+    assert not H((X+i*2.0,y,z),(i,0,0),.27),(i,y,z)
+    side+=1
+ for j in range(27):
+  y=38.88+j*.042
+  xc=80.57+max(0,y-39.0)*1.37
+  for i in range(11):
+   x=xc-.252+i*.0504
+   q=paving((x,y,29.052),(0,0,-1),.24)
+   assert q and 28.819<q[0][2]<28.854,(x,y,q)
+   r=old_scene((x,y,30.91),(0,0,-1),2.02)
+   assert not r,(x,y,r)
+   curve+=1
+ assert 272<head<=294,head
+ return dict(stage='S521',arch_voussoirs=17,jamb_courses=12,walkable_width_sampled=2.16,minimum_head_clearance_m=round(hd,4),continuous_paved_floor_samples=floor,curved_paving_continuation_samples=curve,clear_northbound_passage_rays=passage,arch_intrados_clearance_samples=head,bedded_jamb_samples=seat,retained_lateral_edge_samples=side,old_mesh_digest=digest())
 d=digest()
 if not verify:build();bpy.context.view_layer.update()
-q=qa();assert q['old_mesh_digest']==d
+q=qa();assert d==q['old_mesh_digest']
 if not verify:
- S['S520 South backshore wind shoulders']='Two shell-grit mounds with salt-bent sedge groups preserve a bare runoff break between the lower slate bedding and landward shingle. Static terrain.'
+ S['S521 East rain court north arch']='A shellstone return arch over the existing paved north entrance. Static modeled passage; roof, rain drops and service routes retained.'
  bpy.context.preferences.filepaths.save_version=0;bpy.ops.wm.save_as_mainfile(filepath=str(out),compress=True)
 out.with_suffix('.json').write_text(json.dumps(q,indent=2)+'\n')

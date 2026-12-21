@@ -1,5 +1,5 @@
-# S520 · Sheltered shell-grit shoulders on the south backshore
+# S521 · North entrance of the east rain court
 
-Two low wind shoulders occupy the previously bare seam between the existing schist and older landward shingle. Pale grit marks the exposed faces; scattered, rooted sedges hold the sheltered side. The bare break between the mounds remains open, with the older shore stair beyond the work.
+A shellstone arch now frames the court's north end beneath the original oak roof. Seventeen tapered elliptic voussoirs and two small returning jambs sit in the plane of the outer pair of pillars. Blue-grey carved bands tie the ashlar to the older limestone and marine slate. The infill does not add a door or divide the original continuous walking surface.
 
-Static terrain, not a drainage or vegetation simulation. QA checks closed meshes, embedded margins, rooted clumps, older features and the retained gap. Restore with `python restore.py <exact S519 candidate.blend> <empty output directory>` and Blender 5.2.3.
+The scene retains the S180 paving and timber, S441 waiting deck, S475 gutter, S483 timber braces, S507 rain drops, and the neighboring S186 fuel store. The central 2.16 m sampled span has uninterrupted floor and verified clearance at the modeled approach. The preview is a local documentation view with unrelated scenery excluded in both frames. Static geometry only, not a building safety assessment or a gameplay navigation mesh.
