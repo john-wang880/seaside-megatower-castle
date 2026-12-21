@@ -1,5 +1,3 @@
-# S528 · Rainwash trace on the southwest slope
-
-A continuous shallow bed of damp slate fines descends along the existing bare slope south of the older wetland. Four broken gravel bars and low angular flints characterize the sides; the middle of the run stays open. The upper end does not cut into existing pools, and the lower end feathers into the original soil above the rocky shore.
-
-This is static landscape geometry, not an active stream or a drainage capacity assessment. The matched localized camera and QA document the existing fall, ground contact, open center and clearance from older vegetation and rocks.
+# S529 • Dressed service crossing at the kitchen crosshall
+Connects the existing S402 reveal and S285 jambs to the floor between kitchen/dining and crosshall. The existing north wing and kitchen floor border were unchanged; the former 8 mm change of elevation is spanned by a splayed single dressed slate threshold with tapered ends, lap joints and contrasting shell-lime edges. This is part of the walking surface, not loose furniture or a simulated cart. Nothing projects into the walking volume above the low saddle. The adjacent S153 celadon screen remains intact and still defines the kitchen entry turn.
+The source builds on exact S528. Run Blender background with `--python build.py -- candidate.blend`; use the same command with the output name and trailing `verify` on the result to recompute the QA JSON without saving a model. Matched local Workbench images use the same camera and isolate the immediate architectural context for both versions. Verify the older scene digest and measured floor, seating and crossing clearance in qa.json.

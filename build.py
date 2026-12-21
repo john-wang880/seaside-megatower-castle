@@ -1,9 +1,9 @@
-"""S528 coast geometry."""
+"""S529 crosshall threshold geometry."""
 import bpy,bmesh,sys,math,array,struct,hashlib,json
 from pathlib import Path
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-S=bpy.context.scene;P='S528 | '
+S=bpy.context.scene;P='S529 | '
 
 def digest():
  h=hashlib.sha256()
@@ -34,120 +34,95 @@ def bvh(objs,bounds):
   q,_,i,_=T.ray_cast(Vector(p),Vector(d),s)
   return (tuple(round(v,6) for v in q),n[i]) if q else None
  return hit
-from math import sin,cos,pi
-from random import Random
-args=sys.argv[sys.argv.index('--')+1:];out=Path(args[0]);verify='verify' in args
-R=((-264,-242),(-129.2,-119.9),(4,21.8))
-old=[o for o in S.objects if not o.name.startswith(P)]
-T=bvh([o for o in old if o.name.startswith('V002 | western headland')],R)
-E=bvh([o for o in old if not o.name.startswith(('V002 | western headland','Open sea |','Broken coastal surf','Distant ocean'))],R)
-N=103
-def path(t):
- return -244.02-17.64*t,-123.047-3.32*t+.38*sin(2*pi*t)+.135*sin(5*pi*t)
-def half(t):
- return (.47+.19*sin(2.2*pi*t)**2+.54*t*t)*(.54+.46*sin(pi*t)**.53)
-def top(x,y):
- g=T((x,y,21.4),(0,0,-1),17.2)
- assert g,(x,y)
- return g[0][2]
-pal=[('Wetted umber and slate fines',(.228,.238,.213),.86),('Olive bank silt',(.360,.373,.283),.93),('Warmer deposited grit',(.459,.419,.325),.93),('Struck blue slate',(.278,.348,.364),.75),('Pale old flint',(.524,.506,.431),.88),('Mossed sheltered sediment',(.291,.351,.247),.94),('Dark clay silt',(.272,.259,.209),.91)]
+args=sys.argv[sys.argv.index('--')+1:]
+out=Path(args[0]);verify='verify' in args
+R=((23.8,25.8),(52.45,54.65),(28.93,31.51))
+X=(24.057,25.543)
+Y=(53.393,53.525,53.646,53.761,53.902,54.044,54.175,54.306)
+heights=(29.00755,29.0145,29.017,29.015,29.012,29.0095,29.0062,28.99955)
+ui=(0,.009,.039,.084,.098,.198,.368,.50,.632,.802,.902,.916,.961,.991,1.)
+colors=((.263,.300,.293),(.334,.374,.364),(.289,.335,.336),(.366,.405,.381),(.53,.472,.33),(.174,.211,.210),(.49,.498,.427),(.242,.278,.275),(.392,.399,.350))
+names=('rain-dark slate','scrubbed tide slate','blue-grey slate','pale dressed slate','pale ochre inset','incised shaded seam','shell-lime side rail','edge bevel','central chevron notch')
 def build():
- C=bpy.data.collections.new(P+'Rainwash trace and graded sediment');S.collection.children.link(C)
- M=[]
- for name,color,rough in pal:
-  m=bpy.data.materials.new(P+name);m.diffuse_color=(*color,1);m.use_nodes=True
-  bs=m.node_tree.nodes.get('Principled BSDF');bs.inputs['Base Color'].default_value=(*color,1);bs.inputs['Roughness'].default_value=rough;M.append(m)
- def obj(name,V,F,K):
-  name=P+name;m=bpy.data.meshes.new(name);m.from_pydata(V,[],F)
-  for mat in M:m.materials.append(mat)
-  for f,k in zip(m.polygons,K):f.material_index=k
-  bm=bmesh.new();bm.from_mesh(m);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(m);bm.free()
-  o=bpy.data.objects.new(name,m);C.objects.link(o)
- def sweep(name,rs,kc):
-  n=len(rs[0]);V=sum(rs,[]);z=len(rs)
-  F=[tuple(reversed(range(n)))];K=[1]
-  for i in range(z-1):
-   for j in range(n):
-    a=i*n+j;b=i*n+(j+1)%n;v=(a,b,b+n,a+n)
-    ks=kc(i,j)
-    if j< n-3 and (i+j)%2:
-     F.extend(((v[0],v[1],v[2]),(v[0],v[2],v[3])));K+=list(ks)
-    else:F.append(v);K.append(ks[0])
-  F.append(tuple(range((z-1)*n,z*n)));K.append(1)
-  obj(name,V,F,K)
- rings=[]
- for i in range(N):
-  t=i/(N-1);x,y=path(t);w=half(t)*(1+.075*sin(i*.61)+.027*cos(i*2.2))
-  r=[]
-  for j,(q,h) in enumerate([(-1.00,-.081),(-.83,.058),(-.62,.119),(-.36,.080),(-.16,.060),(0,.076),(.19,.067),(.38,.093),(.62,.125),(.83,.058),(1.00,-.067),(.79,-.225),(-.78,-.214)]):
-   sy=y+w*q+.039*sin(j*1.8+i*.57)*(1-abs(q)/3);sx=x
-   if j==5:sy=y
-   r.append((sx,sy,top(sx,sy)+h+(.012*sin(i*.49+j*.69) if h>0 else 0)))
-  rings.append(r)
- def bedmat(i,j):
-  d=[1,2,2,6,0,0,6,2,5,1,1,1,1][j]
-  v=(i*73+j*37)%19
-  return d,(3 if v<2 and 1<=j<=8 else d)
- sweep('Continuous inset shingle wash with damp channel',rings,bedmat)
- for i,(a,b,s) in enumerate(((.055,.264,1),(.25,.48,-1),(.56,.77,1),(.74,.966,-1))):
-  rs=[]
-  for j in range(26):
-   t=j/25;u=a+(b-a)*t;x,y=path(u);q=.68*half(u)
-   m=.10+.90*sin(pi*t)**.66
-   sec=[(.63,-.087),(.81,.097),(1.04,.21),(1.35,.244),(1.70,.118),(2.07,-.083),(1.83,-.22),(.78,-.20)]
-   r=[]
-   for k,(r0,h) in enumerate(sec):
-    Y=y+s*(q*r0+.018*sin(j*.72+k*.53));r.append((x,Y,top(x,Y)+(h*m if h>0 else h)))
-   rs.append(r)
-  sweep(f'Graded {i+1} bank bar with irregular buried margin',rs,lambda j,k:((6,6,2,2,1,5,5,1)[k],(4 if (j+3*k)%17==0 and k<4 else (6,6,2,2,1,5,5,1)[k])))
- rng=Random(52827)
- for i in range(34):
-  t=.07+.87*(i+.25+rng.uniform(0,.5))/34;x,y=path(t);w=half(t)
-  s=1 if i%5 in (0,1,3) else -1
-  y+=s*w*rng.uniform(.63,1.06);x+=rng.uniform(-.08,.08)
-  r=rng.uniform(.09,.256);b=r*rng.uniform(.61,1.10);h=rng.uniform(.06,.22);ang=rng.uniform(0,pi)
-  v=[];n=8
-  for k,(scale,z) in enumerate(((.78,-.14),(1.0,.095),(.50,.11+h))):
-   for j in range(n):
-    t=j*pi/4;u=cos(t)*r*scale;v0=sin(t)*b*scale
-    X=x+u*cos(ang)-v0*sin(ang);Y=y+u*sin(ang)+v0*cos(ang)
-    v.append((X,Y,top(X,Y)+z+.009*sin(j+k)))
-  f=[tuple(reversed(range(n)))]+[(k+j,k+(j+1)%n,k+n+(j+1)%n,k+n+j) for k in (0,n) for j in range(n)]+[tuple(range(2*n,3*n))]
-  j=(3,4,3,6,2)[i%5];obj(f'Bedded flank flint {i+1:02d}',v,f,[j]*len(f))
+ c=bpy.data.collections.new(P+'Crosshall working threshold');S.collection.children.link(c)
+ mats=[]
+ for n,col in zip(names,colors):
+  m=bpy.data.materials.new(P+n);m.diffuse_color=(*col,1);m.roughness=.86;m.use_nodes=True
+  bs=m.node_tree.nodes.get('Principled BSDF')
+  if bs:bs.inputs['Base Color'].default_value=(*col,1);bs.inputs['Roughness'].default_value=.86
+  mats.append(m)
+ v=[]; f=[];mi=[]
+ def fs(a,b,c,d,m):
+  f.append((a,b,c,d));mi.append(m)
+ # Lapped, tapered bed. One connected slab mesh with a seven-course worked surface.
+ ys=[]
+ for j in range(len(Y)-1):
+  dy=Y[j+1]-Y[j]
+  for u in (0,.018,.975):
+   ys.append((Y[j]+u*dy,heights[j]+u*(heights[j+1]-heights[j]),j,u))
+ ys.append((Y[-1],heights[-1],6,1.))
+ ni=len(ui);nj=len(ys);N=ni*nj
+ for k in range(2):
+  for j,(y,z,course,u) in enumerate(ys):
+   for i,t in enumerate(ui):
+    # Long converging side strips and limited end-grain waviness are cut into the surface, not raised.
+    zz=z-(.0024 if i in (0,ni-1) else 0)-(.0007 if u==0 and j not in (0,nj-1) else 0)
+    v.append((X[0]+t*(X[1]-X[0]),y+(.028*(1-abs(2*t-1)) if j not in (0,nj-1) else 0),zz if k==0 else 28.964))
+ for j in range(nj-1):
+  cr=ys[j][2]
+  for i in range(ni-1):
+   a=j*ni+i;b=a+1;c0=b+ni;d=a+ni
+   if i in (0,ni-2):m=7
+   elif i in (1,ni-3):m=6
+   elif i in (3,ni-5):m=4 if 1<=cr<=5 else 0
+   elif j%3 in (0,2) and j not in (0,nj-2):m=5
+   elif i in (6,7) and cr in (2,4) and j%3==1:m=8
+   else:m=(1,3,1,2,0,2,3)[cr] if i not in (2,ni-4) else 0
+   fs(a,b,c0,d,m);fs(d+N,c0+N,b+N,a+N,7)
+ for j in range(nj-1):
+  i=j*ni; q=i+ni
+  fs(i,q,q+N,i+N,7);i+=ni-1;q+=ni-1;fs(q,i,i+N,q+N,7)
+ for i in range(ni-1):
+  fs(i+1,i,i+N,i+1+N,7);n=(nj-1)*ni+i
+  fs(n,n+1,n+1+N,n+N,7)
+ mesh=bpy.data.meshes.new(P+'Fitted slab seven courses');mesh.from_pydata(v,[],f);mesh.update()
+ o=bpy.data.objects.new(P+'Splayed scrubbed-slate cart crossing',mesh);c.objects.link(o)
+ for m in mats:mesh.materials.append(m)
+ for poly,i in zip(mesh.polygons,mi):poly.material_index=i
+ o['Use']='Static dressed surface over the existing 8 mm floor-level break. No cart or rolling simulation.'
 def qa():
- obs=[o for o in S.objects if o.name.startswith(P)];assert len(obs)==39
- buried=feat=0;clashes=[]
- for o in obs:
-  bm=bmesh.new();bm.from_mesh(o.data)
-  assert all(e.is_manifold and e.is_contiguous for e in bm.edges) and bm.calc_volume(signed=True)>0,o.name;bm.free()
-  for v in o.data.vertices:
-   x,y,z=v.co;h=z-top(x,y)
-   if h<-.04:buried+=1
-   if h>.036:
-    q=E((x,y,z+.19),(0,0,-1),h+.189)
-    if q and q[0][2]>z-h+.025:clashes.append((o.name,tuple(v.co),q))
-    feat+=1
- assert not clashes,(len(clashes),clashes[::max(1,len(clashes)//9)][:9])
- H=bvh(obs,R);current=[];exact=0;flank=0
- for i in range(82):
-  t=(i+.30)/82;x,y=path(t);g=top(x,y)
-  for j in (-.16,0,.16):
-   Y=y+j*half(t);p=H((x,Y,21.4),(0,0,-1),17.2)
-   assert p and p[1].startswith(P+'Continuous'),(i,j,p)
-   assert .020<p[0][2]-top(x,Y)<.126,(x,Y,p)
-   exact+=1
-   if j==0:current.append(p[0][2])
-  for j in (-2.0,-1.8,1.8,2.0):
-   Y=y+j*half(t);assert not H((x,Y,21.4),(0,0,-1),17.2),(x,Y,j)
-   flank+=1
- falls=[a-b for a,b in zip(current,current[1:])]
- assert min(falls)>.006 and current[0]-current[-1]>5.4,(min(falls),current[0]-current[-1])
- return dict(stage='S528',closed_terrain_meshes=len(obs),buried_vertices=buried,prior_feature_clearance_probes=feat,clear_damped_bed_probes=exact,unblocked_fringe_probes=flank,minimum_sample_fall_m=round(min(falls),4),net_sample_fall_m=round(current[0]-current[-1],4),old_mesh_digest=digest())
+ obs=[o for o in S.objects if o.name.startswith(P)];assert len(obs)==1
+ o=obs[0];bm=bmesh.new();bm.from_mesh(o.data)
+ assert all(e.is_manifold and e.is_contiguous for e in bm.edges) and bm.calc_volume(signed=True)>.02
+ bm.free()
+ E=bvh([o for o in S.objects if not o.name.startswith(P)],R); T=bvh(obs,R)
+ floor=0;seated=0;clear=0;lift=0
+ for i in range(27):
+  x=X[0]+(.012+.976*i/26)*(X[1]-X[0])
+  for j in range(42):
+   y=Y[0]+(.005+.99*j/41)*(Y[-1]-Y[0])
+   a=E((x,y,29.12),(0,0,-1),.18); b=T((x,y,29.12),(0,0,-1),.18)
+   assert a and b and a[1].startswith('S89 |') and abs(a[0][2]-29)<.009,(x,y,a,b)
+   h=b[0][2]-a[0][2];assert -.004<h<.019,(x,y,h)
+   lift=max(lift,h);floor+=1
+   low=T((x,y,28.95),(0,0,1),.10)
+   assert low and low[0][2]<a[0][2]-.025
+   seated+=1
+ for i in range(25):
+  x=24.076+1.448*i/24
+  for z in (29.036,29.24,29.56,30.03,30.63,31.12,31.29):
+   assert not E((x,52.53,z),(0,1,0),1.84),(x,z,E((x,52.53,z),(0,1,0),1.84))
+   assert not T((x,52.53,z),(0,1,0),1.84)
+   clear+=1
+ for x in (23.91,25.70):
+  for j in range(15):
+   y=53.40+j*.06
+   assert not T((x,y,29.8),(0,0,-1),.95)
+ return dict(stage='S529',closed_fitted_meshes=1,clear_opening_width_m=1.448,checked_headroom_m=2.29,existing_floor_contact_probes=floor,seated_underside_probes=seated,unobstructed_through_opening_probes=clear,maximum_overlay_above_old_floor_m=round(lift,5),old_mesh_digest=digest())
 d=digest()
 if not verify:build();bpy.context.view_layer.update()
-q=qa();assert d==q['old_mesh_digest']
+q=qa();assert q['old_mesh_digest']==d
 if not verify:
- S['S528 Southwest rainwash']='Fitted dry weathered runnel and gravel bars below wetland flank. Original pools, rocks and plants unchanged; no moving water simulation.'
  bpy.context.preferences.filepaths.save_version=0
  bpy.ops.wm.save_as_mainfile(filepath=str(out),compress=True)
 out.with_suffix('.json').write_text(json.dumps(q,indent=2)+'\n')
