@@ -2,7 +2,7 @@ import bpy,bmesh,sys,math,array,struct,hashlib,json
 from pathlib import Path
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-S=bpy.context.scene;P='S548 | '
+S=bpy.context.scene;P='S549 | '
 
 def digest():
  h=hashlib.sha256()
@@ -33,8 +33,7 @@ def bvh(objs,bounds):
   q,_,i,_=T.ray_cast(Vector(p),Vector(d),s)
   return (tuple(round(v,6) for v in q),n[i]) if q else None
  return hit
-from math import sin,cos,pi,sqrt,exp as math_exp
-import random
+from math import sin,cos,pi,sqrt
 C=None;M=[]
 def mesh(n,V,F,K):
  d=bpy.data.meshes.new(P+n);d.from_pydata(V,[],F);d.update()
@@ -66,117 +65,90 @@ def curve(n,path,thick,k,segs=12,w=1.0):
 def spin(n,x,y,p,k,N=44,wrap=False):
  return loft(n,[[(x+r*cos(i*2*pi/N),y+r*sin(i*2*pi/N),z) for i in range(N)] for z,r in p],k,wrap)
 A=sys.argv[sys.argv.index('--')+1:];out=Path(A[0]);verify='verify' in A
-R=((-46.7,-38.5),(-124.8,-117.9),(2.05,5.65))
-old=[o for o in S.objects if not o.name.startswith(P)]
-terrain=[o for o in old if o.name.startswith('V002 |')]
-T=bvh(terrain,R); O=bvh([o for o in old if o not in terrain],R)
-def ground(x,y):
- q=T((x,y,5.6),(0,0,-1),3.6)
- assert q,(x,y)
- return q[0][2]
-def center(j,t):
- return -43.65+j*.82+.28*sin(pi*t)+.110*t, -123.94+(3.17-.28*j)*t+j*.23
-def rib(j,t):
- return (.10+(.27-.045*j)*sin(pi*t)**.83)*(1+.16*sin(7*pi*t+j))*(1-.24*j*math_exp(-((t-.52)/.12)**2))
-def surface(x,y,j,t):
- u,v=center(j,t);d=abs(x-u)/rib(j,t)
- return ground(x,y)+(.023+.085*sin(pi*t)**.87)*max(.025,1-d*d)
-def band(j):
- V=[];F=[];K=[];N=31;L=11
- for side in (0,1):
-  for i in range(N):
-   t=i/(N-1);x,y=center(j,t)
-   for k in range(L):
-    w=(k-5)/5;u=x+w*rib(j,t)
-    z=ground(u,y)-.061 if side==0 else surface(u,y,j,t)+.006*sin(i*.76+k*.93)
-    V.append((u,y,z))
- for side in (0,1):
-  off=side*N*L
-  for i in range(N-1):
-   for k in range(L-1):
-    b=off+i*L+k;F.append((b,b+1,b+L+1,b+L));K.append(5 if side==0 else (0 if k in (0,9) or sin(i*.49+k*.39+j)+.42*sin(i*.81-k*.87) < .49 else 1))
- a=N*L
- for i in range(N-1):
-  for k in (0,L-1):
-   b=i*L+k;F.append((b,b+L,b+L+a,b+a));K.append(0)
- for i in (0,N-1):
-  for k in range(L-1):
-   b=i*L+k;F.append((b,b+1,b+1+a,b+a));K.append(0)
- return mesh(f'Banked shell-grit crest {j+1}',V,F,K)
-def pebble(i,x,y,z,a,b,k,phase):
- pts=[(.91,-.42),(1,.24),(.52,.9),(-.43,1),(-.91,.45),(-.85,-.63),(.18,-.95)]
- rows=[]
- for h,s,u in ((-.038,.82,0),(.009,1.,0),(.049,.86,.009),(.069,.53,-.004)):
-  rows.append([(x+u+s*(a*p*cos(phase)-b*q*sin(phase)),y+s*(a*p*sin(phase)+b*q*cos(phase)),z+h+.006*cos(ii*2.3)) for ii,(p,q) in enumerate(pts)])
- return loft(f'Rounded slate and shell shingle {i+1:02d}',rows,[k,k,1 if k==2 and i%3==0 else k,k])
-def shell(i,x,y,z,a,b,angle):
- # Inner and outer caps share a closed lip; upper cap is an actual hollow depression.
- rings=[];N=38
- for r,zz in ((.035,-.022),(.18,-.029),(.46,-.019),(.78,-.005),(1,.024),(1,.037),(.80,.022),(.50,.012),(.18,.004),(.042,.005)):
-  row=[]
-  for j in range(N):
-   t=j*2*pi/N;wr=r*(1+.075*cos(11*t)+.044*sin(3*t))
-   u=a*wr*cos(t)*(1+.23*sin(t));v=b*wr*sin(t)
-   row.append((x+u*cos(angle)-v*sin(angle),y+u*sin(angle)+v*cos(angle),z+zz+.012*r*sin(t)+.006*cos(11*t)*r))
-  rings.append(row)
- return loft(f'Open pale shell valve {i+1}',rings,[3,3,3,3,4,4,4,3,3,3])
+R=((35.0,39.1),(58.55,60.53),(45.95,48.63))
+X=37.148
+def plaque(n,x,z,sx,sz,a,b,k,phase=0):
+ Q=[(x+sx*cos(2*pi*i/40+phase),z+sz*sin(2*pi*i/40+phase)) for i in range(40)]
+ return face(n,Q,a,b,k)
+def face(n,Q,a,b,k):
+ N=len(Q);V=[(x,y,z) for y in (a,b) for x,z in Q];F=[tuple(range(N)),tuple(range(N,2*N))]+[(i,(i+1)%N,N+(i+1)%N,N+i) for i in range(N)]
+ return mesh(n,V,F,[k]*len(F))
 def build():
  global C,M
- C=bpy.data.collections.new(P+'East inlet | old storm shell-shingle lines');S.collection.children.link(C)
- for n,c,r in [('Shell-streak warm sand',(.50,.445,.317),.94),('Pale shell grit',(.554,.486,.354),.88),('Water-smoothed slate',(.207,.263,.274),.83),('Faded ivory shell',(.765,.714,.557),.82),('Pink sand shell lip',(.673,.502,.396),.77),('Buried sand',(.375,.324,.248),.94)]:
+ C=bpy.data.collections.new(P+'Tower watch room | four-watch peg board');S.collection.children.link(C)
+ for n,c,r,mx in [('Smoked oak',(.289,.190,.109),.84,0),('Polished chestnut bevel',(.459,.301,.151),.73,0),('Dulled brass',(.562,.377,.179),.44,.54),('Slate-blue inset',(.134,.262,.305),.81,.04),('Pale shell slip',(.761,.693,.508),.64,0),('Indigo linen',(.156,.232,.362),.96,0),('Dried red leather',(.374,.176,.124),.82,0),('Low green enamel',(.235,.406,.340),.52,.10)]:
   m=bpy.data.materials.new(P+n);m.diffuse_color=(*c,1);m.use_nodes=True
-  pb=m.node_tree.nodes.get('Principled BSDF');pb.inputs['Base Color'].default_value=(*c,1);pb.inputs['Roughness'].default_value=r;M.append(m)
- for j in range(2):band(j)
- rng=random.Random(548);i=0
- for j in range(2):
-  for k in range(15):
-   t=.10+.80*k/14+rng.uniform(-.021,.021)
-   x,y=center(j,t);x+=rng.uniform(-.55,.55)*rib(j,t)
-   z=surface(x,y,j,t)
-   pebble(i,x,y,z,rng.uniform(.062,.124),rng.uniform(.052,.090),[2,2,1,5,2][k%5],rng.random()*pi*2);i+=1
- for i,(j,t) in enumerate(((0,.15),(0,.38),(0,.62),(0,.82),(1,.22),(1,.48),(1,.71),(1,.88))):
-  x,y=center(j,t);x+=(-1)**i*.46*rib(j,t);y+=.077
-  z=surface(x,y,j,t+.077/(3.17-.28*j))
-  shell(i,x,y,z+.005,.103+.019*(i%3),.086+.012*(i%2),rng.random()*pi*2)
+  b=m.node_tree.nodes.get('Principled BSDF');b.inputs['Base Color'].default_value=(*c,1);b.inputs['Roughness'].default_value=r;b.inputs['Metallic'].default_value=mx;M.append(m)
+ ps=[(X-.290,46.995),(X+.290,46.995),(X+.300,47.045),(X+.300,47.519),(X+.228,47.585),(X+.136,47.623),(X,47.679),(X-.136,47.623),(X-.228,47.585),(X-.300,47.519),(X-.300,47.045)]
+ face('Oak ogee board keyed against masonry',ps,60.358,60.441,0)
+ ps2=[(X+(x-X)*.963,47.32+(z-47.32)*.952) for x,z in ps]
+ face('Raised chestnut lip field',ps2,60.342,60.366,1)
+ inn=[(X+(x-X)*.875,47.323+(z-47.32)*.869) for x,z in ps]
+ face('Recessed slate-blue center',inn,60.327,60.351,3)
+ for i,x in enumerate((X-.245,X+.245)):
+  for j,z in enumerate((47.052,47.52)):
+   plaque(f'Brass screw crown {i}.{j}',x,z,.013,.013,60.320,60.350,2)
+ for j,z in enumerate((47.099,47.314),1):
+  for i,x in enumerate((X-.121,X+.121),1):
+   name=f'{j}.{i}'
+   plaque(f'Watch station brass rim {name}',x,z+.076,.069,.048,60.314,60.337,2)
+   plaque(f'Watch station shell inset {name}',x,z+.076,.062,.041,60.308,60.321,4)
+   x0=x;h=z+.076
+   loc={ (1,1):[(-.038,-.012),(-.031,-.005),(-.020,-.005),(-.004,.021),(.015,.013),(.019,-.005),(.035,-.005),(.041,-.012)],
+       (1,2):[(-.043,-.014),(.045,-.014),(.045,-.004),(.016,-.004),(.012,.017),(-.013,.019),(-.022,-.005),(-.043,-.005)],
+       (2,1):[(-.044,-.007),(-.020,-.007),(-.018,.009),(-.001,.022),(.024,.011),(.026,-.007),(.042,-.007),(.042,-.013),(-.044,-.013)],
+       (2,2):[(-.037,.015),(-.017,.003),(.000,-.006),(.018,.004),(.038,.016),(.023,-.011),(-.006,-.018),(-.027,-.005)]}[(j,i)]
+   face(f'Inlaid watch phase {name}',[(x0+u,h+v) for u,v in loc],60.301,60.316,7 if j==2 else 3)
+   curve(f'Short brass watch peg {name}',[(x,60.338,z),(x,60.302,z),(x,60.271,z+.011),(x,60.253,z+.018)],lambda m:(.014,.015,.012,.010)[m],2,12)
+ # One marker is hung from the last station. The other slots stand visibly free.
+ x=X+.121;z=47.314
+ curve('Blue linen loop on duty marker',[(x-.011,60.279,z-.084),(x-.022,60.275,z-.019),(x,60.271,z+.015),(x+.022,60.269,z-.019),(x+.009,60.276,z-.084)],.0045,5,8)
+ face('Russet current-watch tally card',[(x-.033,z-.071),(x+.033,z-.071),(x+.033,z-.149),(x+.021,z-.163),(x-.021,z-.163),(x-.033,z-.149)],60.261,60.281,6)
+ plaque('Ivory tally lozenge',x,z-.123,.015,.022,60.255,60.267,4)
+ # Thin contrasting navette echoes the neighboring window head without covering the aperture.
+ face('Upper inlaid tidal eye',[(X-.108,47.548),(X-.058,47.524),(X,47.510),(X+.058,47.524),(X+.108,47.548),(X+.053,47.567),(X,47.579),(X-.053,47.567)],60.313,60.331,2)
+ plaque('Upper enamel pupil',X,47.548,.039,.021,60.307,60.318,7)
+def tri(o):
+ d=o.evaluated_get(bpy.context.evaluated_depsgraph_get()).data if o.modifiers else o.data;d.calc_loop_triangles()
+ return BVHTree.FromPolygons([o.matrix_world@v.co for v in d.vertices],[tuple(t.vertices) for t in d.loop_triangles],all_triangles=True)
 def qa():
  ns=[o for o in S.objects if o.name.startswith(P)]
- assert len(ns)==40,len(ns)
+ assert len(ns)==28,len(ns)
  for o in ns:
   bm=bmesh.new();bm.from_mesh(o.data)
   assert bm.calc_volume(signed=True)>1e-10 and all(e.is_manifold and e.is_contiguous for e in bm.edges),o.name
   bm.free()
- N=bvh(ns,R)
- B=bvh([o for o in ns if 'Banked' in o.name],R)
- g=0
- for j in (0,1):
-  for i in range(25):
-   t=.105+i*.032;x,y=center(j,t)
-   for u in (-.64,-.32,0,.32,.64):
-    xx=x+u*rib(j,t);z=ground(xx,y)
-    assert B((xx,y,z+.15),(0,0,-1),.15)
-    assert B((xx,y,z-.11),(0,0,1),.11)
-    assert not O((xx,y,z+.21),(0,0,-1),.275),(xx,y)
-    g+=1
- g2=0
- for o in ns:
-  if 'Banked' in o.name:continue
-  c=sum((v.co for v in o.data.vertices),Vector())/len(o.data.vertices)
-  h=B((c.x,c.y,c.z+.20),(0,0,-1),.34)
-  assert h and min(v.co.z for v in o.data.vertices)<h[0][2]<max(v.co.z for v in o.data.vertices),(o.name,h)
-  g2+=1
+ tt={o.name[len(P):]:tri(o) for o in ns}
+ w=bpy.data.objects['S91 | north pier lining.002'];wall=tri(w)
+ a=tt['Oak ogee board keyed against masonry'];b=tt['Raised chestnut lip field'];c=tt['Recessed slate-blue center']
+ assert a.overlap(wall) and a.overlap(b) and b.overlap(c)
+ for j in (1,2):
+  for i in (1,2):
+   s=f'{j}.{i}';r=tt[f'Watch station brass rim {s}'];sh=tt[f'Watch station shell inset {s}'];ph=tt[f'Inlaid watch phase {s}']
+   assert c.overlap(r) and r.overlap(sh) and sh.overlap(ph),(s,'face')
+   assert c.overlap(tt[f'Short brass watch peg {s}']),(s,'peg')
+ assert tt['Russet current-watch tally card'].overlap(tt['Blue linen loop on duty marker'])
+ old=[o for o in S.objects if o not in ns and o!=w]
+ E=bvh(old,R);N=bvh(ns,R)
+ for i in range(15):
+  x=36.856+i*.041
+  for j in range(21):
+   z=47.004+j*.031
+   h=E((x,60.221,z),(0,1,0),.210)
+   assert not h,(x,z,h)
  p=0
- for i in range(14):
-  y=-124.50+i*.47
-  for j in range(11):
-   x=-41.80+j*.29
-   assert not N((x,y,5.5),(0,0,-1),3.45),(x,y)
-   p+=1
- return dict(stage='S548',closed_parts=len(ns),retained_terrain_seats=g,grounded_cobbles_and_shells=g2,unchanged_path_margin_samples=p,legacy_feature_exclusion_samples=g,retained_scene_digest=digest())
+ for base in (35.16,37.61):
+  for i in range(15):
+   for j in range(28):
+    x=base+i*.091;z=46.30+j*.086
+    assert not N((x,59.60,z),(0,1,0),.91),(x,z)
+    p+=1
+ return dict(stage='S549',closed_parts=len(ns),pier_and_layer_contacts=3,watch_station_mounts=16,retained_window_bay_samples=p,old_feature_exclusion_samples=315,retained_scene_digest=digest())
 h=digest()
 if not verify:build();bpy.context.view_layer.update()
 q=qa();assert q['retained_scene_digest']==h
 if not verify:
- S['S548 East inlet shell-shingle lines']='Two former storm edges of shell-rich sand, slate pebbles and open shells, fitted to the existing slope away from the contour footpath.'
+ S['S549 Watch room four-watch board']='A brass-and-shell peg board keying watch tokens on the pier between the original window benches; one tally is shown hung.'
  bpy.context.preferences.filepaths.save_version=0
  bpy.ops.wm.save_as_mainfile(filepath=str(out),compress=True)
 out.with_suffix('.json').write_text(json.dumps(q,indent=2)+'\n')
