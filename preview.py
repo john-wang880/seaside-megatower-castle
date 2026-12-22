@@ -1,14 +1,14 @@
 import bpy,sys
 from mathutils import Vector
-S=bpy.context.scene;C=bpy.data.cameras.new('Matched tower watch peg board view');c=bpy.data.objects.new('Temporary S549 documentation',C);S.collection.objects.link(c);S.camera=c
-c.location=(36.41,57.71,47.54);c.rotation_euler=(Vector((37.19,60.39,47.15))-c.location).to_track_quat('-Z','Y').to_euler()
-C.type='ORTHO';C.ortho_scale=3.62;C.clip_end=14
-keep=('S91 | north','S91 | window','S91 | watch floor','S198 |','S527 |','S549 |')
+S=bpy.context.scene;C=bpy.data.cameras.new('Matched sea-step passing bay view');c=bpy.data.objects.new('Temporary S550 documentation',C);S.collection.objects.link(c);S.camera=c
+c.location=(-141.9,-153.7,10.71);c.rotation_euler=(Vector((-137.21,-147.21,6.53))-c.location).to_track_quat('-Z','Y').to_euler()
+C.type='ORTHO';C.ortho_scale=10.8;C.clip_end=14
+keep=('V002 |','S199 |','S317 |','S550 |')
 mats={}
 for o in S.objects:
  if o.type!='MESH' or o.hide_render:continue
  if not o.name.startswith(keep):o.hide_render=True;continue
- if o.name.startswith('S549 |'):continue
+ if o.name.startswith('S550 |'):continue
  for slot in o.material_slots:
   if not slot.material:continue
   k=slot.material.name

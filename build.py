@@ -2,7 +2,7 @@ import bpy,bmesh,sys,math,array,struct,hashlib,json
 from pathlib import Path
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-S=bpy.context.scene;P='S549 | '
+S=bpy.context.scene;P='S550 | '
 
 def digest():
  h=hashlib.sha256()
@@ -34,6 +34,7 @@ def bvh(objs,bounds):
   return (tuple(round(v,6) for v in q),n[i]) if q else None
  return hit
 from math import sin,cos,pi,sqrt
+import random
 C=None;M=[]
 def mesh(n,V,F,K):
  d=bpy.data.meshes.new(P+n);d.from_pydata(V,[],F);d.update()
@@ -65,90 +66,129 @@ def curve(n,path,thick,k,segs=12,w=1.0):
 def spin(n,x,y,p,k,N=44,wrap=False):
  return loft(n,[[(x+r*cos(i*2*pi/N),y+r*sin(i*2*pi/N),z) for i in range(N)] for z,r in p],k,wrap)
 A=sys.argv[sys.argv.index('--')+1:];out=Path(A[0]);verify='verify' in A
-R=((35.0,39.1),(58.55,60.53),(45.95,48.63))
-X=37.148
-def plaque(n,x,z,sx,sz,a,b,k,phase=0):
- Q=[(x+sx*cos(2*pi*i/40+phase),z+sz*sin(2*pi*i/40+phase)) for i in range(40)]
- return face(n,Q,a,b,k)
-def face(n,Q,a,b,k):
- N=len(Q);V=[(x,y,z) for y in (a,b) for x,z in Q];F=[tuple(range(N)),tuple(range(N,2*N))]+[(i,(i+1)%N,N+(i+1)%N,N+i) for i in range(N)]
- return mesh(n,V,F,[k]*len(F))
+R=((-141,-131),(-151.4,-143.0),(5.5,9.5))
+old=[o for o in S.objects if not o.name.startswith(P)]
+path=[o for o in old if o.name=='S199 | Windbreak to sea steps, continuous stone fines']
+terrain=[o for o in old if o.name.startswith('V002 |')]
+T=bvh(terrain,R);W=bvh(path,R);E=bvh([o for o in old if o not in path and o not in terrain],R)
+def ground(x,y):
+ d=T((x,y,9.2),(0,0,-1),3.7);assert d,(x,y);return d[0][2]
+def road(x,y):
+ return W((x,y,9.2),(0,0,-1),3.7)
+Y0=-150.32;L=5.52
+def road_edge(y):
+ xs=[-140.65+i*.14 for i in range(66)]
+ ids=[i for i,x in enumerate(xs) if road(x,y)]
+ assert ids and max(ids)<len(xs)-1,(y,ids)
+ a=xs[max(ids)];b=a+.14
+ for _ in range(12):
+  c=(a+b)/2
+  if road(c,y):a=c
+  else:b=c
+ x=a-.045
+ d=road(x,y);assert d
+ return x,max(d[0][2],ground(x,y))
+from functools import lru_cache
+road_edge=lru_cache(maxsize=1024)(road_edge)
+def width(t):
+ return .13+1.89*sin(pi*t)**.76
+def top(u,t):
+ y=Y0+t*L;xc,z=road_edge(y);x=xc-.39+u*(width(t)+.39)
+ g=ground(x,y)
+ d=road(x,y) if x<xc+.04 else None
+ if d and u<.34:z=d[0][2]
+ # Shoulder rises smoothly with the hillside, keeping its inner run nearly flush with the stone-fines walk.
+ return x,y,max(g+.028*(.4+.6*sin(pi*t)),z+.012+.027*u)+.010*sin(pi*t)*u
+def sample(u,t):
+ x,y,z=top(u,t)
+ return x,y,z
+def apron():
+ V=[];F=[];K=[];N=43;M0=11;half=N*M0
+ for side in (0,1):
+  for i in range(N):
+   t=i/(N-1)
+   for k in range(M0):
+    x,y,z=sample(k/(M0-1),t);V.append((x,y,ground(x,y)-.145 if side==0 else z))
+ for side in (0,1):
+  off=side*half
+  for i in range(N-1):
+   for j in range(M0-1):
+    k=off+i*M0+j;F.append((k,k+1,k+M0+1,k+M0));K.append(0)
+ for i in range(N-1):
+  for j in (0,M0-1):
+   k=i*M0+j;F.append((k,k+M0,k+M0+half,k+half));K.append(0)
+ for i in (0,N-1):
+  for j in range(M0-1):
+   k=i*M0+j;F.append((k,k+1,k+1+half,k+half));K.append(0)
+ return mesh('Terrain-bedded continuous passing bay',V,F,K)
+def slab(n,u0,u1,t0,t1,k,zrise=.006,height=.07,kerb=False):
+ ch=.11 if not kerb else .10
+ Q=[(ch,0),(1-ch,0),(1,ch),(1,1-ch),(1-ch,1),(ch,1),(0,1-ch),(0,ch)]
+ rows=[]
+ for i,(v,z) in enumerate(((.88,.215 if zrise>.1 else -.045),(1,zrise),(.92,height))):
+  row=[]
+  for a,b in Q:
+   u=(u0+u1)/2+(a-.5)*(u1-u0)*v;t=(t0+t1)/2+(b-.5)*(t1-t0)*v
+   x,y,h=sample(u,t);row.append((x,y,h+z))
+  rows.append(row)
+ return loft(n,rows,[k,k,3 if kerb else k])
 def build():
  global C,M
- C=bpy.data.collections.new(P+'Tower watch room | four-watch peg board');S.collection.children.link(C)
- for n,c,r,mx in [('Smoked oak',(.289,.190,.109),.84,0),('Polished chestnut bevel',(.459,.301,.151),.73,0),('Dulled brass',(.562,.377,.179),.44,.54),('Slate-blue inset',(.134,.262,.305),.81,.04),('Pale shell slip',(.761,.693,.508),.64,0),('Indigo linen',(.156,.232,.362),.96,0),('Dried red leather',(.374,.176,.124),.82,0),('Low green enamel',(.235,.406,.340),.52,.10)]:
+ C=bpy.data.collections.new(P+'Southwest sea-step walk | passing and resting bay');S.collection.children.link(C)
+ for n,c,r in [('Dressed warm grey fines',(.396,.362,.294),.94),('Sea slate flagstone',(.298,.356,.352),.87),('Dark slate flagstone',(.235,.306,.304),.87),('Eased slate nosing',(.398,.449,.424),.82),('Warm weathering ashlar',(.374,.371,.314),.89),('Salt-bleached cap',(.518,.494,.402),.81)]:
   m=bpy.data.materials.new(P+n);m.diffuse_color=(*c,1);m.use_nodes=True
-  b=m.node_tree.nodes.get('Principled BSDF');b.inputs['Base Color'].default_value=(*c,1);b.inputs['Roughness'].default_value=r;b.inputs['Metallic'].default_value=mx;M.append(m)
- ps=[(X-.290,46.995),(X+.290,46.995),(X+.300,47.045),(X+.300,47.519),(X+.228,47.585),(X+.136,47.623),(X,47.679),(X-.136,47.623),(X-.228,47.585),(X-.300,47.519),(X-.300,47.045)]
- face('Oak ogee board keyed against masonry',ps,60.358,60.441,0)
- ps2=[(X+(x-X)*.963,47.32+(z-47.32)*.952) for x,z in ps]
- face('Raised chestnut lip field',ps2,60.342,60.366,1)
- inn=[(X+(x-X)*.875,47.323+(z-47.32)*.869) for x,z in ps]
- face('Recessed slate-blue center',inn,60.327,60.351,3)
- for i,x in enumerate((X-.245,X+.245)):
-  for j,z in enumerate((47.052,47.52)):
-   plaque(f'Brass screw crown {i}.{j}',x,z,.013,.013,60.320,60.350,2)
- for j,z in enumerate((47.099,47.314),1):
-  for i,x in enumerate((X-.121,X+.121),1):
-   name=f'{j}.{i}'
-   plaque(f'Watch station brass rim {name}',x,z+.076,.069,.048,60.314,60.337,2)
-   plaque(f'Watch station shell inset {name}',x,z+.076,.062,.041,60.308,60.321,4)
-   x0=x;h=z+.076
-   loc={ (1,1):[(-.038,-.012),(-.031,-.005),(-.020,-.005),(-.004,.021),(.015,.013),(.019,-.005),(.035,-.005),(.041,-.012)],
-       (1,2):[(-.043,-.014),(.045,-.014),(.045,-.004),(.016,-.004),(.012,.017),(-.013,.019),(-.022,-.005),(-.043,-.005)],
-       (2,1):[(-.044,-.007),(-.020,-.007),(-.018,.009),(-.001,.022),(.024,.011),(.026,-.007),(.042,-.007),(.042,-.013),(-.044,-.013)],
-       (2,2):[(-.037,.015),(-.017,.003),(.000,-.006),(.018,.004),(.038,.016),(.023,-.011),(-.006,-.018),(-.027,-.005)]}[(j,i)]
-   face(f'Inlaid watch phase {name}',[(x0+u,h+v) for u,v in loc],60.301,60.316,7 if j==2 else 3)
-   curve(f'Short brass watch peg {name}',[(x,60.338,z),(x,60.302,z),(x,60.271,z+.011),(x,60.253,z+.018)],lambda m:(.014,.015,.012,.010)[m],2,12)
- # One marker is hung from the last station. The other slots stand visibly free.
- x=X+.121;z=47.314
- curve('Blue linen loop on duty marker',[(x-.011,60.279,z-.084),(x-.022,60.275,z-.019),(x,60.271,z+.015),(x+.022,60.269,z-.019),(x+.009,60.276,z-.084)],.0045,5,8)
- face('Russet current-watch tally card',[(x-.033,z-.071),(x+.033,z-.071),(x+.033,z-.149),(x+.021,z-.163),(x-.021,z-.163),(x-.033,z-.149)],60.261,60.281,6)
- plaque('Ivory tally lozenge',x,z-.123,.015,.022,60.255,60.267,4)
- # Thin contrasting navette echoes the neighboring window head without covering the aperture.
- face('Upper inlaid tidal eye',[(X-.108,47.548),(X-.058,47.524),(X,47.510),(X+.058,47.524),(X+.108,47.548),(X+.053,47.567),(X,47.579),(X-.053,47.567)],60.313,60.331,2)
- plaque('Upper enamel pupil',X,47.548,.039,.021,60.307,60.318,7)
-def tri(o):
- d=o.evaluated_get(bpy.context.evaluated_depsgraph_get()).data if o.modifiers else o.data;d.calc_loop_triangles()
- return BVHTree.FromPolygons([o.matrix_world@v.co for v in d.vertices],[tuple(t.vertices) for t in d.loop_triangles],all_triangles=True)
+  b=m.node_tree.nodes.get('Principled BSDF');b.inputs['Base Color'].default_value=(*c,1);b.inputs['Roughness'].default_value=r;M.append(m)
+ apron()
+ g=random.Random(550)
+ for i in range(10):
+  a=.144+i*.0693;b=a+.0644
+  # Staggered walking flagstones set low enough not to form a series of steps.
+  split=.42+g.uniform(-.09,.09)
+  for j,(u,v) in enumerate(((.09,split-.012),(split+.012,.765))):
+   d=g.uniform(-.009,.009)
+   slab(f'Low footworn slate {i+1}.{j+1}',u,v,a+d,b+d,[1,1,1,2,3][(i*7+j*3)%5],height=.037+g.uniform(0,.009))
+ for i in range(6):
+  a=.237+i*.085;b=a+.082
+  slab(f'Dry ashlar curb body {i+1}',.808,.986,a,b,4,height=.253,kerb=True)
+  slab(f'Broad seat-cap nosing {i+1}',.784,.999,a-.002,b+.001,5,zrise=.226,height=.306,kerb=True)
+ for i in range(4):
+  a=.161+i*.155;b=a+.036
+  slab(f'Outer shingle locking stone {i+1}',.855,.979,a,b,4,height=.074)
 def qa():
  ns=[o for o in S.objects if o.name.startswith(P)]
- assert len(ns)==28,len(ns)
+ assert len(ns)==37,len(ns)
  for o in ns:
   bm=bmesh.new();bm.from_mesh(o.data)
-  assert bm.calc_volume(signed=True)>1e-10 and all(e.is_manifold and e.is_contiguous for e in bm.edges),o.name
+  assert bm.calc_volume(signed=True)>1e-8 and all(e.is_manifold and e.is_contiguous for e in bm.edges),o.name
   bm.free()
- tt={o.name[len(P):]:tri(o) for o in ns}
- w=bpy.data.objects['S91 | north pier lining.002'];wall=tri(w)
- a=tt['Oak ogee board keyed against masonry'];b=tt['Raised chestnut lip field'];c=tt['Recessed slate-blue center']
- assert a.overlap(wall) and a.overlap(b) and b.overlap(c)
- for j in (1,2):
-  for i in (1,2):
-   s=f'{j}.{i}';r=tt[f'Watch station brass rim {s}'];sh=tt[f'Watch station shell inset {s}'];ph=tt[f'Inlaid watch phase {s}']
-   assert c.overlap(r) and r.overlap(sh) and sh.overlap(ph),(s,'face')
-   assert c.overlap(tt[f'Short brass watch peg {s}']),(s,'peg')
- assert tt['Russet current-watch tally card'].overlap(tt['Blue linen loop on duty marker'])
- old=[o for o in S.objects if o not in ns and o!=w]
- E=bvh(old,R);N=bvh(ns,R)
- for i in range(15):
-  x=36.856+i*.041
-  for j in range(21):
-   z=47.004+j*.031
-   h=E((x,60.221,z),(0,1,0),.210)
-   assert not h,(x,z,h)
- p=0
- for base in (35.16,37.61):
-  for i in range(15):
-   for j in range(28):
-    x=base+i*.091;z=46.30+j*.086
-    assert not N((x,59.60,z),(0,1,0),.91),(x,z)
-    p+=1
- return dict(stage='S549',closed_parts=len(ns),pier_and_layer_contacts=3,watch_station_mounts=16,retained_window_bay_samples=p,old_feature_exclusion_samples=315,retained_scene_digest=digest())
+ N=bvh(ns,R);A0=bvh([o for o in ns if 'continuous passing' in o.name],R)
+ c=0;legacy=0;walk=0;cross=[]
+ for i in range(31):
+  t=.055+i*.0295
+  for u in (.17,.37,.59,.79,.95):
+   x,y,z=sample(u,t);g=ground(x,y)
+   assert A0((x,y,z+.11),(0,0,-1),.19),(t,u)
+   assert A0((x,y,g-.19),(0,0,1),.19),(t,u)
+   q=E((x,y,z+.42),(0,0,-1),.75);assert not q,(t,u,q)
+   c+=1
+  for dx in (.46,.55,.72,1.0,1.3,1.5):
+   y=Y0+t*L;x=road_edge(y)[0]-dx
+   assert road(x,y)
+   assert not N((x,y,8.6),(0,0,-1),3.045),(t,dx)
+   walk+=1
+  xx,yy,zz=sample(.02,t);xe,ze=road_edge(yy);cross.append(abs(zz-ze))
+ assert max(cross)<.082
+ for i in range(1,7):
+  # Each cap plate's lower layer is embedded into its curb body.
+  body=next(o for o in ns if o.name==P+f'Dry ashlar curb body {i}')
+  cap=next(o for o in ns if o.name==P+f'Broad seat-cap nosing {i}')
+  assert min(v.co.z for v in cap.data.vertices)<max(v.co.z for v in body.data.vertices)
+ return dict(stage='S550',closed_parts=len(ns),terrain_fit_and_prior_feature_exclusions=c,old_main_passage_samples=walk,maximum_measured_walk_join_lip_m=round(max(cross),4),linked_surface=True,retained_scene_digest=digest())
 h=digest()
 if not verify:build();bpy.context.view_layer.update()
 q=qa();assert q['retained_scene_digest']==h
 if not verify:
- S['S549 Watch room four-watch board']='A brass-and-shell peg board keying watch tokens on the pier between the original window benches; one tally is shown hung.'
+ S['S550 Southwest sea-step passing bay']='Ground-fitted flagstone widening off the existing walk with a low landward seat curb and a preserved through line; added geometry only. No actual walking controller.'
  bpy.context.preferences.filepaths.save_version=0
  bpy.ops.wm.save_as_mainfile(filepath=str(out),compress=True)
 out.with_suffix('.json').write_text(json.dumps(q,indent=2)+'\n')

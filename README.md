@@ -1,2 +1,2 @@
-# S549 · Tower watch peg board
-Four stations let the watcher hang a tally at the wall pier between the two window seats. Small tide-phase shapes in shell and enamel are visual keys, not text. One leather marker hangs already; the seats, shutter pivots and approach are untouched. No simulated clock or interaction is implied.
+# S550 · Southwest sea-step passing bay
+The landward shoulder of the lower sea-step path now opens into a short paved passing and resting bay. A taper at both ends returns to the original route. The original path remains the continuous through line. The new stone pavement follows the surveyed hillside and a low ashlar seating curb marks its back edge. This is static geometry with clearance evidence, not an interactive walking controller.
