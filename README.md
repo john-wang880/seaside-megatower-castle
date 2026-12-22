@@ -1,2 +1,2 @@
-# S547 · Sea arcade drinking water setting
-A small shell-limestone stand behind the sheltered bench holds a lidded amber pitcher and two hollow sea-blue cups. The previous stone bench, walking lane and arcade guard remain in the native scene; foreground guard masking serves the matched cutaway only. The covered pitcher is a static prop, not a water simulation.
+# S548 · East inlet shell-shingle lines
+Two attenuated crescent streaks lie below the old backshore sand and marram. Each takes its height from the native shore slope and carries rounded slate, pale grit, and cupped shell valves. These are older storm deposits, not a change to present tide level. Existing dunes and the eastern contour footpath are untouched.
