@@ -1,2 +1,2 @@
-# S546 · Northwest forest stair slate waymark
-The sign sits on the outer shoulder of the fitted approach, before the first passage between old handrails. A pale quartz stair and glint mark the direction of climb without modern lettering. Its socket and wedges seat into the real slope. The old apron, treads, rail, slate beds, trees, and surroundings are unchanged.
+# S547 · Sea arcade drinking water setting
+A small shell-limestone stand behind the sheltered bench holds a lidded amber pitcher and two hollow sea-blue cups. The previous stone bench, walking lane and arcade guard remain in the native scene; foreground guard masking serves the matched cutaway only. The covered pitcher is a static prop, not a water simulation.

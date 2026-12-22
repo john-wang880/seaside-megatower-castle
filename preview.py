@@ -1,14 +1,14 @@
 import bpy,sys
 from mathutils import Vector
-S=bpy.context.scene;C=bpy.data.cameras.new('Matched forest stair waymark view');c=bpy.data.objects.new('Temporary S546 documentation',C);S.collection.objects.link(c);S.camera=c
-c.location=(-140.0,50.7,37.93);c.rotation_euler=(Vector((-140.98,57.92,36.98))-c.location).to_track_quat('-Z','Y').to_euler()
-C.type='ORTHO';C.ortho_scale=6.3;C.clip_end=14
-keep=('V002 |','S50 |','S52 |','S53 |','S88 |','S98 |','S522 |','S526 |','S546 |')
+S=bpy.context.scene;C=bpy.data.cameras.new('Matched sea arcade water set view');c=bpy.data.objects.new('Temporary S547 documentation',C);S.collection.objects.link(c);S.camera=c
+c.location=(4.44,71.85,34.48);c.rotation_euler=(Vector((5.08,69.21,33.35))-c.location).to_track_quat('-Z','Y').to_euler()
+C.type='ORTHO';C.ortho_scale=3.24;C.clip_end=14
+keep=('S90 | excavated V012 | terrace ledges','S106 |','S120 | Pointed','S387 |','S547 |')
 mats={}
 for o in S.objects:
  if o.type!='MESH' or o.hide_render:continue
  if not o.name.startswith(keep):o.hide_render=True;continue
- if o.name.startswith('S546 |'):continue
+ if o.name.startswith('S547 |'):continue
  for slot in o.material_slots:
   if not slot.material:continue
   k=slot.material.name
