@@ -2,7 +2,7 @@ import bpy,bmesh,sys,math,array,struct,hashlib,json
 from pathlib import Path
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-S=bpy.context.scene;P='S545 | '
+S=bpy.context.scene;P='S546 | '
 
 def digest():
  h=hashlib.sha256()
@@ -65,78 +65,86 @@ def curve(n,path,thick,k,segs=12,w=1.0):
 def spin(n,x,y,p,k,N=44,wrap=False):
  return loft(n,[[(x+r*cos(i*2*pi/N),y+r*sin(i*2*pi/N),z) for i in range(N)] for z,r in p],k,wrap)
 A=sys.argv[sys.argv.index('--')+1:];out=Path(A[0]);verify='verify' in A
-R=((-59.6,-56.3),(-66.75,-64.37),(13.5,15.7))
-WALL=[o for o in S.objects if o.name.startswith('S111 | continuous south wind baffle')]
+R=((-143.1,-138.5),(55.7,62.8),(34.7,39.9))
+old=[o for o in S.objects if not o.name.startswith(P)]
+terrain=[o for o in old if o.name.startswith('V002 |')]
+T=bvh(terrain,R)
+O=bvh([o for o in old if o not in terrain],R)
+X=-141.99; Y=56.93
+def zground(x,y):
+ h=T((x,y,39.8),(0,0,-1),5.1)
+ assert h and h[1].startswith('V002 |'),(x,y,h)
+ return h[0][2]
+def face(n,coords,a,b,k):
+ V=[(X+x,y,z) for y in (a,b) for x,z in coords]
+ N=len(coords);F=[tuple(range(N)),tuple(reversed(range(N,2*N)))]+[(i,N+i,N+(i+1)%N,(i+1)%N) for i in range(N)]
+ return mesh(n,V,F,[k]*len(F))
+def rock(n,x,y,rx,ry,height,k):
+ s=[(.94,-.32),(.99,.32),(.55,.86),(-.46,1),(-1,.34),(-.80,-.69),(.09,-.90)]
+ z0=min(zground(x+a*rx,y+b*ry) for a,b in s)-.092
+ z1=max(zground(x+a*rx,y+b*ry) for a,b in s)
+ return loft(n,[[(x+a*rx*d+u,y+b*ry*d,z+(i%3-1)*.011) for i,(a,b) in enumerate(s)] for d,u,z in ((.84,0,z0),(1,0,z1+.026),(.78,.011,z1+height))],[k,k,k])
 def build():
  global C,M
- C=bpy.data.collections.new(P+'Harvest shelter | outside basket resting ledge');S.collection.children.link(C)
- for n,c,r,mx in [('Honey chestnut edge',(.439,.288,.151),.81,0),('Weathered chestnut slat',(.362,.260,.151),.87,0),('Light rubbed chestnut',(.519,.381,.216),.78,0),('Graphite forged iron',(.120,.137,.139),.64,.39),('Peened muted brass',(.56,.382,.190),.52,.56),('Pale shell maker inset',(.64,.64,.498),.73,.04)]:
+ C=bpy.data.collections.new(P+'Northwest forest stair | quarried waymark');S.collection.children.link(C)
+ for n,c,r in [('Dark green slate',(.155,.208,.211),.78),('Tooled slate bevel',(.276,.318,.315),.79),('Split weathered slate',(.221,.264,.256),.86),('Ivory quartz stair',(.77,.725,.537),.62),('Quartz shading',(.562,.554,.445),.69),('Lichen pale celadon',(.362,.432,.297),.94),('Ochre edge',(.466,.422,.27),.87)]:
   m=bpy.data.materials.new(P+n);m.diffuse_color=(*c,1);m.use_nodes=True
-  b=m.node_tree.nodes.get('Principled BSDF');b.inputs['Base Color'].default_value=(*c,1);b.inputs['Roughness'].default_value=r;b.inputs['Metallic'].default_value=mx;M.append(m)
- for i,x in enumerate((-58.153,-57.089),1):
-  box(f'Wall plate {i}',x-.042,x+.042,-64.556,-64.500,14.54,14.962,3)
-  curve(f'Scrolled iron knee {i}',[(x,-64.536,14.595),(x,-64.613,14.604),(x,-64.695,14.655),(x,-64.769,14.751),(x,-64.841,14.843),(x,-64.944,14.898),(x,-65.043,14.921)],lambda j:(.023,.024,.026,.027,.026,.027,.022)[j],3,12,.92)
-  box(f'Long bearing shoe {i}',x-.03,x+.03,-65.054,-64.538,14.903,14.953,3)
-  for j,z in enumerate((14.565,14.948),1):
-   curve(f'Peened cap {i}.{j}',[(x,-64.545,z),(x,-64.562,z),(x,-64.567,z)],lambda k:(.016,.015,.011)[k],4,12)
- for i in range(5):
-  y=-65.071+i*.103
-  box(f'Rain-spaced plank {i+1}',-58.315+.026*(i%2),-56.905-.024*(i%2),y,y+.090,14.943,15.008,(0,1,2,1,0)[i],.009)
- for i,x in enumerate((-58.223,-57.019),1):
-  box(f'Underslat chestnut tie {i}',x-.038,x+.038,-65.065,-64.561,14.902,14.956,1,.006)
- box('Raised outer check lip',-58.304,-56.915,-65.081,-65.028,14.982,15.076,2,.012)
- for i,x in enumerate((-58.300,-56.925),1):
-  box(f'Rounded end kerb {i}',x-.018,x+.022,-65.041,-64.584,14.979,15.058,0,.009)
- for i,x in enumerate((-58.154,-57.088),1):
-  for j in range(5):
-   y=-65.025+j*.103
-   spin(f'Flush brass plank peg {i}.{j+1}',x,y,[(15.002,.0095),(15.010,.0095),(15.012,.006)],4,16)
- for i in range(3):
-  x=-57.62+(i-1)*.045
-  curve(f'Ivory lozenge inlay {i+1}',[(x,-65.0799,15.027),(x,-65.085,15.030),(x,-65.086,15.030)],lambda j:(.011,.010,.006)[j],5,4)
+  b=m.node_tree.nodes.get('Principled BSDF');b.inputs['Base Color'].default_value=(*c,1);b.inputs['Roughness'].default_value=r;M.append(m)
+ rock('Deep dressed socket stone',X,Y,.294,.272,.255,2)
+ rows=[]
+ for z,w,v,u in [(36.135,.179,.120,0),(36.402,.233,.157,0),(36.490,.220,.151,.007),(37.242,.205,.146,.009),(37.372,.169,.096,-.016),(37.450,.073,.061,-.049)]:
+  # A broad planar south face between chamfered arrises.
+  rows.append([(X+u-w+.045,Y-v,z),(X+u+w-.044,Y-v,z),(X+u+w,Y-v+.032,z),(X+u+w-.011,Y+v-.016,z),(X+u+w-.061,Y+v,z),(X+u-w+.048,Y+v,z),(X+u-w,Y+v-.037,z),(X+u-w,Y-v+.042,z)])
+ o=loft('Slate waymark with a chipped crest',rows,0)
+ for p in o.data.polygons:
+  if p.index in (1,2,8,9,16,17,24,25,32,33,len(o.data.polygons)-1):p.material_index=1
+ # Inlaid rising stair and a diamond glint above, legible on the approach.
+ face('Quartz stair glyph',[(-.137,36.732),(-.137,36.766),(-.067,36.766),(-.067,36.836),(.003,36.836),(.003,36.907),(.073,36.907),(.073,36.977),(.141,36.977),(.141,36.942),(.106,36.942),(.106,36.871),(.038,36.871),(.038,36.803),(-.033,36.803),(-.033,36.732)],56.769,56.794,3)
+ face('Quartz diamond',[(.082,37.091),(.132,37.142),(.082,37.204),(.030,37.142)],56.773,56.797,3)
+ face('Worn ochre line',[(-.101,36.670),(.106,36.679),(.121,36.667),(-.115,36.659)],56.773,56.795,6)
+ for i,(x,y,a,b,h,k) in enumerate([(-142.206,56.620,.109,.140,.124,0),(-142.006,56.530,.094,.124,.105,2),(-141.803,56.595,.102,.102,.096,1),(-142.15,57.286,.125,.083,.13,2),(-141.842,57.255,.1,.098,.12,2),(-142.23,56.48,.049,.052,.053,1),(-141.708,56.645,.035,.047,.047,0)]):
+  rock(f'Set packing chip {i+1}',x,y,a,b,h,k)
+ for i,(x,z,rx,rz) in enumerate([(-.104,37.043,.023,.018),(-.116,37.086,.013,.013),(.138,36.583,.024,.017),(-.071,37.155,.014,.018)]):
+  face(f'Lichen fleck {i+1}',[(x-rx,z),(x-.22*rx,z-rz),(x+rx,z-.22*rz),(x+.35*rx,z+rz),(x-.52*rx,z+.8*rz)],56.774,56.797,5)
 def tri(o):
- d=o.evaluated_get(bpy.context.evaluated_depsgraph_get()).data if o.modifiers else o.data;d.calc_loop_triangles()
+ d=o.data;d.calc_loop_triangles()
  return BVHTree.FromPolygons([o.matrix_world@v.co for v in d.vertices],[tuple(t.vertices) for t in d.loop_triangles],all_triangles=True)
 def qa():
  ns=[o for o in S.objects if o.name.startswith(P)]
- assert len(ns)==33,len(ns)
+ assert len(ns)==16,len(ns)
  for o in ns:
   bm=bmesh.new();bm.from_mesh(o.data)
-  assert bm.calc_volume(signed=True)>1e-10 and all(e.is_manifold and e.is_contiguous for e in bm.edges),o.name
+  assert bm.calc_volume(signed=True)>1e-9 and all(e.is_manifold and e.is_contiguous for e in bm.edges),o.name
   bm.free()
- find=lambda n:next(o for o in ns if o.name==P+n)
- tr={o.name[len(P):]:tri(o) for o in ns}
- joins=0
- for i in (1,2):
-  plate=tr[f'Wall plate {i}'];knee=tr[f'Scrolled iron knee {i}'];shoe=tr[f'Long bearing shoe {i}']
-  assert any(plate.overlap(tri(o)) for o in WALL)
-  assert plate.overlap(knee) and knee.overlap(shoe) and shoe.overlap(plate)
-  joins+=4
-  for j in range(1,6):
-   plank=tr[f'Rain-spaced plank {j}']
-   assert plank.overlap(shoe)
-   assert plank.overlap(tr[f'Flush brass plank peg {i}.{j}'])
-   joins+=2
- old=bvh([o for o in S.objects if o not in ns and o not in WALL],R)
+ m={o.name[len(P):]:o for o in ns}
+ t=tri(m['Slate waymark with a chipped crest'])
+ assert t.overlap(tri(m['Deep dressed socket stone']))
+ for n,o in m.items():
+  if n.startswith(('Quartz','Lichen','Worn')):assert t.overlap(tri(o)),n
+  if n.startswith(('Set packing','Deep dressed')):
+   c=sum((o.matrix_world@v.co for v in o.data.vertices),Vector())/len(o.data.vertices)
+   N=bvh([o],R);z=zground(c.x,c.y)
+   a=N((c.x,c.y,z-.57),(0,0,1),.57)
+   b=N((c.x,c.y,z+.75),(0,0,-1),.75)
+   assert a and b,(n,a,b,z)
  N=bvh(ns,R);clear=0
- for y in (-66.37,-66.24,-66.11,-65.98,-65.85,-65.72,-65.59,-65.46,-65.33,-65.21):
-  for z in (14.07,14.15,14.3,14.45,14.6,14.75,14.9,15.05,15.2,15.35,15.5,15.65):
-   assert not N((-59.4,y,z),(1,0,0),2.9),(y,z);clear+=1
- for x in (-58.26,-58.02,-57.81,-57.58,-57.38,-57.13,-57.0):
-  for y in (-65.07,-64.97,-64.83,-64.71,-64.57):
-   assert not old((x,y,15.12),(0,0,-1),.6),(x,y)
- water=0
- for i in range(4):
-  y=-65.071+.096+i*.103
-  for x in (-58.02,-57.8,-57.6,-57.4,-57.2):
-   assert not N((x,y,15.02),(0,0,-1),.095),(x,y)
-   water+=1
- return dict(stage='S545',closed_parts=len(ns),verified_wall_and_bearing_joints=joins,undisturbed_walk_rays=clear,draining_air_gaps=water,retained_scene_digest=digest())
+ for i in range(43):
+  y=55.8+i*.154
+  for j in range(22):
+   z=35.0+j*.216
+   assert not N((-141.53,y,z),(1,0,0),3.0),(y,z)
+   clear+=1
+ for i in range(13):
+  x=-142.265+i*.045
+  for j in range(18):
+   z=36.31+j*.073
+   assert not O((x,56.64,z),(0,1,0),.5),(x,z)
+ return dict(stage='S546',closed_parts=len(ns),verified_inlay_seats=7,terrain_embedded_supports_and_chips=8,unchanged_approach_clearance_samples=clear,old_feature_exclusion_samples=234,retained_scene_digest=digest())
 h=digest()
 if not verify:build();bpy.context.view_layer.update()
 q=qa();assert q['retained_scene_digest']==h
 if not verify:
- S['S545 Harvest shelter basket ledge']='Shallow drip-spaced chestnut unloading shelf on outer south wind baffle; existing stone access slope and gate sweep untouched.'
+ S['S546 Northwest forest stair waymark']='Low hewn slate marker with an inset rising stair glyph and quartz glint, on the outside of the fitted apron, preserving the tread and rails.'
  bpy.context.preferences.filepaths.save_version=0
  bpy.ops.wm.save_as_mainfile(filepath=str(out),compress=True)
 out.with_suffix('.json').write_text(json.dumps(q,indent=2)+'\n')

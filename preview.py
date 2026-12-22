@@ -1,15 +1,14 @@
 import bpy,sys
 from mathutils import Vector
-S=bpy.context.scene;C=bpy.data.cameras.new('Matched harvest shelter ledge view');c=bpy.data.objects.new('Temporary S545 documentation',C);S.collection.objects.link(c);S.camera=c
-c.location=(-55.05,-69.73,16.56);c.rotation_euler=(Vector((-57.75,-64.71,14.85))-c.location).to_track_quat('-Z','Y').to_euler()
-C.type='ORTHO';C.ortho_scale=4.65;C.clip_end=14
-keep=('V002 |','S62 |','S111 |','S181 |','S381 |','S446 |','S503 |','S537 |','S545 |','Small clusters of pale wildflowers')
+S=bpy.context.scene;C=bpy.data.cameras.new('Matched forest stair waymark view');c=bpy.data.objects.new('Temporary S546 documentation',C);S.collection.objects.link(c);S.camera=c
+c.location=(-140.0,50.7,37.93);c.rotation_euler=(Vector((-140.98,57.92,36.98))-c.location).to_track_quat('-Z','Y').to_euler()
+C.type='ORTHO';C.ortho_scale=6.3;C.clip_end=14
+keep=('V002 |','S50 |','S52 |','S53 |','S88 |','S98 |','S522 |','S526 |','S546 |')
 mats={}
 for o in S.objects:
  if o.type!='MESH' or o.hide_render:continue
- if o.name.startswith(('S181 | Stile','S181 | Rail','S181 | Narrow pegged','S181 | Diagonal','S62 | fence rail')):o.hide_render=True;continue
  if not o.name.startswith(keep):o.hide_render=True;continue
- if o.name.startswith('S545 |'):continue
+ if o.name.startswith('S546 |'):continue
  for slot in o.material_slots:
   if not slot.material:continue
   k=slot.material.name

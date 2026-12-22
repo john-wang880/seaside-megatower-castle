@@ -1,2 +1,2 @@
-# S545 · Harvest shelter basket-rest ledge
-A shallow chestnut shelf gives someone approaching from the existing stone walk a place to set a basket against the south wind baffle before carrying it inside. Five eased planks leave rain slots. The two forged knees seat against the existing wall, and a raised outside lip catches a sliding basket. No legacy geometry was edited. Matched views omit the foreground gate slats and rails for documentation only; those assemblies remain in the native scene.
+# S546 · Northwest forest stair slate waymark
+The sign sits on the outer shoulder of the fitted approach, before the first passage between old handrails. A pale quartz stair and glint mark the direction of climb without modern lettering. Its socket and wedges seat into the real slope. The old apron, treads, rail, slate beds, trees, and surroundings are unchanged.
